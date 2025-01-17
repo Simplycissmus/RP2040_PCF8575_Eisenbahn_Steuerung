@@ -2,6 +2,7 @@
 #ifndef BUTTONHANDLER_H
 #define BUTTONHANDLER_H
 
+#include <Arduino.h>          // Hinzugefügt, um den Typ String zu erkennen
 #include "SystemState.h"
 
 // Vorwärtsdeklarationen
@@ -12,10 +13,10 @@ class ButtonHandler {
 public:
     ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung);
 
-    // Verarbeitet gedrückte Tasten und gibt den entsprechenden Zustand zurück
-    SystemState handleButtons();
+    // Verarbeitet gedrückte Haupttasten und gibt den entsprechenden Zustand zurück
+    SystemState handleMainButtons();
 
-    // Verarbeitet die Haltepunkte (T_1A–T_11A, T_1B–T_11B)
+    // Verarbeitet die Haltepunkt-Taster (T_1A–T_11B)
     void handleHaltepunktButtons();
 
     // Gibt den zuletzt gedrückten Button zurück
@@ -24,7 +25,7 @@ public:
 private:
     StateManager& stateManager;
     Haltepunktsteuerung& haltepunktsteuerung;
-    const char* lastButtonPressed;
+    String lastButtonPressed; // Ändert von const char* zu String
 };
 
 #endif // BUTTONHANDLER_H

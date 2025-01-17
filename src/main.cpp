@@ -46,8 +46,8 @@ void setup() {
 }
 
 void loop() {
-    // 1) Schau, ob ein neuer Zustand angefordert wird
-    SystemState newState = buttonHandler.handleButtons();
+    // 1) Schau, ob eine Haupttaste gedrückt wurde
+    SystemState newState = buttonHandler.handleMainButtons();
 
     if (newState != SystemState::STATE_UNKNOWN) { // Prüfe, ob eine Aktion angefordert wurde
         stateManager.setState(newState);
