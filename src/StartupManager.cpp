@@ -1,32 +1,13 @@
 // src/StartupManager.cpp
 #include "StartupManager.h"
 #include <Wire.h>
+#include <Arduino.h>
 
-StartupManager::StartupManager() {
-    // Konstruktor-Implementierung, falls benötigt
-}
+StartupManager::StartupManager() {}
 
-void StartupManager::initialize() {
-    Serial.begin(115200);
-    Serial.println(F("Eisenbahnsteuerung Start"));
+void StartupManager::startSequence() {
+    Serial.println(F("Starte LED Test-Sequenz..."));
 
-    initializePinsAndExpanders();
-
-    Serial.println(F("Pins und I2C initialisiert"));
-}
-
-void StartupManager::runStartupSequence() {
-    performStartupSequence();
-    Serial.println(F("Startsequenz abgeschlossen."));
-}
-
-void StartupManager::initializePinsAndExpanders() {
-    PinConfig::initializePins();
-    Wire.begin();
-    PinConfig::initializeExpanders();
-}
-
-void StartupManager::performStartupSequence() {
     // Liste aller LED-Namen zur Startsequenz
     const char* ledNames[] = {
         "L_C", "L_D",
@@ -36,7 +17,7 @@ void StartupManager::performStartupSequence() {
     };
     const int totalLEDs = sizeof(ledNames) / sizeof(ledNames[0]);
 
-    Serial.println(F("Starte Startsequenz..."));
+    // Einzeln durchschalten
     for (int i = 0; i < totalLEDs; i++) {
         PinConfig::setLED(ledNames[i], true);  // LED einschalten (active LOW)
         delay(100);
@@ -46,13 +27,17 @@ void StartupManager::performStartupSequence() {
 
     // Alle LEDs blinken zweimal zur Bestätigung
     for (int blink = 0; blink < 2; blink++) {
+        // Alle an
         for (int i = 0; i < totalLEDs; i++) {
             PinConfig::setLED(ledNames[i], true);
         }
         delay(200);
+        // Alle aus
         for (int i = 0; i < totalLEDs; i++) {
             PinConfig::setLED(ledNames[i], false);
         }
         delay(200);
     }
+
+    Serial.println(F("LED Test-Sequenz abgeschlossen."));
 }

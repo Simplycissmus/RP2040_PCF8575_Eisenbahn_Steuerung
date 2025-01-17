@@ -1,9 +1,10 @@
-// include/Haltepunktsteuerung.h
 #ifndef HALTEPUNKTSTEUERUNG_H
 #define HALTEPUNKTSTEUERUNG_H
 
 #include "PinConfig.h"
-#include "StateManager.h"
+
+// Forward declaration
+enum class SystemState;
 
 class Haltepunktsteuerung {
 public:

@@ -16,12 +16,10 @@ bool Haltepunktsteuerung::haltepunkteZustaende[2][11] = {
 
 Haltepunktsteuerung::Haltepunktsteuerung() {}
 
-// Setzt die Haltepunkte basierend auf dem aktuellen Zustand
 void Haltepunktsteuerung::setHaltepunkte(SystemState state) {
     // 0 => STATE_C, 1 => STATE_D
     int idx = (state == SystemState::STATE_C) ? 0 : 1;
     for (int i = 0; i < 11; i++) {
-        // L_1A..L_11A sind z.B. Pins 1..11 am Extender 3 (0x22)
         uint8_t ledPin = i + 1;
         setHaltepunktLED(ledPin, haltepunkteZustaende[idx][i]);
     }
@@ -41,7 +39,6 @@ void Haltepunktsteuerung::setHaltepunktLED(uint8_t pin, bool aktiv) {
     Wire.write(lowByte(state));
     Wire.write(highByte(state));
     Wire.endTransmission();
-    // delay(2); // kleine Pause -  entfernt
 }
 
 // Liest 16 Bits vom gewünschten Extender

@@ -6,13 +6,12 @@
 #include "Weichensteuerung.h"
 #include "Haltepunktsteuerung.h"
 #include "ButtonHandler.h"
-#include "StartupManager.h" // Nur .h-Datei inkludieren!
-
+#include "StartupManager.h"
 
 // Instanzen
 Weichensteuerung weichensteuerung;
 Haltepunktsteuerung haltepunktsteuerung;
-StateManager stateManager(weichensteuerung, haltepunktsteuerung); // Instanz der neuen Klasse
+StateManager stateManager(weichensteuerung, haltepunktsteuerung);
 ButtonHandler buttonHandler(stateManager, haltepunktsteuerung);
 StartupManager startupManager;
 
@@ -20,53 +19,50 @@ StartupManager startupManager;
 unsigned long lastDebugTime = 0;
 const unsigned long debugInterval = 1000; // 1 Sekunde
 
+// main.cpp
 void setup() {
-    startupManager.initialize();
-    startupManager.runStartupSequence();
+    Serial.begin(115200);
+    Serial.println(F("=== SYSTEM START ==="));  // Klar erkennbare Markierung
+    
+    // Debug nach jedem wichtigen Schritt
+    Serial.println(F("1. Initialisiere Pins"));
+    PinConfig::initializePins();
+    
+    Serial.println(F("2. Starte I2C"));
+    Wire.begin();
+    
+    Serial.println(F("3. Initialisiere Expander"));
+    PinConfig::initializeExpanders();
 
-    // Starte im Grundzustand C
+    Serial.println(F("4. Starte LED-Sequenz"));
+    startupManager.startSequence();
+
+    Serial.println(F("5. Setze Grundzustand C"));
     stateManager.setState(SystemState::STATE_C);
 
-    Serial.println(F("System bereit"));
+    Serial.println(F("=== SYSTEM BEREIT ==="));
 }
-
 void loop() {
     // 1) Schau, ob ein neuer Zustand angefordert wird
     SystemState newState = buttonHandler.handleButtons();
     if (newState != stateManager.getCurrentState()) {
         // Zustand aktualisieren
         stateManager.setState(newState);
-
-        // Debug-Ausgabe: Zustandsänderung
-        Serial.print(F("Zustandswechsel zu: "));
-        Serial.print(stateManager.getStateName());
-        Serial.print(F(" ausgelöst durch: "));
-
-        // Ausgelöst durch welche Tasten?
-        if (newState == SystemState::STATE_C) Serial.print(F("T_C"));
-        if (newState == SystemState::STATE_D) Serial.print(F("T_D"));
-        if (newState == SystemState::STATE_D1) Serial.print(F("T_D1"));
-        if (newState == SystemState::STATE_D2) Serial.print(F("T_D2"));
-        if (newState == SystemState::STATE_D3) Serial.print(F("T_D3"));
-        if (newState == SystemState::STATE_D4) Serial.print(F("T_D4"));
-        Serial.println();
+        delay(10); // Kurze Pause
     }
 
     // 2) Haltepunkte (T_1A–T_11A, T_1B–T_11B) verarbeiten
-    buttonHandler.handleHaltepunktButtons();
+    buttonHandler.handleHaltepunktButtons(); // Aufruf der neuen Funktion im ButtonHandler
 
     // 3) Weichen updaten (Impulsdauer)
     weichensteuerung.update();
 
-    // 4) Fehler-Debugging (I2C etc.) - nur bei Bedarf
+    // 4) Debug (I2C etc.)
     unsigned long now = millis();
     if (now - lastDebugTime >= debugInterval) {
         lastDebugTime = now;
-
-        // Beispiel: Fehler beim Lesen von Extender 0x20
-        uint16_t extState = haltepunktsteuerung.readExtender(0x20);
-        if (extState == 0xEEEE) {
-            Serial.println(F("FEHLER: I2C Lesefehler Extender 0x20"));
-        }
+        // Optional: Debug-Infos z. B. I2C-Status, aktueller State
+        Serial.print(F("Aktueller State: "));
+        Serial.println(stateManager.getStateName());
     }
 }

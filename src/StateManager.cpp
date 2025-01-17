@@ -1,9 +1,7 @@
-// src/StateManager.cpp
 #include "StateManager.h"
+#include "Haltepunktsteuerung.h"
+#include "Weichensteuerung.h"
 #include "PinConfig.h"
-#include "Haltepunktsteuerung.h" // Haltepunktsteuerung.h einbinden!
-
-// ... restlicher Code ...
 
 // Konstruktor
 StateManager::StateManager(Weichensteuerung& weichensteuerung, Haltepunktsteuerung& haltepunktsteuerung)
@@ -40,11 +38,11 @@ const char* StateManager::getStateName() const {
     }
 }
 
-// Vollständige Status-Umsetzung bei Zustandswechsel
+// Vollständige Status-Umsetzung bei Zustandwechsel
 void StateManager::setFullState(SystemState newState) {
     // Alle relevanten LEDs ausschalten
-    PinConfig::setLED("L_C", false);
-    PinConfig::setLED("L_D", false);
+    PinConfig::setLED("L_C",  false);
+    PinConfig::setLED("L_D",  false);
     PinConfig::setLED("L_D1", false);
     PinConfig::setLED("L_D2", false);
     PinConfig::setLED("L_D3", false);

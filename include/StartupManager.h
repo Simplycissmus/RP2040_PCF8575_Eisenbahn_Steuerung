@@ -1,4 +1,3 @@
-// include/StartupManager.h
 #ifndef STARTUPMANAGER_H
 #define STARTUPMANAGER_H
 
@@ -8,12 +7,10 @@
 class StartupManager {
 public:
     StartupManager();
-    void initialize();
-    void runStartupSequence();
+    void startSequence();  // Nur noch diese eine öffentliche Methode
 
 private:
-    void initializePinsAndExpanders();
-    void performStartupSequence();
+    // Keine privaten Methoden mehr nötig, alles in startSequence()
 };
 
 #endif // STARTUPMANAGER_H

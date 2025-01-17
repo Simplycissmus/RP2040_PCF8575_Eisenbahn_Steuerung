@@ -1,42 +1,62 @@
 ﻿# Datei: src\ButtonHandler.cpp
 
-// src/ButtonHandler.cpp
-
 #include "ButtonHandler.h"
+#include "Haltepunktsteuerung.h"  // VollstÃ¤ndige Klassendefinition hinzugefÃ¼gt
+#include "StateManager.h"
+#include "PinConfig.h"
 
-ButtonHandler::ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung) 
-  : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung) {}
+ButtonHandler::ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung)
+    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung) {}
 
 SystemState ButtonHandler::handleButtons() {
-  if (PinConfig::isButtonPressed("T_C"))  { stateManager.setState(SystemState::STATE_C); return SystemState::STATE_C; }
-  if (PinConfig::isButtonPressed("T_D"))  { stateManager.setState(SystemState::STATE_D); return SystemState::STATE_D; }
-  if (PinConfig::isButtonPressed("T_D1")) { stateManager.setState(SystemState::STATE_D1); return SystemState::STATE_D1; }
-  if (PinConfig::isButtonPressed("T_D2")) { stateManager.setState(SystemState::STATE_D2); return SystemState::STATE_D2; }
-  if (PinConfig::isButtonPressed("T_D3")) { stateManager.setState(SystemState::STATE_D3); return SystemState::STATE_D3; }
-  if (PinConfig::isButtonPressed("T_D4")) { stateManager.setState(SystemState::STATE_D4); return SystemState::STATE_D4; }
-  return stateManager.getCurrentState(); 
+    if (PinConfig::isButtonPressed("T_C")) {
+        stateManager.setState(SystemState::STATE_C);
+        return SystemState::STATE_C;
+    }
+    if (PinConfig::isButtonPressed("T_D")) {
+        stateManager.setState(SystemState::STATE_D);
+        return SystemState::STATE_D;
+    }
+    if (PinConfig::isButtonPressed("T_D1")) {
+        stateManager.setState(SystemState::STATE_D1);
+        return SystemState::STATE_D1;
+    }
+    if (PinConfig::isButtonPressed("T_D2")) {
+        stateManager.setState(SystemState::STATE_D2);
+        return SystemState::STATE_D2;
+    }
+    if (PinConfig::isButtonPressed("T_D3")) {
+        stateManager.setState(SystemState::STATE_D3);
+        return SystemState::STATE_D3;
+    }
+    if (PinConfig::isButtonPressed("T_D4")) {
+        stateManager.setState(SystemState::STATE_D4);
+        return SystemState::STATE_D4;
+    }
+    return stateManager.getCurrentState();
 }
 
 void ButtonHandler::handleHaltepunktButtons() {
-  // Extender 1 (0x20) -> T_1A..T_11A
-  uint16_t ext1_state = haltepunktsteuerung.readExtender(0x20);
-  // Extender 2 (0x21) -> T_1B..T_11B
-  uint16_t ext2_state = haltepunktsteuerung.readExtender(0x21);
+    // Extender 1 (0x20) -> T_1A..T_11A
+    uint16_t ext1_state = haltepunktsteuerung.readExtender(0x20);
+    // Extender 2 (0x21) -> T_1B..T_11B
+    uint16_t ext2_state = haltepunktsteuerung.readExtender(0x21);
 
-  // GrÃ¼ne Taster A => LED an
-  for (int i = 0; i < 11; i++) {
-    if (!(ext1_state & (1 << i))) {
-      // T_iA gedrÃ¼ckt => grÃ¼n an
-      haltepunktsteuerung.setHaltepunktLED(i + 1, true); 
+    // GrÃ¼ne Taster A => LED an
+    for (int i = 0; i < 11; i++) {
+        if (!(ext1_state & (1 << i))) {
+            // T_iA gedrÃ¼ckt => grÃ¼n an
+            haltepunktsteuerung.setHaltepunktLED(i + 1, true);
+        }
     }
-  }
-  // Rote Taster B => grÃ¼n aus
-  for (int i = 0; i < 11; i++) {
-    if (!(ext2_state & (1 << i))) {
-      // T_iB gedrÃ¼ckt => grÃ¼n aus
-      haltepunktsteuerung.setHaltepunktLED(i + 1, false);
+
+    // Rote Taster B => grÃ¼n aus
+    for (int i = 0; i < 11; i++) {
+        if (!(ext2_state & (1 << i))) {
+            // T_iB gedrÃ¼ckt => grÃ¼n aus
+            haltepunktsteuerung.setHaltepunktLED(i + 1, false);
+        }
     }
-  }
 }
 
 
@@ -61,13 +81,11 @@ bool Haltepunktsteuerung::haltepunkteZustaende[2][11] = {
 
 Haltepunktsteuerung::Haltepunktsteuerung() {}
 
-// Setzt die Haltepunkte basierend auf dem aktuellen Zustand
 void Haltepunktsteuerung::setHaltepunkte(SystemState state) {
     // 0 => STATE_C, 1 => STATE_D
     int idx = (state == SystemState::STATE_C) ? 0 : 1;
     for (int i = 0; i < 11; i++) {
-        // L_1A..L_11A sind z.B. Pins 1..11 am Extender 3 (0x22)
-        uint8_t ledPin = i + 1; 
+        uint8_t ledPin = i + 1;
         setHaltepunktLED(ledPin, haltepunkteZustaende[idx][i]);
     }
 }
@@ -86,7 +104,6 @@ void Haltepunktsteuerung::setHaltepunktLED(uint8_t pin, bool aktiv) {
     Wire.write(lowByte(state));
     Wire.write(highByte(state));
     Wire.endTransmission();
-    // delay(2); // kleine Pause -  entfernt
 }
 
 // Liest 16 Bits vom gewÃ¼nschten Extender
@@ -97,113 +114,32 @@ uint16_t Haltepunktsteuerung::readExtender(uint8_t addr) {
         uint8_t h = Wire.read();
         return (h << 8) | l;
     }
-    return 0xEEEE; // Fehler, eindeutigen Wert zurÃ¼ckgeben 
+    return 0xEEEE; // Fehler, eindeutigen Wert zurÃ¼ckgeben
 }
 
 
 
 # Datei: src\main.cpp
 
-// src/main.cpp
 #include <Arduino.h>
 #include <Wire.h>
 #include "PinConfig.h"
 #include "StateManager.h"
 #include "Weichensteuerung.h"
 #include "Haltepunktsteuerung.h"
-#include "ButtonHandler.h" 
+#include "ButtonHandler.h"
+#include "StartupManager.h"
 
 // Instanzen
-StateManager stateManager;
 Weichensteuerung weichensteuerung;
 Haltepunktsteuerung haltepunktsteuerung;
-ButtonHandler buttonHandler(stateManager, haltepunktsteuerung); // Haltepunktsteuerung Ã¼bergeben
-
+StateManager stateManager(weichensteuerung, haltepunktsteuerung);
+ButtonHandler buttonHandler(stateManager, haltepunktsteuerung);
+StartupManager startupManager;
 
 // Timer fÃ¼r Debug-Ausgabe
 unsigned long lastDebugTime = 0;
 const unsigned long debugInterval = 1000; // 1 Sekunde
-
-// Liste aller LED-Namen zur Startsequenz
-const char* ledNames[] = {
-    "L_C", "L_D",
-    "L_1A", "L_2A", "L_3A", "L_4A", "L_5A",
-    "L_6A", "L_7A", "L_8A", "L_9A", "L_10A",
-    "L_11A", "L_D1", "L_D2", "L_D3", "L_D4"
-};
-const int totalLEDs = sizeof(ledNames) / sizeof(ledNames[0]);
-
-// Startsequenz
-void startSequence() {
-    Serial.println(F("Starte Startsequenz..."));
-    for (int i = 0; i < totalLEDs; i++) {
-        PinConfig::setLED(ledNames[i], true);  // LED einschalten (active LOW)
-        delay(100);
-        PinConfig::setLED(ledNames[i], false); // LED ausschalten
-        delay(50);
-    }
-
-    // Alle LEDs blinken zweimal zur BestÃ¤tigung
-    for (int blink = 0; blink < 2; blink++) {
-        for (int i = 0; i < totalLEDs; i++) {
-            PinConfig::setLED(ledNames[i], true);
-        }
-        delay(200);
-        for (int i = 0; i < totalLEDs; i++) {
-            PinConfig::setLED(ledNames[i], false);
-        }
-        delay(200);
-    }
-    Serial.println(F("Startsequenz abgeschlossen."));
-}
-
-
-// VollstÃ¤ndige Status-Umsetzung bei Zustandwechsel
-void setFullState(SystemState newState) {
-    // Alle relevanten LEDs ausschalten
-    PinConfig::setLED("L_C",  false);
-    PinConfig::setLED("L_D",  false);
-    PinConfig::setLED("L_D1", false);
-    PinConfig::setLED("L_D2", false);
-    PinConfig::setLED("L_D3", false);
-    PinConfig::setLED("L_D4", false);
-
-    // Zustand setzen
-    switch (newState) {
-        case SystemState::STATE_C:
-            PinConfig::setLED("L_C", true); // LED C an
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
-            break;
-
-        case SystemState::STATE_D:
-            PinConfig::setLED("L_D", true); // LED D an
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
-            break;
-
-        case SystemState::STATE_D1:
-            PinConfig::setLED("L_D1", true);
-            weichensteuerung.setFahrstrasseD1(); 
-            break;
-
-        case SystemState::STATE_D2:
-            PinConfig::setLED("L_D2", true);
-            weichensteuerung.setFahrstrasseD2(); 
-            break;
-
-        case SystemState::STATE_D3:
-            PinConfig::setLED("L_D3", true);
-            weichensteuerung.setFahrstrasseD3();
-            break;
-
-        case SystemState::STATE_D4:
-            PinConfig::setLED("L_D4", true);
-            weichensteuerung.setFahrstrasseD4();
-            break;
-
-        default:
-            break;
-    }
-}
 
 void setup() {
     Serial.begin(115200);
@@ -215,27 +151,25 @@ void setup() {
     PinConfig::initializeExpanders();
 
     // Startsequenz
-    startSequence();
+    startupManager.startSequence();
 
     // Starte im Grundzustand C
     stateManager.setState(SystemState::STATE_C);
-    setFullState(SystemState::STATE_C);
 
     Serial.println(F("System bereit"));
 }
 
 void loop() {
     // 1) Schau, ob ein neuer Zustand angefordert wird
-    SystemState newState = buttonHandler.handleButtons(); 
+    SystemState newState = buttonHandler.handleButtons();
     if (newState != stateManager.getCurrentState()) {
         // Zustand aktualisieren
         stateManager.setState(newState);
-        setFullState(newState);
         delay(10); // Kurze Pause
     }
 
-    // 2) Haltepunkte (T_1Aâ€“T_11A, T_1Bâ€“T_11B) verarbeiten
-    buttonHandler.handleHaltepunktButtons(); // Aufruf der neuen Funktion im ButtonHandler
+    // 2) Haltepunkte (T_1Aâ€”T_11A, T_1Bâ€”T_11B) verarbeiten
+    buttonHandler.handleHaltepunktButtons();
 
     // 3) Weichen updaten (Impulsdauer)
     weichensteuerung.update();
@@ -480,13 +414,73 @@ const Pin* PinConfig::getPinByName(const char* name) {
 
 
 
+# Datei: src\StartupManager.cpp
+
+// src/StartupManager.cpp
+#include "StartupManager.h"
+#include <Wire.h>
+#include <Arduino.h>
+
+StartupManager::StartupManager() {}
+
+void StartupManager::startSequence() {
+    // Initial Setup
+    Serial.println(F("Eisenbahnsteuerung Start"));
+    
+    // Pins und I2C initialisieren
+    PinConfig::initializePins();
+    Wire.begin();
+    PinConfig::initializeExpanders();
+    
+    Serial.println(F("Pins und I2C initialisiert"));
+    Serial.println(F("Starte LED Test-Sequenz..."));
+
+    // Liste aller LED-Namen zur Startsequenz
+    const char* ledNames[] = {
+        "L_C", "L_D",
+        "L_1A", "L_2A", "L_3A", "L_4A", "L_5A",
+        "L_6A", "L_7A", "L_8A", "L_9A", "L_10A",
+        "L_11A", "L_D1", "L_D2", "L_D3", "L_D4"
+    };
+    const int totalLEDs = sizeof(ledNames) / sizeof(ledNames[0]);
+
+    // Einzeln durchschalten
+    for (int i = 0; i < totalLEDs; i++) {
+        PinConfig::setLED(ledNames[i], true);  // LED einschalten (active LOW)
+        delay(100);
+        PinConfig::setLED(ledNames[i], false); // LED ausschalten
+        delay(50);
+    }
+
+    // Alle LEDs blinken zweimal zur BestÃ¤tigung
+    for (int blink = 0; blink < 2; blink++) {
+        // Alle an
+        for (int i = 0; i < totalLEDs; i++) {
+            PinConfig::setLED(ledNames[i], true);
+        }
+        delay(200);
+        // Alle aus
+        for (int i = 0; i < totalLEDs; i++) {
+            PinConfig::setLED(ledNames[i], false);
+        }
+        delay(200);
+    }
+
+    Serial.println(F("Startsequenz abgeschlossen."));
+}
+
+
+
 # Datei: src\StateManager.cpp
 
-// src/StateManager.cpp
 #include "StateManager.h"
+#include "Haltepunktsteuerung.h"
+#include "Weichensteuerung.h"
+#include "PinConfig.h"
 
 // Konstruktor
-StateManager::StateManager() : currentState(SystemState::STATE_C) {}
+StateManager::StateManager(Weichensteuerung& weichensteuerung, Haltepunktsteuerung& haltepunktsteuerung)
+    : currentState(SystemState::STATE_C), weichensteuerung(weichensteuerung), haltepunktsteuerung(haltepunktsteuerung) {}
 
 // Getter fÃ¼r den aktuellen Zustand
 SystemState StateManager::getCurrentState() const {
@@ -496,12 +490,12 @@ SystemState StateManager::getCurrentState() const {
 // Setter fÃ¼r den Zustand
 void StateManager::setState(SystemState newState) {
     currentState = newState;
-    // ZusÃ¤tzliche Logik bei ZustandsÃ¤nderung kann hier hinzugefÃ¼gt werden
+    setFullState(newState);
 }
 
 // Gibt den Namen des aktuellen Zustands als String zurÃ¼ck
 const char* StateManager::getStateName() const {
-    switch(currentState) {
+    switch (currentState) {
         case SystemState::STATE_C:
             return "STATE_C";
         case SystemState::STATE_D:
@@ -519,6 +513,53 @@ const char* StateManager::getStateName() const {
     }
 }
 
+// VollstÃ¤ndige Status-Umsetzung bei Zustandwechsel
+void StateManager::setFullState(SystemState newState) {
+    // Alle relevanten LEDs ausschalten
+    PinConfig::setLED("L_C",  false);
+    PinConfig::setLED("L_D",  false);
+    PinConfig::setLED("L_D1", false);
+    PinConfig::setLED("L_D2", false);
+    PinConfig::setLED("L_D3", false);
+    PinConfig::setLED("L_D4", false);
+
+    // Zustand setzen
+    switch (newState) {
+        case SystemState::STATE_C:
+            PinConfig::setLED("L_C", true); // LED C an
+            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
+            break;
+
+        case SystemState::STATE_D:
+            PinConfig::setLED("L_D", true); // LED D an
+            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
+            break;
+
+        case SystemState::STATE_D1:
+            PinConfig::setLED("L_D1", true);
+            weichensteuerung.setFahrstrasseD1();
+            break;
+
+        case SystemState::STATE_D2:
+            PinConfig::setLED("L_D2", true);
+            weichensteuerung.setFahrstrasseD2();
+            break;
+
+        case SystemState::STATE_D3:
+            PinConfig::setLED("L_D3", true);
+            weichensteuerung.setFahrstrasseD3();
+            break;
+
+        case SystemState::STATE_D4:
+            PinConfig::setLED("L_D4", true);
+            weichensteuerung.setFahrstrasseD4();
+            break;
+
+        default:
+            break;
+    }
+}
+
 
 
 # Datei: src\Utilities.cpp
@@ -527,7 +568,6 @@ const char* StateManager::getStateName() const {
 #include "Utilities.h"
 #include <Arduino.h>
 
-// Implementierung der Debounce-Funktion
 bool Utilities::debounceButton(bool currentState, bool& lastState, unsigned long& lastDebounceTime, unsigned long debounceDelay) {
     if (currentState != lastState) {
         lastDebounceTime = millis();
@@ -543,13 +583,11 @@ bool Utilities::debounceButton(bool currentState, bool& lastState, unsigned long
     return false;
 }
 
-// Implementierung der Fehlerbehandlung
 void Utilities::handleError(const char* errorMessage) {
+    Serial.print(F("FEHLER: "));
     Serial.println(errorMessage);
-    // Weitere Fehlerbehandlung kann hier hinzugefÃ¼gt werden
-    while (1) {
-        delay(1000); // Endlosschleife bei schwerwiegenden Fehlern
-    }
+    // Statt Endlosschleife nur Logging
+    // System kann weiterlaufen
 }
 
 
@@ -573,7 +611,7 @@ Weichensteuerung::Weichensteuerung() {
     }
 }
 
-// Update: Wird regelmÃ¤ÃŸig im loop() aufgerufen
+// Update: Wird regelmÃ¤ssig im loop() aufgerufen
 void Weichensteuerung::update() {
     unsigned long currentMillis = millis();
     for (int i = 0; i < 7; i++) {
@@ -588,10 +626,10 @@ void Weichensteuerung::update() {
                 digitalWrite(pin, HIGH);
                 weichenStatus[i].aktiv = false;
 
-                // Debug
-                Serial.print("Weiche ");
-                Serial.print(i + 1);
-                Serial.println(": Impuls beendet (Relais auf HIGH).");
+                // Debug - AUSKOMMENTIERT FÃœR DEN ECHTBETRIEB
+                // Serial.print("Weiche ");
+                // Serial.print(i + 1);
+                // Serial.println(": Impuls beendet (Relais auf HIGH).");
             }
         }
     }
@@ -623,10 +661,10 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
 
     int index = weichenNr - 1;
     if (weichenStatus[index].aktiv) {
-        // Debug
-        Serial.print("Weiche ");
-        Serial.print(weichenNr);
-        Serial.println(" ist bereits aktiv.");
+        // Debug - AUSKOMMENTIERT FÃœR DEN ECHTBETRIEB
+        // Serial.print("Weiche ");
+        // Serial.print(weichenNr);
+        // Serial.println(" ist bereits aktiv.");
         return;
     }
 
@@ -641,55 +679,55 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     weichenStatus[index].startTime = millis();
     weichenStatus[index].aktiv = true;
 
-    // Debug
-    Serial.print("Weiche ");
-    Serial.print(weichenNr);
-    Serial.print(" geschaltet auf ");
-    Serial.println(abzweig ? "Abzweig (LOW)" : "Geradeaus (LOW)");
+    // Debug - AUSKOMMENTIERT FÃœR DEN ECHTBETRIEB
+    // Serial.print("Weiche ");
+    // Serial.print(weichenNr);
+    // Serial.print(" geschaltet auf ");
+    // Serial.println(abzweig ? "Abzweig (LOW)" : "Geradeaus (LOW)");
 }
 
-// Fahrstrasse setzen => Weichen gemÃ¤ÃŸ Matrix
+// Fahrstrasse setzen => Weichen gemÃ¤ss Matrix
 void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
-    // Hier setzt Du die Weichen basierend auf der gewÃ¼nschten Fahrstrasse
+    // Hier setzt du die Weichen basierend auf der gewÃ¼nschten Fahrstrasse
     switch (fahrstrasse) {
         case SystemState::STATE_D1:
-            setWeiche(1, true);   // W1â†‘
-            setWeiche(2, false);  // W2â†’
-            setWeiche(3, false);  // W3â†’
-            setWeiche(4, true);   // W4â†‘
-            setWeiche(5, false);  // W5â†’
-            setWeiche(6, true);   // W6â†‘
-            setWeiche(7, false);  // W7â†’
+            setWeiche(1, true);    // W1â†‘
+            setWeiche(2, false);   // W2â†’
+            setWeiche(3, false);   // W3â†’
+            setWeiche(4, true);    // W4â†‘
+            setWeiche(5, false);   // W5â†’
+            setWeiche(6, true);    // W6â†‘
+            setWeiche(7, false);   // W7â†’
             break;
 
         case SystemState::STATE_D2:
-            setWeiche(1, true);   // W1â†‘
-            setWeiche(2, true);   // W2â†‘
-            setWeiche(3, false);  // W3â†’
-            setWeiche(4, true);   // W4â†‘
-            setWeiche(5, false);  // W5â†’
-            setWeiche(6, true);   // W6â†‘
-            setWeiche(7, false);  // W7â†’
+            setWeiche(1, true);    // W1â†‘
+            setWeiche(2, true);    // W2â†‘
+            setWeiche(3, false);   // W3â†’
+            setWeiche(4, true);    // W4â†‘
+            setWeiche(5, false);   // W5â†’
+            setWeiche(6, true);    // W6â†‘
+            setWeiche(7, false);   // W7â†’
             break;
 
         case SystemState::STATE_D3:
-            setWeiche(1, true);   // W1â†‘
-            setWeiche(2, false);  // W2â†’
-            setWeiche(3, false);  // W3â†’
-            setWeiche(4, true);   // W4â†‘
-            setWeiche(5, false);  // W5â†’
-            setWeiche(6, false);  // W6â†’
-            setWeiche(7, false);  // W7â†’
+            setWeiche(1, true);    // W1â†‘
+            setWeiche(2, false);   // W2â†’
+            setWeiche(3, false);   // W3â†’
+            setWeiche(4, true);    // W4â†‘
+            setWeiche(5, false);   // W5â†’
+            setWeiche(6, false);   // W6â†’
+            setWeiche(7, false);   // W7â†’
             break;
 
         case SystemState::STATE_D4:
-            setWeiche(1, true);   // W1â†‘
-            setWeiche(2, false);  // W2â†’
-            setWeiche(3, false);  // W3â†’
-            setWeiche(4, true);   // W4â†‘
-            setWeiche(5, false);  // W5â†’
-            setWeiche(6, false);  // W6â†’
-            setWeiche(7, true);   // W7â†‘
+            setWeiche(1, true);    // W1â†‘
+            setWeiche(2, false);   // W2â†’
+            setWeiche(3, false);   // W3â†’
+            setWeiche(4, true);    // W4â†‘
+            setWeiche(5, false);   // W5â†’
+            setWeiche(6, false);   // W6â†’
+            setWeiche(7, true);    // W7â†‘
             break;
 
         default:
@@ -701,24 +739,23 @@ void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
 
 # Datei: include\ButtonHandler.h
 
-// include/ButtonHandler.h
-
 #ifndef BUTTONHANDLER_H
 #define BUTTONHANDLER_H
 
-#include "Haltepunktsteuerung.h" // Zuerst Haltepunktsteuerung.h inkludieren
-#include "PinConfig.h"
-#include "StateManager.h" 
+// Forward declarations
+class StateManager;
+class Haltepunktsteuerung;
+enum class SystemState;
 
 class ButtonHandler {
 public:
-  ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung);
-  SystemState handleButtons();
-  void handleHaltepunktButtons();
+    ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung);
+    SystemState handleButtons();
+    void handleHaltepunktButtons();
 
 private:
-  StateManager& stateManager; 
-  Haltepunktsteuerung& haltepunktsteuerung;
+    StateManager& stateManager;
+    Haltepunktsteuerung& haltepunktsteuerung;
 };
 
 #endif // BUTTONHANDLER_H
@@ -727,27 +764,26 @@ private:
 
 # Datei: include\Haltepunktsteuerung.h
 
-// include/ButtonHandler.h
-
-#ifndef BUTTONHANDLER_H
-#define BUTTONHANDLER_H
+#ifndef HALTEPUNKTSTEUERUNG_H
+#define HALTEPUNKTSTEUERUNG_H
 
 #include "PinConfig.h"
-#include "StateManager.h" 
-#include "Haltepunktsteuerung.h" 
 
-class ButtonHandler {
+// Forward declaration
+enum class SystemState;
+
+class Haltepunktsteuerung {
 public:
-  ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung);
-  SystemState handleButtons();
-  void handleHaltepunktButtons();
+    Haltepunktsteuerung();
+    void setHaltepunkte(SystemState state);
+    uint16_t readExtender(uint8_t addr);
+    void setHaltepunktLED(uint8_t pin, bool aktiv);
 
 private:
-  StateManager& stateManager; 
-  Haltepunktsteuerung& haltepunktsteuerung;
+    static bool haltepunkteZustaende[2][11];
 };
 
-#endif // BUTTONHANDLER_H
+#endif // HALTEPUNKTSTEUERUNG_H
 
 
 
@@ -821,11 +857,71 @@ private:
 
 
 
+# Datei: include\StartupManager.h
+
+#ifndef STARTUPMANAGER_H
+#define STARTUPMANAGER_H
+
+#include <Arduino.h>
+#include "PinConfig.h"
+
+class StartupManager {
+public:
+    StartupManager();
+    void startSequence();  // Nur noch diese eine Ã¶ffentliche Methode
+
+private:
+    // Keine privaten Methoden mehr nÃ¶tig, alles in startSequence()
+};
+
+#endif // STARTUPMANAGER_H
+
+
+
 # Datei: include\StateManager.h
 
-// include/StateManager.h
 #ifndef STATEMANAGER_H
 #define STATEMANAGER_H
+
+// Forward declarations
+class Weichensteuerung;
+class Haltepunktsteuerung;
+
+// Enum fÃ¼r SystemzustÃ¤nde
+enum class SystemState {
+    STATE_C,    // Grundzustand
+    STATE_D,    // Betriebszustand
+    STATE_D1,   // Fahrstrasse 1
+    STATE_D2,    // Fahrstrasse 2
+    STATE_D3,    // Fahrstrasse 3
+    STATE_D4    // Fahrstrasse 4
+};
+
+// Klasse zur Verwaltung der SystemzustÃ¤nde
+class StateManager {
+public:
+    StateManager(Weichensteuerung& weichensteuerung, Haltepunktsteuerung& haltepunktsteuerung);
+    SystemState getCurrentState() const;
+    void setState(SystemState newState);
+    const char* getStateName() const;
+
+private:
+    SystemState currentState;
+    Weichensteuerung& weichensteuerung;
+    Haltepunktsteuerung& haltepunktsteuerung;
+
+    void setFullState(SystemState newState);
+};
+
+#endif // STATEMANAGER_H
+
+
+
+# Datei: include\SystemState.h
+
+// include/SystemState.h
+#ifndef SYSTEMSTATE_H
+#define SYSTEMSTATE_H
 
 // Enum fÃ¼r SystemzustÃ¤nde
 enum class SystemState {
@@ -837,37 +933,25 @@ enum class SystemState {
     STATE_D4    // Fahrstrasse 4
 };
 
-// Klasse zur Verwaltung der SystemzustÃ¤nde
-class StateManager {
-public:
-    StateManager();
-    SystemState getCurrentState() const;
-    void setState(SystemState newState);
-    const char* getStateName() const;
-
-private:
-    SystemState currentState;
-};
-
-#endif // STATEMANAGER_H
+#endif // SYSTEMSTATE_H
 
 
 
 # Datei: include\Utilities.h
 
-// include/Utilities.h
 #ifndef UTILITIES_H
 #define UTILITIES_H
 
 #include <Arduino.h>
 
-// Klasse fÃ¼r Hilfsfunktionen
 class Utilities {
 public:
     // Debounce-Funktion fÃ¼r Taster
-    static bool debounceButton(bool currentState, bool& lastState, unsigned long& lastDebounceTime, unsigned long debounceDelay);
+    static bool debounceButton(bool currentState, bool& lastState, 
+                             unsigned long& lastDebounceTime, 
+                             unsigned long debounceDelay);
 
-    // Fehlerbehandlung
+    // Fehlerbehandlung - jetzt nur noch Logging
     static void handleError(const char* errorMessage);
 };
 

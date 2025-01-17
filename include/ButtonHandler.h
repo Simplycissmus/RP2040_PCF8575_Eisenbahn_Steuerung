@@ -1,12 +1,10 @@
-// include/ButtonHandler.h
 #ifndef BUTTONHANDLER_H
 #define BUTTONHANDLER_H
 
-#include "PinConfig.h"
-#include "StateManager.h"
-
-// Forward declaration of Haltepunktsteuerung
+// Forward declarations
+class StateManager;
 class Haltepunktsteuerung;
+enum class SystemState;
 
 class ButtonHandler {
 public:
