@@ -47,6 +47,9 @@ public:
     // Funktion zum Setzen einer LED
     static void setLED(const char* name, bool state);
 
+    // Methode zum Abrufen der Pin-Instanz anhand der Pin-Nummer (nur RP2040)
+    static const Pin* getPinByNumber(uint8_t devicePinNumber);
+
 private:
     // Anzahl der Pins
     static const uint8_t TOTAL_PINS = 61; // RP2040 + Extender1 + Extender2 + Extender3

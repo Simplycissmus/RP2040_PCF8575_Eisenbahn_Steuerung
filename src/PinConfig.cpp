@@ -11,17 +11,18 @@ Pin PinConfig::pins[PinConfig::TOTAL_PINS] = {
     // ----------------------------
     Pin(0,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_C",   "Taster Grundzustand"),
     Pin(1,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D",   "Taster Betriebszustand"),
-    Pin(2,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D1",  "Taster Fahrstrasse D1"),
-    Pin(3,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D2",  "Taster Fahrstrasse D2"),
-    Pin(4,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D3",  "Taster Fahrstrasse D3"),
-    Pin(5,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D4",  "Taster Fahrstrasse D4"),
+    Pin(2,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D1",  "Taster Fahrstraße D1"),
+    Pin(3,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D2",  "Taster Fahrstraße D2"),
+    Pin(4,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D3",  "Taster Fahrstraße D3"),
+    Pin(5,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D4",  "Taster Fahrstraße D4"),
 
     // ----------------------------
-    // RP2040 Relais (Ausgaenge) - 16 Pins
+    // RP2040 Relais (Ausgänge) - 16 Pins
     // ----------------------------
     Pin(6,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL1",  "Relais Fahrspannungsumschaltung"),
     Pin(7,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL2",  "Relais Richtungsumschaltung"),
 
+    // Weichen Relais (Abzweig und Geradeaus für 7 Weichen)
     Pin(8,  DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1↑", "Relais Weiche 1 Abzweig"),
     Pin(9,  DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1→", "Relais Weiche 1 Geradeaus"),
     Pin(10, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W2↑", "Relais Weiche 2 Abzweig"),
@@ -38,7 +39,7 @@ Pin PinConfig::pins[PinConfig::TOTAL_PINS] = {
     Pin(21, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7→", "Relais Weiche 7 Geradeaus"),
 
     // ----------------------------
-    // RP2040 Status-LEDs (Ausgaenge) - 2 Pins
+    // RP2040 Status-LEDs (Ausgänge) - 2 Pins
     // ----------------------------
     Pin(22, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_C", "LED Grundzustand"),
     Pin(23, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_D", "LED Betriebszustand"),
@@ -74,7 +75,7 @@ Pin PinConfig::pins[PinConfig::TOTAL_PINS] = {
     Pin(11, DeviceType::EXTENDER, 0x21, PinGroup::STOP_POINTS, false, "T_11B", "Taster Haltepunkt 11B"),
 
     // ----------------------------
-    // Extender 3 (0x22) - LEDs (Ausgaenge, active LOW) - 15 Pins
+    // Extender 3 (0x22) - LEDs (Ausgänge, active LOW) - 15 Pins
     // ----------------------------
     Pin(1,  DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_1A",   "LED Haltepunkt 1A"),
     Pin(2,  DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_2A",   "LED Haltepunkt 2A"),
@@ -87,10 +88,10 @@ Pin PinConfig::pins[PinConfig::TOTAL_PINS] = {
     Pin(9,  DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_9A",   "LED Haltepunkt 9A"),
     Pin(10, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_10A",  "LED Haltepunkt 10A"),
     Pin(11, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_11A",  "LED Haltepunkt 11A"),
-    Pin(12, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D1",   "LED Fahrstrasse D1"),
-    Pin(13, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D2",   "LED Fahrstrasse D2"),
-    Pin(14, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D3",   "LED Fahrstrasse D3"),
-    Pin(15, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D4",   "LED Fahrstrasse D4")
+    Pin(12, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D1",   "LED Fahrstraße D1"),
+    Pin(13, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D2",   "LED Fahrstraße D2"),
+    Pin(14, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D3",   "LED Fahrstraße D3"),
+    Pin(15, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D4",   "LED Fahrstraße D4")
 };
 
 void PinConfig::initializePins() {
@@ -108,7 +109,7 @@ void PinConfig::setupPinModes() {
         if (currentPin.deviceType == DeviceType::RP2040) {
             if (currentPin.isOutput) {
                 pinMode(currentPin.number, OUTPUT);
-                
+
                 // Unterscheidung nach Gruppe
                 if (currentPin.group == PinGroup::SWITCHES) {
                     // Weichenrelais starten mit LOW (inaktiv)
@@ -157,7 +158,7 @@ bool PinConfig::isButtonPressed(const char* name) {
     if (!pin) {
         Serial.print(F("Error: Pin "));
         Serial.print(name);
-        Serial.println(F(" not found!"));
+        Serial.println(F(" nicht gefunden!"));
         return false;
     }
 
@@ -168,8 +169,9 @@ bool PinConfig::isButtonPressed(const char* name) {
         // Am Extender
         Wire.requestFrom(pin->extenderAddress, (uint8_t)2);
         if (Wire.available() < 2) {
-            Serial.print(F("Error: Could not read from I2C address 0x"));
-            Serial.println(pin->extenderAddress, HEX);
+            Serial.print(F("Error: Kann nicht von I2C-Adresse 0x"));
+            Serial.print(pin->extenderAddress, HEX);
+            Serial.println(F(" lesen."));
             return false;
         }
         uint16_t state = Wire.read() | (Wire.read() << 8);
@@ -185,14 +187,14 @@ void PinConfig::setLED(const char* name, bool state) {
     if (!pin) {
         Serial.print(F("Error: LED "));
         Serial.print(name);
-        Serial.println(F(" not found!"));
+        Serial.println(F(" nicht gefunden!"));
         return;
     }
 
     if (!pin->isOutput) {
         Serial.print(F("Error: Pin "));
         Serial.print(name);
-        Serial.println(F(" is not an output!"));
+        Serial.println(F(" ist kein Ausgang!"));
         return;
     }
 
@@ -223,6 +225,16 @@ void PinConfig::setLED(const char* name, bool state) {
 const Pin* PinConfig::getPinByName(const char* name) {
     for (uint8_t i = 0; i < TOTAL_PINS; i++) {
         if (strcmp(pins[i].name, name) == 0) {
+            return &pins[i];
+        }
+    }
+    return nullptr;
+}
+
+// Methode zum Abrufen der Pin-Instanz anhand der Pin-Nummer (nur RP2040)
+const Pin* PinConfig::getPinByNumber(uint8_t devicePinNumber) {
+    for (uint8_t i = 0; i < TOTAL_PINS; i++) {
+        if (pins[i].deviceType == DeviceType::RP2040 && pins[i].number == devicePinNumber) {
             return &pins[i];
         }
     }

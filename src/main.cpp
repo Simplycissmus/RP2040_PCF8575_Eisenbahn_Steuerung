@@ -19,6 +19,9 @@ StartupManager startupManager;
 unsigned long lastDebugTime = 0;
 const unsigned long debugInterval = 1000; // 1 Sekunde
 
+// Variable zur Speicherung des letzten gedrückten Buttons
+String lastButtonPress = "None";
+
 void setup() {
     Serial.begin(115200);
     Serial.println(F("=== SYSTEM START ==="));  // Klar erkennbare Markierung
@@ -45,9 +48,11 @@ void setup() {
 void loop() {
     // 1) Schau, ob ein neuer Zustand angefordert wird
     SystemState newState = buttonHandler.handleButtons();
-    
+
     if (newState != SystemState::STATE_UNKNOWN) { // Prüfe, ob eine Aktion angefordert wurde
         stateManager.setState(newState);
+        // Aktualisiere die letzte Button-Press Variable
+        lastButtonPress = buttonHandler.getLastButtonPressed();
         delay(10); // Kurze Pause
     }
 
@@ -61,8 +66,20 @@ void loop() {
     unsigned long now = millis();
     if (now - lastDebugTime >= debugInterval) {
         lastDebugTime = now;
-        // Optional: Debug-Infos z. B. I2C-Status, aktueller State
-        Serial.print(F("Aktueller State: "));
-        Serial.println(stateManager.getStateName());
+
+        // Serial Output:
+        // 1. Last I2C Input (lastButtonPress)
+        // 2. Last switched pins (from weichensteuerung)
+
+        // 1. Last I2C Input
+        Serial.print(F("[I2C] Letzte Taste gedrückt: "));
+        Serial.println(lastButtonPress);
+
+        // 2. Last switched pins
+        String switchedPinsInfo;
+        weichensteuerung.getLastSwitchedPins(switchedPinsInfo);
+        Serial.println(switchedPinsInfo);
+
+        Serial.println(F("================================="));
     }
 }

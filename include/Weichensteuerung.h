@@ -6,9 +6,6 @@
 #include "SystemState.h"
 #include <Arduino.h>
 
-// Vorwärtsdeklaration
-enum class SystemState;
-
 // Struktur zur Verfolgung des Weichenzustands
 struct WeicheStatus {
     bool schalten;           // Ob die Weiche geschaltet werden soll
@@ -20,12 +17,22 @@ struct WeicheStatus {
 class Weichensteuerung {
 public:
     Weichensteuerung();
-    void update(); // Muss regelmäßig im Hauptloop aufgerufen werden
 
+    // Muss regelmäßig im Hauptloop aufgerufen werden
+    void update();
+
+    // Methoden zur Fahrstraße
     void setFahrstrasseD1();
     void setFahrstrasseD2();
     void setFahrstrasseD3();
     void setFahrstrasseD4();
+
+    // Methoden zur Handhabung von Button C und D
+    void setStateC();
+    void setStateD();
+
+    // Protokolliert die letzten geschalteten Pins
+    void getLastSwitchedPins(String& output) const;
 
 private:
     void setWeiche(uint8_t weichenNr, bool abzweig);
@@ -33,6 +40,13 @@ private:
 
     // Array zur Verfolgung des Status der Weichen (1 bis 7)
     WeicheStatus weichenStatus[7];
+
+    // Log der letzten geschalteten Pins
+    static const int MAX_LOG_SIZE = 10;
+    String switchedPinLog[MAX_LOG_SIZE];
+    int logIndex;
+
+    void logSwitchedPin(const char* pinName);
 };
 
 #endif // WEICHENSTEUERUNG_H

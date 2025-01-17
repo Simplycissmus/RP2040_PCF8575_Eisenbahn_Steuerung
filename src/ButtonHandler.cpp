@@ -1,33 +1,53 @@
-// Datei: src/ButtonHandler.cpp
+// src/ButtonHandler.cpp
 
 #include "ButtonHandler.h"
-#include "Haltepunktsteuerung.h"  // Vollständige Klassendefinition hinzugefügt
-#include "StateManager.h"
 #include "PinConfig.h"
+#include "StateManager.h"
+#include "Haltepunktsteuerung.h"
+#include <Arduino.h> // Für Serial-Ausgaben
 
 ButtonHandler::ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung)
-    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung) {}
+    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung), lastButtonPressed("None") {}
 
 SystemState ButtonHandler::handleButtons() {
+    bool actionTaken = false;
+
     if (PinConfig::isButtonPressed("T_C")) {
+        lastButtonPressed = "T_C";
+        actionTaken = true;
         return SystemState::STATE_C;
     }
     if (PinConfig::isButtonPressed("T_D")) {
+        lastButtonPressed = "T_D";
+        actionTaken = true;
         return SystemState::STATE_D;
     }
     if (PinConfig::isButtonPressed("T_D1")) {
+        lastButtonPressed = "T_D1";
+        actionTaken = true;
         return SystemState::STATE_D1;
     }
     if (PinConfig::isButtonPressed("T_D2")) {
+        lastButtonPressed = "T_D2";
+        actionTaken = true;
         return SystemState::STATE_D2;
     }
     if (PinConfig::isButtonPressed("T_D3")) {
+        lastButtonPressed = "T_D3";
+        actionTaken = true;
         return SystemState::STATE_D3;
     }
     if (PinConfig::isButtonPressed("T_D4")) {
+        lastButtonPressed = "T_D4";
+        actionTaken = true;
         return SystemState::STATE_D4;
     }
-    return SystemState::STATE_UNKNOWN; // Rückgabe eines unbekannten Zustands, wenn kein Button gedrückt
+
+    if (!actionTaken) {
+        return SystemState::STATE_UNKNOWN; // Keine Aktion erforderlich
+    }
+
+    return SystemState::STATE_UNKNOWN; // Fallback
 }
 
 void ButtonHandler::handleHaltepunktButtons() {
@@ -51,4 +71,8 @@ void ButtonHandler::handleHaltepunktButtons() {
             haltepunktsteuerung.setHaltepunktLED(i + 1, false);
         }
     }
+}
+
+const char* ButtonHandler::getLastButtonPressed() const {
+    return lastButtonPressed;
 }

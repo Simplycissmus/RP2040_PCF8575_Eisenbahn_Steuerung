@@ -1,11 +1,10 @@
 // src/Weichensteuerung.cpp
 #include "Weichensteuerung.h"
-#include "StateManager.h"
+#include "PinConfig.h"
 #include <Arduino.h>
-#include <Wire.h>
 
 // Konstruktor
-Weichensteuerung::Weichensteuerung() {
+Weichensteuerung::Weichensteuerung() : logIndex(0) {
     // Weichen-Status initialisieren
     for (int i = 0; i < 7; i++) {
         weichenStatus[i].schalten = false;
@@ -13,9 +12,13 @@ Weichensteuerung::Weichensteuerung() {
         weichenStatus[i].startTime = 0;
         weichenStatus[i].aktiv = false;
     }
+    // Initialize switchedPinLog
+    for(int i = 0; i < MAX_LOG_SIZE; i++) {
+        switchedPinLog[i] = "";
+    }
 }
 
-// Update: Wird regelmäßig im loop() aufgerufen
+// Update-Methode: Wird regelmäßig im loop() aufgerufen
 void Weichensteuerung::update() {
     unsigned long currentMillis = millis();
     for (int i = 0; i < 7; i++) {
@@ -30,7 +33,7 @@ void Weichensteuerung::update() {
                 digitalWrite(pin, LOW);
                 weichenStatus[i].aktiv = false;
 
-                // Debug - AUSKOMMENTIERT FÜR DEN ECHTBETRIEB
+                // Debug-Ausgabe (optional aktivieren)
                 // Serial.print("Weiche ");
                 // Serial.print(i + 1);
                 // Serial.println(": Impuls beendet (Relais auf LOW).");
@@ -39,36 +42,45 @@ void Weichensteuerung::update() {
     }
 }
 
-// Setze Fahrstrasse D1
+// Methoden zur Fahrstraße
 void Weichensteuerung::setFahrstrasseD1() {
     setFahrstrasse(SystemState::STATE_D1);
 }
 
-// Setze Fahrstrasse D2
 void Weichensteuerung::setFahrstrasseD2() {
     setFahrstrasse(SystemState::STATE_D2);
 }
 
-// Setze Fahrstrasse D3
 void Weichensteuerung::setFahrstrasseD3() {
     setFahrstrasse(SystemState::STATE_D3);
 }
 
-// Setze Fahrstrasse D4
 void Weichensteuerung::setFahrstrasseD4() {
     setFahrstrasse(SystemState::STATE_D4);
 }
 
-// Funktion zum Setzen einer Weiche (abzweig = true => ↑)
+// Methoden zur Handhabung von Button C und D
+void Weichensteuerung::setStateC() {
+    // Definiere, welche Weichen durch Button C geschaltet werden sollen
+    // Beispiel: Weichen 1 und 3 auf Abzweig
+    setWeiche(1, true);  // Weiche 1 Abzweig
+    setWeiche(3, true);  // Weiche 3 Abzweig
+}
+
+void Weichensteuerung::setStateD() {
+    // Definiere, welche Weichen durch Button D geschaltet werden sollen
+    // Beispiel: Weichen 2 und 4 auf Geradeaus
+    setWeiche(2, false); // Weiche 2 Geradeaus
+    setWeiche(4, false); // Weiche 4 Geradeaus
+}
+
+// Funktion zum Setzen einer Weiche
 void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     if (weichenNr < 1 || weichenNr > 7) return;
 
     int index = weichenNr - 1;
     if (weichenStatus[index].aktiv) {
-        // Debug - AUSKOMMENTIERT FÜR DEN ECHTBETRIEB
-        // Serial.print("Weiche ");
-        // Serial.print(weichenNr);
-        // Serial.println(" ist bereits aktiv.");
+        // Weiche ist bereits aktiv
         return;
     }
 
@@ -83,16 +95,51 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     weichenStatus[index].startTime = millis();
     weichenStatus[index].aktiv = true;
 
-    // Debug - AUSKOMMENTIERT FÜR DEN ECHTBETRIEB
+    // Log the switched pin
+    const Pin* pinInfo = PinConfig::getPinByNumber(pin);
+    if(pinInfo) {
+        logSwitchedPin(pinInfo->name);
+    } else {
+        logSwitchedPin("Unknown Pin");
+    }
+
+    // Debug-Ausgabe (optional aktivieren)
     // Serial.print("Weiche ");
     // Serial.print(weichenNr);
     // Serial.print(" geschaltet auf ");
     // Serial.println(abzweig ? "Abzweig (HIGH)" : "Geradeaus (HIGH)");
 }
 
-// Fahrstrasse setzen => Weichen gemäß Matrix
+// Protokolliert die zuletzt geschalteten Pins
+void Weichensteuerung::logSwitchedPin(const char* pinName) {
+    if (logIndex < MAX_LOG_SIZE) {
+        switchedPinLog[logIndex++] = String(pinName);
+    } else {
+        // Verschiebe das Array nach links, um Platz zu schaffen
+        for(int i = 1; i < MAX_LOG_SIZE; i++) {
+            switchedPinLog[i-1] = switchedPinLog[i];
+        }
+        switchedPinLog[MAX_LOG_SIZE-1] = String(pinName);
+    }
+}
+
+// Gibt die letzten geschalteten Pins als String zurück
+void Weichensteuerung::getLastSwitchedPins(String& output) const {
+    output = "[Weichen] Letzte geschaltete Pins: ";
+    for(int i = 0; i < MAX_LOG_SIZE; i++) {
+        if(switchedPinLog[i].length() > 0) {
+            output += switchedPinLog[i] + ", ";
+        }
+    }
+    // Entferne das letzte Komma und Leerzeichen
+    if(output.endsWith(", ")) {
+        output.remove(output.length()-2);
+    }
+}
+
+// Fahrstraße setzen => Weichen gemäß Matrix
 void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
-    // Hier setzt du die Weichen basierend auf der gewünschten Fahrstrasse
+    // Hier setzt du die Weichen basierend auf der gewünschten Fahrstraße
     switch (fahrstrasse) {
         case SystemState::STATE_D1:
             setWeiche(1, true);    // W1↑

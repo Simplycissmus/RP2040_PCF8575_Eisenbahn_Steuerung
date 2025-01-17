@@ -4,8 +4,8 @@
 
 // Enum für Systemzustände
 enum class SystemState {
-    STATE_C,        // Grundzustand
-    STATE_D,        // Betriebszustand
+    STATE_C,        // Schaltung durch Button C
+    STATE_D,        // Schaltung durch Button D
     STATE_D1,       // Fahrstraße 1
     STATE_D2,       // Fahrstraße 2
     STATE_D3,       // Fahrstraße 3
