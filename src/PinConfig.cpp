@@ -108,10 +108,17 @@ void PinConfig::setupPinModes() {
         if (currentPin.deviceType == DeviceType::RP2040) {
             if (currentPin.isOutput) {
                 pinMode(currentPin.number, OUTPUT);
-                // Active LOW => "HIGH" = LED aus
-                digitalWrite(currentPin.number, HIGH);
+                
+                // Unterscheidung nach Gruppe
+                if (currentPin.group == PinGroup::SWITCHES) {
+                    // Weichenrelais starten mit LOW (inaktiv)
+                    digitalWrite(currentPin.number, LOW);
+                } else {
+                    // LEDs und andere Ausgänge bleiben active LOW
+                    digitalWrite(currentPin.number, HIGH);
+                }
             } else {
-                // Taster => INPUT_PULLUP
+                // Eingänge (Taster) bleiben unverändert
                 pinMode(currentPin.number, INPUT_PULLUP);
             }
         }

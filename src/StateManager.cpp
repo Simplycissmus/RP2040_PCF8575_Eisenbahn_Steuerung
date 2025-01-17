@@ -1,3 +1,5 @@
+// Datei: src/StateManager.cpp
+
 #include "StateManager.h"
 #include "Haltepunktsteuerung.h"
 #include "Weichensteuerung.h"
@@ -33,12 +35,14 @@ const char* StateManager::getStateName() const {
             return "STATE_D3";
         case SystemState::STATE_D4:
             return "STATE_D4";
+        case SystemState::STATE_UNKNOWN:
+            return "STATE_UNKNOWN";
         default:
             return "UNKNOWN";
     }
 }
 
-// Vollständige Status-Umsetzung bei Zustandwechsel
+// Vollständige Status-Umsetzung bei Zustandwechsel oder Aktion
 void StateManager::setFullState(SystemState newState) {
     // Alle relevanten LEDs ausschalten
     PinConfig::setLED("L_C",  false);
@@ -48,7 +52,7 @@ void StateManager::setFullState(SystemState newState) {
     PinConfig::setLED("L_D3", false);
     PinConfig::setLED("L_D4", false);
 
-    // Zustand setzen
+    // Zustand setzen oder Aktion durchführen
     switch (newState) {
         case SystemState::STATE_C:
             PinConfig::setLED("L_C", true); // LED C an
@@ -80,7 +84,12 @@ void StateManager::setFullState(SystemState newState) {
             weichensteuerung.setFahrstrasseD4();
             break;
 
+        case SystemState::STATE_UNKNOWN:
+            // Keine Aktion erforderlich
+            break;
+
         default:
+            // Keine Aktion für unbekannte Zustände
             break;
     }
 }

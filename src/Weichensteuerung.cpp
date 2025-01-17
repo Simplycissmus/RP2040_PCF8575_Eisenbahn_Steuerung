@@ -15,7 +15,7 @@ Weichensteuerung::Weichensteuerung() {
     }
 }
 
-// Update: Wird regelmässig im loop() aufgerufen
+// Update: Wird regelmäßig im loop() aufgerufen
 void Weichensteuerung::update() {
     unsigned long currentMillis = millis();
     for (int i = 0; i < 7; i++) {
@@ -26,14 +26,14 @@ void Weichensteuerung::update() {
                 uint8_t geradeausPin = 9 + i * 2;
                 uint8_t pin = weichenStatus[i].abzweig ? abzweigPin : geradeausPin;
 
-                // Relais zurück auf HIGH = inaktiv
-                digitalWrite(pin, HIGH);
+                // Relais zurück auf LOW = inaktiv
+                digitalWrite(pin, LOW);
                 weichenStatus[i].aktiv = false;
 
                 // Debug - AUSKOMMENTIERT FÜR DEN ECHTBETRIEB
                 // Serial.print("Weiche ");
                 // Serial.print(i + 1);
-                // Serial.println(": Impuls beendet (Relais auf HIGH).");
+                // Serial.println(": Impuls beendet (Relais auf LOW).");
             }
         }
     }
@@ -76,8 +76,8 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     uint8_t geradeausPin = 9 + index * 2;
     uint8_t pin = abzweig ? abzweigPin : geradeausPin;
 
-    // Relais-Impuls starten (LOW)
-    digitalWrite(pin, LOW);
+    // Relais-Impuls starten (HIGH)
+    digitalWrite(pin, HIGH);  // Aktivieren mit HIGH
     weichenStatus[index].schalten = true;
     weichenStatus[index].abzweig = abzweig;
     weichenStatus[index].startTime = millis();
@@ -87,10 +87,10 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     // Serial.print("Weiche ");
     // Serial.print(weichenNr);
     // Serial.print(" geschaltet auf ");
-    // Serial.println(abzweig ? "Abzweig (LOW)" : "Geradeaus (LOW)");
+    // Serial.println(abzweig ? "Abzweig (HIGH)" : "Geradeaus (HIGH)");
 }
 
-// Fahrstrasse setzen => Weichen gemäss Matrix
+// Fahrstrasse setzen => Weichen gemäß Matrix
 void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
     // Hier setzt du die Weichen basierend auf der gewünschten Fahrstrasse
     switch (fahrstrasse) {

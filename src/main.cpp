@@ -19,18 +19,17 @@ StartupManager startupManager;
 unsigned long lastDebugTime = 0;
 const unsigned long debugInterval = 1000; // 1 Sekunde
 
-// main.cpp
 void setup() {
     Serial.begin(115200);
     Serial.println(F("=== SYSTEM START ==="));  // Klar erkennbare Markierung
-    
+
     // Debug nach jedem wichtigen Schritt
     Serial.println(F("1. Initialisiere Pins"));
     PinConfig::initializePins();
-    
+
     Serial.println(F("2. Starte I2C"));
     Wire.begin();
-    
+
     Serial.println(F("3. Initialisiere Expander"));
     PinConfig::initializeExpanders();
 
@@ -42,11 +41,12 @@ void setup() {
 
     Serial.println(F("=== SYSTEM BEREIT ==="));
 }
+
 void loop() {
     // 1) Schau, ob ein neuer Zustand angefordert wird
     SystemState newState = buttonHandler.handleButtons();
-    if (newState != stateManager.getCurrentState()) {
-        // Zustand aktualisieren
+    
+    if (newState != SystemState::STATE_UNKNOWN) { // Prüfe, ob eine Aktion angefordert wurde
         stateManager.setState(newState);
         delay(10); // Kurze Pause
     }

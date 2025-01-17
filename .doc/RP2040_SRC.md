@@ -121,6 +121,7 @@ uint16_t Haltepunktsteuerung::readExtender(uint8_t addr) {
 
 # Datei: src\main.cpp
 
+// src/main.cpp
 #include <Arduino.h>
 #include <Wire.h>
 #include "PinConfig.h"
@@ -141,24 +142,29 @@ StartupManager startupManager;
 unsigned long lastDebugTime = 0;
 const unsigned long debugInterval = 1000; // 1 Sekunde
 
+// main.cpp
 void setup() {
     Serial.begin(115200);
-    Serial.println(F("Eisenbahnsteuerung Start"));
-
-    // Pins (RP2040) + I2C (Extender) initialisieren
+    Serial.println(F("=== SYSTEM START ==="));  // Klar erkennbare Markierung
+    
+    // Debug nach jedem wichtigen Schritt
+    Serial.println(F("1. Initialisiere Pins"));
     PinConfig::initializePins();
+    
+    Serial.println(F("2. Starte I2C"));
     Wire.begin();
+    
+    Serial.println(F("3. Initialisiere Expander"));
     PinConfig::initializeExpanders();
 
-    // Startsequenz
+    Serial.println(F("4. Starte LED-Sequenz"));
     startupManager.startSequence();
 
-    // Starte im Grundzustand C
+    Serial.println(F("5. Setze Grundzustand C"));
     stateManager.setState(SystemState::STATE_C);
 
-    Serial.println(F("System bereit"));
+    Serial.println(F("=== SYSTEM BEREIT ==="));
 }
-
 void loop() {
     // 1) Schau, ob ein neuer Zustand angefordert wird
     SystemState newState = buttonHandler.handleButtons();
@@ -168,8 +174,8 @@ void loop() {
         delay(10); // Kurze Pause
     }
 
-    // 2) Haltepunkte (T_1Aâ€”T_11A, T_1Bâ€”T_11B) verarbeiten
-    buttonHandler.handleHaltepunktButtons();
+    // 2) Haltepunkte (T_1Aâ€“T_11A, T_1Bâ€“T_11B) verarbeiten
+    buttonHandler.handleHaltepunktButtons(); // Aufruf der neuen Funktion im ButtonHandler
 
     // 3) Weichen updaten (Impulsdauer)
     weichensteuerung.update();
@@ -298,10 +304,17 @@ void PinConfig::setupPinModes() {
         if (currentPin.deviceType == DeviceType::RP2040) {
             if (currentPin.isOutput) {
                 pinMode(currentPin.number, OUTPUT);
-                // Active LOW => "HIGH" = LED aus
-                digitalWrite(currentPin.number, HIGH);
+                
+                // Unterscheidung nach Gruppe
+                if (currentPin.group == PinGroup::SWITCHES) {
+                    // Weichenrelais starten mit LOW (inaktiv)
+                    digitalWrite(currentPin.number, LOW);
+                } else {
+                    // LEDs und andere AusgÃ¤nge bleiben active LOW
+                    digitalWrite(currentPin.number, HIGH);
+                }
             } else {
-                // Taster => INPUT_PULLUP
+                // EingÃ¤nge (Taster) bleiben unverÃ¤ndert
                 pinMode(currentPin.number, INPUT_PULLUP);
             }
         }
@@ -424,15 +437,6 @@ const Pin* PinConfig::getPinByName(const char* name) {
 StartupManager::StartupManager() {}
 
 void StartupManager::startSequence() {
-    // Initial Setup
-    Serial.println(F("Eisenbahnsteuerung Start"));
-    
-    // Pins und I2C initialisieren
-    PinConfig::initializePins();
-    Wire.begin();
-    PinConfig::initializeExpanders();
-    
-    Serial.println(F("Pins und I2C initialisiert"));
     Serial.println(F("Starte LED Test-Sequenz..."));
 
     // Liste aller LED-Namen zur Startsequenz
@@ -466,7 +470,7 @@ void StartupManager::startSequence() {
         delay(200);
     }
 
-    Serial.println(F("Startsequenz abgeschlossen."));
+    Serial.println(F("LED Test-Sequenz abgeschlossen."));
 }
 
 

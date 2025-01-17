@@ -3,6 +3,7 @@
 #define WEICHENSTEUERUNG_H
 
 #include "PinConfig.h"
+#include "SystemState.h"
 #include <Arduino.h>
 
 // Vorwärtsdeklaration

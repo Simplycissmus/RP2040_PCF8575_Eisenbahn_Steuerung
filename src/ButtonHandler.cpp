@@ -1,3 +1,5 @@
+// Datei: src/ButtonHandler.cpp
+
 #include "ButtonHandler.h"
 #include "Haltepunktsteuerung.h"  // Vollständige Klassendefinition hinzugefügt
 #include "StateManager.h"
@@ -8,30 +10,24 @@ ButtonHandler::ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& ha
 
 SystemState ButtonHandler::handleButtons() {
     if (PinConfig::isButtonPressed("T_C")) {
-        stateManager.setState(SystemState::STATE_C);
         return SystemState::STATE_C;
     }
     if (PinConfig::isButtonPressed("T_D")) {
-        stateManager.setState(SystemState::STATE_D);
         return SystemState::STATE_D;
     }
     if (PinConfig::isButtonPressed("T_D1")) {
-        stateManager.setState(SystemState::STATE_D1);
         return SystemState::STATE_D1;
     }
     if (PinConfig::isButtonPressed("T_D2")) {
-        stateManager.setState(SystemState::STATE_D2);
         return SystemState::STATE_D2;
     }
     if (PinConfig::isButtonPressed("T_D3")) {
-        stateManager.setState(SystemState::STATE_D3);
         return SystemState::STATE_D3;
     }
     if (PinConfig::isButtonPressed("T_D4")) {
-        stateManager.setState(SystemState::STATE_D4);
         return SystemState::STATE_D4;
     }
-    return stateManager.getCurrentState();
+    return SystemState::STATE_UNKNOWN; // Rückgabe eines unbekannten Zustands, wenn kein Button gedrückt
 }
 
 void ButtonHandler::handleHaltepunktButtons() {
