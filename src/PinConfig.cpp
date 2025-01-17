@@ -1,11 +1,12 @@
 // src/PinConfig.cpp
+
 #include "PinConfig.h"
 #include <string.h>
 #include <Arduino.h>
 #include <Wire.h>
 
 // Definition der Pins
-Pin PinConfig::pins[PinConfig::TOTAL_PINS] = {
+Pin PinConfig::pins[TOTAL_PINS] = {
     // ----------------------------
     // RP2040 Taster (Inputs, Pull-up) - 6 Pins
     // ----------------------------

@@ -2,8 +2,9 @@
 #ifndef BUTTONHANDLER_H
 #define BUTTONHANDLER_H
 
-#include <Arduino.h>          // Hinzugefügt, um den Typ String zu erkennen
+#include <Arduino.h>
 #include "SystemState.h"
+#include <Bounce2.h>          // Hinzugefügt für Debouncing
 
 // Vorwärtsdeklarationen
 class StateManager;
@@ -26,6 +27,17 @@ private:
     StateManager& stateManager;
     Haltepunktsteuerung& haltepunktsteuerung;
     String lastButtonPressed; // Ändert von const char* zu String
+
+    // Bounce-Instanzen für Haupttasten
+    Bounce bounceT_C;
+    Bounce bounceT_D;
+    Bounce bounceT_D1;
+    Bounce bounceT_D2;
+    Bounce bounceT_D3;
+    Bounce bounceT_D4;
+
+    // Initialisierungsfunktion für Bounce-Objekte
+    void initializeBounces();
 };
 
 #endif // BUTTONHANDLER_H

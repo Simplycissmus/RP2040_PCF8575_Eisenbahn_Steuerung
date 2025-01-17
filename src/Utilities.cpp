@@ -2,19 +2,24 @@
 #include "Utilities.h"
 #include <Arduino.h>
 
-bool Utilities::debounceButton(bool currentState, bool& lastState, unsigned long& lastDebounceTime, unsigned long debounceDelay) {
+bool Utilities::debounceButton(bool currentState, bool& lastState, 
+                               unsigned long& lastDebounceTime, 
+                               unsigned long debounceDelay) {
+    bool debounced = false;
+    unsigned long currentTime = millis();
+
     if (currentState != lastState) {
-        lastDebounceTime = millis();
+        lastDebounceTime = currentTime;
     }
 
-    if ((millis() - lastDebounceTime) > debounceDelay) {
+    if ((currentTime - lastDebounceTime) > debounceDelay) {
         if (currentState != lastState) {
             lastState = currentState;
-            return true;
+            debounced = true;
         }
     }
 
-    return false;
+    return debounced;
 }
 
 void Utilities::handleError(const char* errorMessage) {

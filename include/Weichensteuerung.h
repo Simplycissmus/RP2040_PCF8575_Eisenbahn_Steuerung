@@ -9,9 +9,10 @@
 // Struktur zur Verfolgung des Weichenzustands
 struct WeicheStatus {
     bool schalten;           // Ob die Weiche geschaltet werden soll
-    bool abzweig;            // Richtung der Weiche
+    bool abzweig;            // Richtung der Weiche (true = Abzweig, false = Geradeaus)
     unsigned long startTime; // Startzeit des Schaltimpulses
     bool aktiv;              // Ob die Weiche gerade geschaltet wird
+    bool currentDirection;   // Aktuelle Richtung der Weiche: true = Abzweig, false = Geradeaus
 };
 
 class Weichensteuerung {
@@ -37,6 +38,9 @@ public:
 private:
     void setWeiche(uint8_t weichenNr, bool abzweig);
     void setFahrstrasse(SystemState fahrstrasse);
+
+    // Neue Methode zur bedingten Weichensetzung
+    void setWeicheIfNeeded(uint8_t weichenNr, bool desiredAbzweig);
 
     // Array zur Verfolgung des Status der Weichen (1 bis 7)
     WeicheStatus weichenStatus[7];

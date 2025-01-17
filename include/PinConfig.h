@@ -50,6 +50,9 @@ public:
     // Methode zum Abrufen der Pin-Instanz anhand der Pin-Nummer (nur RP2040)
     static const Pin* getPinByNumber(uint8_t devicePinNumber);
 
+    // Methode zum Abrufen der Pin-Instanz anhand des Namens
+    static const Pin* getPinByName(const char* name);
+
 private:
     // Anzahl der Pins
     static const uint8_t TOTAL_PINS = 61; // RP2040 + Extender1 + Extender2 + Extender3
@@ -58,9 +61,7 @@ private:
     static Pin pins[TOTAL_PINS];
 
     // Hilfsfunktionen
-    static const Pin* getPinByName(const char* name);
-
-    // Private Setup-Funktionen
+    // Keine weitere Änderung notwendig
     static void setupPinModes();
     static void setupExpandersInternal();
 };

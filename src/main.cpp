@@ -22,6 +22,9 @@ const unsigned long debugInterval = 1000; // 1 Sekunde
 // Variable zur Speicherung des letzten gedrückten Buttons
 String lastButtonPress = "None";
 
+// Variable zur Speicherung des aktuellen Systemzustands
+SystemState currentSystemState = SystemState::STATE_UNKNOWN;
+
 void setup() {
     Serial.begin(115200);
     Serial.println(F("=== SYSTEM START ==="));  // Klar erkennbare Markierung
@@ -41,6 +44,7 @@ void setup() {
 
     Serial.println(F("5. Setze Grundzustand C"));
     stateManager.setState(SystemState::STATE_C);
+    currentSystemState = SystemState::STATE_C;
 
     Serial.println(F("=== SYSTEM BEREIT ==="));
 }
@@ -49,8 +53,9 @@ void loop() {
     // 1) Schau, ob eine Haupttaste gedrückt wurde
     SystemState newState = buttonHandler.handleMainButtons();
 
-    if (newState != SystemState::STATE_UNKNOWN) { // Prüfe, ob eine Aktion angefordert wurde
+    if (newState != SystemState::STATE_UNKNOWN && newState != currentSystemState) { // Prüfe, ob eine Aktion angefordert wurde und sich der Zustand geändert hat
         stateManager.setState(newState);
+        currentSystemState = newState;
         // Aktualisiere die letzte Button-Press Variable
         lastButtonPress = buttonHandler.getLastButtonPressed();
         delay(10); // Kurze Pause

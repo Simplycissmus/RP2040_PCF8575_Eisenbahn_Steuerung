@@ -7,36 +7,113 @@
 #include "StateManager.h"
 #include "Haltepunktsteuerung.h"
 #include <Arduino.h> // FÃ¼r Serial-Ausgaben
+#include <Bounce2.h> // FÃ¼r Debouncing
 
 ButtonHandler::ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung)
-    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung), lastButtonPressed("None") {}
+    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung), lastButtonPressed("None") {
+    initializeBounces();
+}
+
+void ButtonHandler::initializeBounces() {
+    // Initialisiere Bounce-Objekte fÃ¼r jede Haupttaste
+    const Pin* pinT_C = PinConfig::getPinByName("T_C");
+    if(pinT_C) {
+        bounceT_C.attach(pinT_C->number, INPUT_PULLUP);
+        bounceT_C.interval(50); // Debounce-Intervall in ms
+    } else {
+        Serial.println(F("Error: Pin T_C nicht gefunden!"));
+    }
+
+    const Pin* pinT_D = PinConfig::getPinByName("T_D");
+    if(pinT_D) {
+        bounceT_D.attach(pinT_D->number, INPUT_PULLUP);
+        bounceT_D.interval(50);
+    } else {
+        Serial.println(F("Error: Pin T_D nicht gefunden!"));
+    }
+
+    const Pin* pinT_D1 = PinConfig::getPinByName("T_D1");
+    if(pinT_D1) {
+        bounceT_D1.attach(pinT_D1->number, INPUT_PULLUP);
+        bounceT_D1.interval(50);
+    } else {
+        Serial.println(F("Error: Pin T_D1 nicht gefunden!"));
+    }
+
+    const Pin* pinT_D2 = PinConfig::getPinByName("T_D2");
+    if(pinT_D2) {
+        bounceT_D2.attach(pinT_D2->number, INPUT_PULLUP);
+        bounceT_D2.interval(50);
+    } else {
+        Serial.println(F("Error: Pin T_D2 nicht gefunden!"));
+    }
+
+    const Pin* pinT_D3 = PinConfig::getPinByName("T_D3");
+    if(pinT_D3) {
+        bounceT_D3.attach(pinT_D3->number, INPUT_PULLUP);
+        bounceT_D3.interval(50);
+    } else {
+        Serial.println(F("Error: Pin T_D3 nicht gefunden!"));
+    }
+
+    const Pin* pinT_D4 = PinConfig::getPinByName("T_D4");
+    if(pinT_D4) {
+        bounceT_D4.attach(pinT_D4->number, INPUT_PULLUP);
+        bounceT_D4.interval(50);
+    } else {
+        Serial.println(F("Error: Pin T_D4 nicht gefunden!"));
+    }
+}
 
 SystemState ButtonHandler::handleMainButtons() {
-    if (PinConfig::isButtonPressed("T_C")) {
+    SystemState newState = SystemState::STATE_UNKNOWN;
+
+    // Aktualisiere alle Bounce-Objekte
+    bounceT_C.update();
+    bounceT_D.update();
+    bounceT_D1.update();
+    bounceT_D2.update();
+    bounceT_D3.update();
+    bounceT_D4.update();
+
+    // PrÃ¼fe jede Taste auf einen fallenden Flanke (Taste gedrÃ¼ckt)
+    if (bounceT_C.fell()) { // Da INPUT_PULLUP, FALLING ist gedrÃ¼ckt
         lastButtonPressed = "T_C";
-        return SystemState::STATE_C;
+        newState = SystemState::STATE_C;
+        Serial.println(F("[SystemState] Weichen durch Button C geschaltet."));
     }
-    if (PinConfig::isButtonPressed("T_D")) {
+
+    if (bounceT_D.fell()) {
         lastButtonPressed = "T_D";
-        return SystemState::STATE_D;
+        newState = SystemState::STATE_D;
+        Serial.println(F("[SystemState] Weichen durch Button D geschaltet."));
     }
-    if (PinConfig::isButtonPressed("T_D1")) {
+
+    if (bounceT_D1.fell()) {
         lastButtonPressed = "T_D1";
-        return SystemState::STATE_D1;
+        newState = SystemState::STATE_D1;
+        Serial.println(F("[SystemState] Weichen durch Button D1 geschaltet."));
     }
-    if (PinConfig::isButtonPressed("T_D2")) {
+
+    if (bounceT_D2.fell()) {
         lastButtonPressed = "T_D2";
-        return SystemState::STATE_D2;
+        newState = SystemState::STATE_D2;
+        Serial.println(F("[SystemState] Weichen durch Button D2 geschaltet."));
     }
-    if (PinConfig::isButtonPressed("T_D3")) {
+
+    if (bounceT_D3.fell()) {
         lastButtonPressed = "T_D3";
-        return SystemState::STATE_D3;
+        newState = SystemState::STATE_D3;
+        Serial.println(F("[SystemState] Weichen durch Button D3 geschaltet."));
     }
-    if (PinConfig::isButtonPressed("T_D4")) {
+
+    if (bounceT_D4.fell()) {
         lastButtonPressed = "T_D4";
-        return SystemState::STATE_D4;
+        newState = SystemState::STATE_D4;
+        Serial.println(F("[SystemState] Weichen durch Button D4 geschaltet."));
     }
-    return SystemState::STATE_UNKNOWN; // Keine Aktion erforderlich
+
+    return newState;
 }
 
 void ButtonHandler::handleHaltepunktButtons() {
@@ -155,6 +232,9 @@ const unsigned long debugInterval = 1000; // 1 Sekunde
 // Variable zur Speicherung des letzten gedrÃ¼ckten Buttons
 String lastButtonPress = "None";
 
+// Variable zur Speicherung des aktuellen Systemzustands
+SystemState currentSystemState = SystemState::STATE_UNKNOWN;
+
 void setup() {
     Serial.begin(115200);
     Serial.println(F("=== SYSTEM START ==="));  // Klar erkennbare Markierung
@@ -174,6 +254,7 @@ void setup() {
 
     Serial.println(F("5. Setze Grundzustand C"));
     stateManager.setState(SystemState::STATE_C);
+    currentSystemState = SystemState::STATE_C;
 
     Serial.println(F("=== SYSTEM BEREIT ==="));
 }
@@ -182,8 +263,9 @@ void loop() {
     // 1) Schau, ob eine Haupttaste gedrÃ¼ckt wurde
     SystemState newState = buttonHandler.handleMainButtons();
 
-    if (newState != SystemState::STATE_UNKNOWN) { // PrÃ¼fe, ob eine Aktion angefordert wurde
+    if (newState != SystemState::STATE_UNKNOWN && newState != currentSystemState) { // PrÃ¼fe, ob eine Aktion angefordert wurde und sich der Zustand geÃ¤ndert hat
         stateManager.setState(newState);
+        currentSystemState = newState;
         // Aktualisiere die letzte Button-Press Variable
         lastButtonPress = buttonHandler.getLastButtonPressed();
         delay(10); // Kurze Pause
@@ -222,13 +304,14 @@ void loop() {
 # Datei: src\PinConfig.cpp
 
 // src/PinConfig.cpp
+
 #include "PinConfig.h"
 #include <string.h>
 #include <Arduino.h>
 #include <Wire.h>
 
 // Definition der Pins
-Pin PinConfig::pins[PinConfig::TOTAL_PINS] = {
+Pin PinConfig::pins[TOTAL_PINS] = {
     // ----------------------------
     // RP2040 Taster (Inputs, Pull-up) - 6 Pins
     // ----------------------------
@@ -559,14 +642,14 @@ void StateManager::setFullState(SystemState newState) {
     switch (newState) {
         case SystemState::STATE_C:
             PinConfig::setLED("L_C", true); // LED C an
-            weichensteuerung.setStateC();   // Weichen gemÃ¤ÃŸ Schema C schalten
+            weichensteuerung.setStateC();   // Weichen gemÃ¤ÃŸ Grundzustand schalten
             haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C); // Haltepunkte auf C setzen
             Serial.println(F("[SystemState] Weichen durch Button C geschaltet."));
             break;
 
         case SystemState::STATE_D:
             PinConfig::setLED("L_D", true); // LED D an
-            weichensteuerung.setStateD();   // Weichen gemÃ¤ÃŸ Schema D schalten
+            weichensteuerung.setStateD();   // Weichen gemÃ¤ÃŸ Betriebszustand schalten
             haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D); // Haltepunkte auf D setzen
             Serial.println(F("[SystemState] Weichen durch Button D geschaltet."));
             break;
@@ -621,19 +704,24 @@ void StateManager::setFullState(SystemState newState) {
 #include "Utilities.h"
 #include <Arduino.h>
 
-bool Utilities::debounceButton(bool currentState, bool& lastState, unsigned long& lastDebounceTime, unsigned long debounceDelay) {
+bool Utilities::debounceButton(bool currentState, bool& lastState, 
+                               unsigned long& lastDebounceTime, 
+                               unsigned long debounceDelay) {
+    bool debounced = false;
+    unsigned long currentTime = millis();
+
     if (currentState != lastState) {
-        lastDebounceTime = millis();
+        lastDebounceTime = currentTime;
     }
 
-    if ((millis() - lastDebounceTime) > debounceDelay) {
+    if ((currentTime - lastDebounceTime) > debounceDelay) {
         if (currentState != lastState) {
             lastState = currentState;
-            return true;
+            debounced = true;
         }
     }
 
-    return false;
+    return debounced;
 }
 
 void Utilities::handleError(const char* errorMessage) {
@@ -660,6 +748,7 @@ Weichensteuerung::Weichensteuerung() : logIndex(0) {
         weichenStatus[i].abzweig = false;
         weichenStatus[i].startTime = 0;
         weichenStatus[i].aktiv = false;
+        weichenStatus[i].currentDirection = false; // Initiale Richtung: Geradeaus (false)
     }
     // Initialize switchedPinLog
     for(int i = 0; i < MAX_LOG_SIZE; i++) {
@@ -673,7 +762,7 @@ void Weichensteuerung::update() {
     for (int i = 0; i < 7; i++) {
         if (weichenStatus[i].aktiv) {
             // PrÃ¼fen, ob die Impulsdauer abgelaufen ist
-            if (currentMillis - weichenStatus[i].startTime >= 1000) {
+            if (currentMillis - weichenStatus[i].startTime >= 1000) { // 1 Sekunde
                 uint8_t abzweigPin = 8 + i * 2;
                 uint8_t geradeausPin = 9 + i * 2;
                 uint8_t pin = weichenStatus[i].abzweig ? abzweigPin : geradeausPin;
@@ -682,7 +771,10 @@ void Weichensteuerung::update() {
                 digitalWrite(pin, LOW);
                 weichenStatus[i].aktiv = false;
 
-                // Debug-Ausgabe (optional aktivieren)
+                // Aktualisiere die aktuelle Richtung
+                weichenStatus[i].currentDirection = weichenStatus[i].abzweig;
+
+                // Optional: Debug-Ausgabe
                 // Serial.print("Weiche ");
                 // Serial.print(i + 1);
                 // Serial.println(": Impuls beendet (Relais auf LOW).");
@@ -710,17 +802,108 @@ void Weichensteuerung::setFahrstrasseD4() {
 
 // Methoden zur Handhabung von Button C und D
 void Weichensteuerung::setStateC() {
-    // Definiere, welche Weichen durch Button C geschaltet werden sollen
-    // Beispiel: Weichen 1 und 3 auf Abzweig
-    setWeiche(1, true);  // Weiche 1 Abzweig
-    setWeiche(3, true);  // Weiche 3 Abzweig
+    // Grundzustand (T_C)
+    // Alle sieben Weichen werden explizit gesetzt
+
+    setWeicheIfNeeded(1, false);  // W1â†’
+    setWeicheIfNeeded(2, false);  // W2â†’
+    setWeicheIfNeeded(3, false);  // W3â†’
+    setWeicheIfNeeded(4, false);  // W4â†’
+    setWeicheIfNeeded(5, false);  // W5â†’
+    setWeicheIfNeeded(6, true);   // W6â†‘ (Abzweig)
+    setWeicheIfNeeded(7, false);  // W7â†’
+
+    Serial.println(F("[Weichensteuerung] Grundzustand C gesetzt."));
 }
 
 void Weichensteuerung::setStateD() {
-    // Definiere, welche Weichen durch Button D geschaltet werden sollen
-    // Beispiel: Weichen 2 und 4 auf Geradeaus
-    setWeiche(2, false); // Weiche 2 Geradeaus
-    setWeiche(4, false); // Weiche 4 Geradeaus
+    // Betriebszustand (T_D)
+    // Alle sieben Weichen werden explizit gesetzt
+
+    setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
+    setWeicheIfNeeded(2, false);  // W2â†’
+    setWeicheIfNeeded(3, true);   // W3â†‘ (Abzweig)
+    setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
+    setWeicheIfNeeded(5, false);  // W5â†’
+    setWeicheIfNeeded(6, true);   // W6â†‘ (Abzweig)
+    setWeicheIfNeeded(7, false);  // W7â†’
+
+    Serial.println(F("[Weichensteuerung] Betriebszustand D gesetzt."));
+}
+
+// Funktion zum Setzen einer FahrstraÃŸe basierend auf dem SystemState
+void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
+    switch (fahrstrasse) {
+        case SystemState::STATE_D1:
+            // FahrstraÃŸe D1
+            // Alle sieben Weichen werden explizit gesetzt
+            setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
+            setWeicheIfNeeded(2, false);  // W2â†’
+            setWeicheIfNeeded(3, false);  // W3â†’
+            setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
+            setWeicheIfNeeded(5, false);  // W5â†’
+            setWeicheIfNeeded(6, false);  // W6â†’
+            setWeicheIfNeeded(7, false);  // W7â†’
+            Serial.println(F("[Weichensteuerung] FahrstraÃŸe D1 gesetzt."));
+            break;
+
+        case SystemState::STATE_D2:
+            // FahrstraÃŸe D2
+            setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
+            setWeicheIfNeeded(2, true);   // W2â†‘ (Abzweig)
+            setWeicheIfNeeded(3, false);  // W3â†’
+            setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
+            setWeicheIfNeeded(5, false);  // W5â†’
+            setWeicheIfNeeded(6, false);  // W6â†’
+            setWeicheIfNeeded(7, false);  // W7â†’
+            Serial.println(F("[Weichensteuerung] FahrstraÃŸe D2 gesetzt."));
+            break;
+
+        case SystemState::STATE_D3:
+            // FahrstraÃŸe D3
+            setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
+            setWeicheIfNeeded(2, false);  // W2â†’
+            setWeicheIfNeeded(3, false);  // W3â†’
+            setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
+            setWeicheIfNeeded(5, false);  // W5â†’
+            setWeicheIfNeeded(6, false);  // W6â†’
+            setWeicheIfNeeded(7, false);  // W7â†’
+            Serial.println(F("[Weichensteuerung] FahrstraÃŸe D3 gesetzt."));
+            break;
+
+        case SystemState::STATE_D4:
+            // FahrstraÃŸe D4
+            setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
+            setWeicheIfNeeded(2, false);  // W2â†’
+            setWeicheIfNeeded(3, false);  // W3â†’
+            setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
+            setWeicheIfNeeded(5, false);  // W5â†’
+            setWeicheIfNeeded(6, false);  // W6â†’
+            setWeicheIfNeeded(7, true);   // W7â†‘ (Abzweig)
+            Serial.println(F("[Weichensteuerung] FahrstraÃŸe D4 gesetzt."));
+            break;
+
+        default:
+            // Unbekannter Zustand, keine Aktion
+            Serial.println(F("[Weichensteuerung] Unbekannter FahrstraÃŸen-Zustand."));
+            break;
+    }
+}
+
+// Funktion zum Setzen einer Weiche, nur wenn die gewÃ¼nschte Richtung anders ist als die aktuelle
+void Weichensteuerung::setWeicheIfNeeded(uint8_t weichenNr, bool desiredAbzweig) {
+    if (weichenNr < 1 || weichenNr > 7) return;
+
+    int index = weichenNr - 1;
+
+    // PrÃ¼fen, ob die aktuelle Richtung bereits die gewÃ¼nschte ist
+    if (weichenStatus[index].currentDirection == desiredAbzweig) {
+        // Keine Ã„nderung erforderlich
+        return;
+    }
+
+    // Setze die Weiche
+    setWeiche(weichenNr, desiredAbzweig);
 }
 
 // Funktion zum Setzen einer Weiche
@@ -745,14 +928,11 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     weichenStatus[index].aktiv = true;
 
     // Log the switched pin
-    const Pin* pinInfo = PinConfig::getPinByNumber(pin);
-    if(pinInfo) {
-        logSwitchedPin(pinInfo->name);
-    } else {
-        logSwitchedPin("Unknown Pin");
-    }
+    String pinNameStr = "R_W" + String(weichenNr) + (abzweig ? "â†‘" : "â†’");
+    const char* pinName = pinNameStr.c_str();
+    logSwitchedPin(pinName);
 
-    // Debug-Ausgabe (optional aktivieren)
+    // Optional: Debug-Ausgabe
     // Serial.print("Weiche ");
     // Serial.print(weichenNr);
     // Serial.print(" geschaltet auf ");
@@ -786,55 +966,6 @@ void Weichensteuerung::getLastSwitchedPins(String& output) const {
     }
 }
 
-// FahrstraÃŸe setzen => Weichen gemÃ¤ÃŸ Matrix
-void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
-    // Hier setzt du die Weichen basierend auf der gewÃ¼nschten FahrstraÃŸe
-    switch (fahrstrasse) {
-        case SystemState::STATE_D1:
-            setWeiche(1, true);    // W1â†‘
-            setWeiche(2, false);   // W2â†’
-            setWeiche(3, false);   // W3â†’
-            setWeiche(4, true);    // W4â†‘
-            setWeiche(5, false);   // W5â†’
-            setWeiche(6, true);    // W6â†‘
-            setWeiche(7, false);   // W7â†’
-            break;
-
-        case SystemState::STATE_D2:
-            setWeiche(1, true);    // W1â†‘
-            setWeiche(2, true);    // W2â†‘
-            setWeiche(3, false);   // W3â†’
-            setWeiche(4, true);    // W4â†‘
-            setWeiche(5, false);   // W5â†’
-            setWeiche(6, true);    // W6â†‘
-            setWeiche(7, false);   // W7â†’
-            break;
-
-        case SystemState::STATE_D3:
-            setWeiche(1, true);    // W1â†‘
-            setWeiche(2, false);   // W2â†’
-            setWeiche(3, false);   // W3â†’
-            setWeiche(4, true);    // W4â†‘
-            setWeiche(5, false);   // W5â†’
-            setWeiche(6, false);   // W6â†’
-            setWeiche(7, false);   // W7â†’
-            break;
-
-        case SystemState::STATE_D4:
-            setWeiche(1, true);    // W1â†‘
-            setWeiche(2, false);   // W2â†’
-            setWeiche(3, false);   // W3â†’
-            setWeiche(4, true);    // W4â†‘
-            setWeiche(5, false);   // W5â†’
-            setWeiche(6, false);   // W6â†’
-            setWeiche(7, true);    // W7â†‘
-            break;
-
-        default:
-            break;
-    }
-}
-
 
 
 # Datei: include\ButtonHandler.h
@@ -843,7 +974,9 @@ void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
 #ifndef BUTTONHANDLER_H
 #define BUTTONHANDLER_H
 
+#include <Arduino.h>
 #include "SystemState.h"
+#include <Bounce2.h>          // HinzugefÃ¼gt fÃ¼r Debouncing
 
 // VorwÃ¤rtsdeklarationen
 class StateManager;
@@ -866,6 +999,17 @@ private:
     StateManager& stateManager;
     Haltepunktsteuerung& haltepunktsteuerung;
     String lastButtonPressed; // Ã„ndert von const char* zu String
+
+    // Bounce-Instanzen fÃ¼r Haupttasten
+    Bounce bounceT_C;
+    Bounce bounceT_D;
+    Bounce bounceT_D1;
+    Bounce bounceT_D2;
+    Bounce bounceT_D3;
+    Bounce bounceT_D4;
+
+    // Initialisierungsfunktion fÃ¼r Bounce-Objekte
+    void initializeBounces();
 };
 
 #endif // BUTTONHANDLER_H
@@ -958,6 +1102,9 @@ public:
     // Methode zum Abrufen der Pin-Instanz anhand der Pin-Nummer (nur RP2040)
     static const Pin* getPinByNumber(uint8_t devicePinNumber);
 
+    // Methode zum Abrufen der Pin-Instanz anhand des Namens
+    static const Pin* getPinByName(const char* name);
+
 private:
     // Anzahl der Pins
     static const uint8_t TOTAL_PINS = 61; // RP2040 + Extender1 + Extender2 + Extender3
@@ -966,9 +1113,7 @@ private:
     static Pin pins[TOTAL_PINS];
 
     // Hilfsfunktionen
-    static const Pin* getPinByName(const char* name);
-
-    // Private Setup-Funktionen
+    // Keine weitere Ã„nderung notwendig
     static void setupPinModes();
     static void setupExpandersInternal();
 };
@@ -1069,8 +1214,8 @@ class Utilities {
 public:
     // Debounce-Funktion fÃ¼r Taster
     static bool debounceButton(bool currentState, bool& lastState, 
-                             unsigned long& lastDebounceTime, 
-                             unsigned long debounceDelay);
+                               unsigned long& lastDebounceTime, 
+                               unsigned long debounceDelay);
 
     // Fehlerbehandlung - jetzt nur noch Logging
     static void handleError(const char* errorMessage);
@@ -1093,9 +1238,10 @@ public:
 // Struktur zur Verfolgung des Weichenzustands
 struct WeicheStatus {
     bool schalten;           // Ob die Weiche geschaltet werden soll
-    bool abzweig;            // Richtung der Weiche
+    bool abzweig;            // Richtung der Weiche (true = Abzweig, false = Geradeaus)
     unsigned long startTime; // Startzeit des Schaltimpulses
     bool aktiv;              // Ob die Weiche gerade geschaltet wird
+    bool currentDirection;   // Aktuelle Richtung der Weiche: true = Abzweig, false = Geradeaus
 };
 
 class Weichensteuerung {
@@ -1121,6 +1267,9 @@ public:
 private:
     void setWeiche(uint8_t weichenNr, bool abzweig);
     void setFahrstrasse(SystemState fahrstrasse);
+
+    // Neue Methode zur bedingten Weichensetzung
+    void setWeicheIfNeeded(uint8_t weichenNr, bool desiredAbzweig);
 
     // Array zur Verfolgung des Status der Weichen (1 bis 7)
     WeicheStatus weichenStatus[7];
@@ -1156,6 +1305,9 @@ build_flags =
 ; Debug settings
 build_type = debug
 debug_tool = picoprobe
+
+lib_deps =
+    https://github.com/thomasfredericks/Bounce2.git
 
 
 

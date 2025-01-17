@@ -24,54 +24,21 @@ void Weichensteuerung::update() {
     for (int i = 0; i < 7; i++) {
         if (weichenStatus[i].aktiv) {
             // Prüfen, ob die Impulsdauer abgelaufen ist
-            if (currentMillis - weichenStatus[i].startTime >= 1000) {
-                uint8_t abzweigPin = 8 + i * 2;
-                uint8_t geradeausPin = 9 + i * 2;
+            if (currentMillis - weichenStatus[i].startTime >= 1000) { // 1 Sekunde
+                uint8_t abzweigPin = 10 + i * 2;    // Pins beginnen bei 10
+                uint8_t geradeausPin = 11 + i * 2;
                 uint8_t pin = weichenStatus[i].abzweig ? abzweigPin : geradeausPin;
 
                 // Relais zurück auf LOW = inaktiv
                 digitalWrite(pin, LOW);
                 weichenStatus[i].aktiv = false;
 
-                // Debug-Ausgabe (optional aktivieren)
-                // Serial.print("Weiche ");
-                // Serial.print(i + 1);
-                // Serial.println(": Impuls beendet (Relais auf LOW).");
+                Serial.print(F("[Weiche "));
+                Serial.print(i + 1);
+                Serial.println(F("] Impuls beendet"));
             }
         }
     }
-}
-
-// Methoden zur Fahrstraße
-void Weichensteuerung::setFahrstrasseD1() {
-    setFahrstrasse(SystemState::STATE_D1);
-}
-
-void Weichensteuerung::setFahrstrasseD2() {
-    setFahrstrasse(SystemState::STATE_D2);
-}
-
-void Weichensteuerung::setFahrstrasseD3() {
-    setFahrstrasse(SystemState::STATE_D3);
-}
-
-void Weichensteuerung::setFahrstrasseD4() {
-    setFahrstrasse(SystemState::STATE_D4);
-}
-
-// Methoden zur Handhabung von Button C und D
-void Weichensteuerung::setStateC() {
-    // Definiere, welche Weichen durch Button C geschaltet werden sollen
-    // Beispiel: Weichen 1 und 3 auf Abzweig
-    setWeiche(1, true);  // Weiche 1 Abzweig
-    setWeiche(3, true);  // Weiche 3 Abzweig
-}
-
-void Weichensteuerung::setStateD() {
-    // Definiere, welche Weichen durch Button D geschaltet werden sollen
-    // Beispiel: Weichen 2 und 4 auf Geradeaus
-    setWeiche(2, false); // Weiche 2 Geradeaus
-    setWeiche(4, false); // Weiche 4 Geradeaus
 }
 
 // Funktion zum Setzen einer Weiche
@@ -79,16 +46,11 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     if (weichenNr < 1 || weichenNr > 7) return;
 
     int index = weichenNr - 1;
-    if (weichenStatus[index].aktiv) {
-        // Weiche ist bereits aktiv
-        return;
-    }
-
-    uint8_t abzweigPin = 8 + index * 2;
-    uint8_t geradeausPin = 9 + index * 2;
+    uint8_t abzweigPin = 10 + index * 2;    // Pins beginnen bei 10
+    uint8_t geradeausPin = 11 + index * 2;
     uint8_t pin = abzweig ? abzweigPin : geradeausPin;
 
-    // Relais-Impuls starten (HIGH)
+    // Immer schalten, unabhängig vom aktuellen Status
     digitalWrite(pin, HIGH);  // Aktivieren mit HIGH
     weichenStatus[index].schalten = true;
     weichenStatus[index].abzweig = abzweig;
@@ -96,26 +58,90 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     weichenStatus[index].aktiv = true;
 
     // Log the switched pin
-    const Pin* pinInfo = PinConfig::getPinByNumber(pin);
-    if(pinInfo) {
-        logSwitchedPin(pinInfo->name);
-    } else {
-        logSwitchedPin("Unknown Pin");
-    }
+    String pinNameStr = "R_W" + String(weichenNr) + (abzweig ? "↑" : "→");
+    logSwitchedPin(pinNameStr.c_str());
 
-    // Debug-Ausgabe (optional aktivieren)
-    // Serial.print("Weiche ");
-    // Serial.print(weichenNr);
-    // Serial.print(" geschaltet auf ");
-    // Serial.println(abzweig ? "Abzweig (HIGH)" : "Geradeaus (HIGH)");
+    Serial.print(F("[Weiche "));
+    Serial.print(weichenNr);
+    Serial.print(F("] Geschaltet auf "));
+    Serial.println(abzweig ? F("Abzweig") : F("Geradeaus"));
 }
 
-// Protokolliert die zuletzt geschalteten Pins
+// Grundzustand (C) gemäß Matrix 3.3
+void Weichensteuerung::setStateC() {
+    Serial.println(F("[Weichensteuerung] Setze Grundzustand C"));
+    setWeiche(1, false);  // W1→ (П)
+    setWeiche(2, false);  // W2→ (П)
+    setWeiche(3, false);  // W3→ (П)
+    setWeiche(4, false);  // W4→ (П) 
+    setWeiche(5, false);  // W5→ (П)
+    setWeiche(6, true);   // W6↑ (П)
+    setWeiche(7, false);  // W7→ (П)
+}
+
+// Betriebszustand (D) gemäß Matrix 3.3
+void Weichensteuerung::setStateD() {
+    Serial.println(F("[Weichensteuerung] Setze Betriebszustand D"));
+    setWeiche(1, true);   // W1↑
+    setWeiche(2, false);  // W2→
+    setWeiche(3, false);  // W3→
+    setWeiche(4, true);   // W4↑
+    setWeiche(5, false);  // W5→
+    setWeiche(6, true);   // W6↑
+    setWeiche(7, false);  // W7→
+}
+
+// Fahrstraßen gemäß Matrix 3.3
+void Weichensteuerung::setFahrstrasseD1() {
+    Serial.println(F("[Weichensteuerung] Setze Fahrstraße D1"));
+    setWeiche(1, true);   // W1↑
+    setWeiche(2, false);  // W2→
+    setWeiche(3, false);  // W3→
+    setWeiche(4, true);   // W4↑
+    setWeiche(5, false);  // W5→
+    setWeiche(6, true);   // W6↑
+    setWeiche(7, false);  // W7→
+}
+
+void Weichensteuerung::setFahrstrasseD2() {
+    Serial.println(F("[Weichensteuerung] Setze Fahrstraße D2"));
+    setWeiche(1, true);   // W1↑
+    setWeiche(2, true);   // W2↑
+    setWeiche(3, false);  // W3→
+    setWeiche(4, true);   // W4↑
+    setWeiche(5, false);  // W5→
+    setWeiche(6, true);   // W6↑
+    setWeiche(7, false);  // W7→
+}
+
+void Weichensteuerung::setFahrstrasseD3() {
+    Serial.println(F("[Weichensteuerung] Setze Fahrstraße D3"));
+    setWeiche(1, true);   // W1↑
+    setWeiche(2, false);  // W2→
+    setWeiche(3, false);  // W3→
+    setWeiche(4, true);   // W4↑
+    setWeiche(5, false);  // W5→
+    setWeiche(6, false);  // W6→
+    setWeiche(7, false);  // W7→
+}
+
+void Weichensteuerung::setFahrstrasseD4() {
+    Serial.println(F("[Weichensteuerung] Setze Fahrstraße D4"));
+    setWeiche(1, true);   // W1↑
+    setWeiche(2, false);  // W2→
+    setWeiche(3, false);  // W3→
+    setWeiche(4, true);   // W4↑
+    setWeiche(5, false);  // W5→
+    setWeiche(6, false);  // W6→
+    setWeiche(7, true);   // W7↑
+}
+
+// Logging-Funktionen für Debug-Zwecke
 void Weichensteuerung::logSwitchedPin(const char* pinName) {
     if (logIndex < MAX_LOG_SIZE) {
         switchedPinLog[logIndex++] = String(pinName);
     } else {
-        // Verschiebe das Array nach links, um Platz zu schaffen
+        // Verschiebe das Array nach links
         for(int i = 1; i < MAX_LOG_SIZE; i++) {
             switchedPinLog[i-1] = switchedPinLog[i];
         }
@@ -123,9 +149,8 @@ void Weichensteuerung::logSwitchedPin(const char* pinName) {
     }
 }
 
-// Gibt die letzten geschalteten Pins als String zurück
 void Weichensteuerung::getLastSwitchedPins(String& output) const {
-    output = "[Weichen] Letzte geschaltete Pins: ";
+    output = F("[Weichen] Letzte geschaltete Pins: ");
     for(int i = 0; i < MAX_LOG_SIZE; i++) {
         if(switchedPinLog[i].length() > 0) {
             output += switchedPinLog[i] + ", ";
@@ -134,54 +159,5 @@ void Weichensteuerung::getLastSwitchedPins(String& output) const {
     // Entferne das letzte Komma und Leerzeichen
     if(output.endsWith(", ")) {
         output.remove(output.length()-2);
-    }
-}
-
-// Fahrstraße setzen => Weichen gemäß Matrix
-void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
-    // Hier setzt du die Weichen basierend auf der gewünschten Fahrstraße
-    switch (fahrstrasse) {
-        case SystemState::STATE_D1:
-            setWeiche(1, true);    // W1↑
-            setWeiche(2, false);   // W2→
-            setWeiche(3, false);   // W3→
-            setWeiche(4, true);    // W4↑
-            setWeiche(5, false);   // W5→
-            setWeiche(6, true);    // W6↑
-            setWeiche(7, false);   // W7→
-            break;
-
-        case SystemState::STATE_D2:
-            setWeiche(1, true);    // W1↑
-            setWeiche(2, true);    // W2↑
-            setWeiche(3, false);   // W3→
-            setWeiche(4, true);    // W4↑
-            setWeiche(5, false);   // W5→
-            setWeiche(6, true);    // W6↑
-            setWeiche(7, false);   // W7→
-            break;
-
-        case SystemState::STATE_D3:
-            setWeiche(1, true);    // W1↑
-            setWeiche(2, false);   // W2→
-            setWeiche(3, false);   // W3→
-            setWeiche(4, true);    // W4↑
-            setWeiche(5, false);   // W5→
-            setWeiche(6, false);   // W6→
-            setWeiche(7, false);   // W7→
-            break;
-
-        case SystemState::STATE_D4:
-            setWeiche(1, true);    // W1↑
-            setWeiche(2, false);   // W2→
-            setWeiche(3, false);   // W3→
-            setWeiche(4, true);    // W4↑
-            setWeiche(5, false);   // W5→
-            setWeiche(6, false);   // W6→
-            setWeiche(7, true);    // W7↑
-            break;
-
-        default:
-            break;
     }
 }

@@ -8,8 +8,8 @@ class Utilities {
 public:
     // Debounce-Funktion für Taster
     static bool debounceButton(bool currentState, bool& lastState, 
-                             unsigned long& lastDebounceTime, 
-                             unsigned long debounceDelay);
+                               unsigned long& lastDebounceTime, 
+                               unsigned long debounceDelay);
 
     // Fehlerbehandlung - jetzt nur noch Logging
     static void handleError(const char* errorMessage);

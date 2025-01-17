@@ -4,92 +4,79 @@
 #include "Weichensteuerung.h"
 #include "Haltepunktsteuerung.h"
 #include "PinConfig.h"
-#include <Arduino.h> // Für Serial-Ausgaben
+#include <Arduino.h>
 
 // Konstruktor
 StateManager::StateManager(Weichensteuerung& weichensteuerung, Haltepunktsteuerung& haltepunktsteuerung)
-    : weichensteuerung(weichensteuerung), haltepunktsteuerung(haltepunktsteuerung),
-      fahrstrasseAktiv(false) {}
+    : weichensteuerung(weichensteuerung), haltepunktsteuerung(haltepunktsteuerung) {}
 
 // Setter für den Zustand
 void StateManager::setState(SystemState newState) {
     setFullState(newState);
 }
 
-// Setter für das Fahrstraße-Aktivierungsflag
-void StateManager::setFahrstrasseAktiv(bool aktiv) {
-    fahrstrasseAktiv = aktiv;
-}
-
-// Getter für das Fahrstraße-Aktivierungsflag
-bool StateManager::isFahrstrasseAktiv() const {
-    return fahrstrasseAktiv;
-}
-
-// Vollständige Status-Umsetzung bei Zustandwechsel oder Aktion
+// Vollständige Status-Umsetzung bei Zustandwechsel
 void StateManager::setFullState(SystemState newState) {
-    // Nur bestimmte SystemStates beeinflussen die Status-LEDs
-    bool affectsStatusLEDs = (newState == SystemState::STATE_C || newState == SystemState::STATE_D);
+    // Zuerst alle Status-LEDs ausschalten
+    PinConfig::setLED("L_C", false);
+    PinConfig::setLED("L_D", false);
+    PinConfig::setLED("L_D1", false);
+    PinConfig::setLED("L_D2", false);
+    PinConfig::setLED("L_D3", false);
+    PinConfig::setLED("L_D4", false);
 
-    if (affectsStatusLEDs) {
-        // Alle relevanten LEDs ausschalten
-        PinConfig::setLED("L_C",  false);
-        PinConfig::setLED("L_D",  false);
-    }
-
+    // Hauptrelais gemäß Matrix 3.1 schalten
     switch (newState) {
         case SystemState::STATE_C:
-            PinConfig::setLED("L_C", true); // LED C an
-            weichensteuerung.setStateC();   // Weichen gemäß Schema C schalten
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C); // Haltepunkte auf C setzen
-            Serial.println(F("[SystemState] Weichen durch Button C geschaltet."));
+            // Grundzustand: beide Relais aus
+            digitalWrite(8, HIGH);  // RL1 aus
+            digitalWrite(9, HIGH);  // RL2 aus
+            PinConfig::setLED("L_C", true);
+            weichensteuerung.setStateC();
+            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
+            Serial.println(F("[StateManager] Grundzustand (C) aktiviert"));
             break;
 
         case SystemState::STATE_D:
-            PinConfig::setLED("L_D", true); // LED D an
-            weichensteuerung.setStateD();   // Weichen gemäß Schema D schalten
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D); // Haltepunkte auf D setzen
-            Serial.println(F("[SystemState] Weichen durch Button D geschaltet."));
+            // Betriebszustand: beide Relais an
+            digitalWrite(8, LOW);   // RL1 an
+            digitalWrite(9, LOW);   // RL2 an
+            PinConfig::setLED("L_D", true);
+            weichensteuerung.setStateD();
+            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
+            Serial.println(F("[StateManager] Betriebszustand (D) aktiviert"));
             break;
 
         case SystemState::STATE_D1:
-            PinConfig::setLED("L_D1", true);
-            weichensteuerung.setFahrstrasseD1();
-            setFahrstrasseAktiv(true);
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D1); // Optional: Haltepunkte für Fahrstraße D1
-            Serial.println(F("[SystemState] Fahrstraße D1 aktiviert."));
-            break;
-
         case SystemState::STATE_D2:
-            PinConfig::setLED("L_D2", true);
-            weichensteuerung.setFahrstrasseD2();
-            setFahrstrasseAktiv(true);
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D2); // Optional: Haltepunkte für Fahrstraße D2
-            Serial.println(F("[SystemState] Fahrstraße D2 aktiviert."));
-            break;
-
         case SystemState::STATE_D3:
-            PinConfig::setLED("L_D3", true);
-            weichensteuerung.setFahrstrasseD3();
-            setFahrstrasseAktiv(true);
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D3); // Optional: Haltepunkte für Fahrstraße D3
-            Serial.println(F("[SystemState] Fahrstraße D3 aktiviert."));
-            break;
-
         case SystemState::STATE_D4:
-            PinConfig::setLED("L_D4", true);
-            weichensteuerung.setFahrstrasseD4();
-            setFahrstrasseAktiv(true);
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D4); // Optional: Haltepunkte für Fahrstraße D4
-            Serial.println(F("[SystemState] Fahrstraße D4 aktiviert."));
-            break;
-
-        case SystemState::STATE_UNKNOWN:
-            // Keine Aktion erforderlich
+            // Bei allen Fahrstraßen: RL1 an, RL2 aus
+            digitalWrite(8, LOW);   // RL1 an
+            digitalWrite(9, HIGH);  // RL2 aus
+            
+            // Entsprechende LED einschalten und Fahrstraße aktivieren
+            if(newState == SystemState::STATE_D1) {
+                PinConfig::setLED("L_D1", true);
+                weichensteuerung.setFahrstrasseD1();
+                Serial.println(F("[StateManager] Fahrstraße D1 aktiviert"));
+            } else if(newState == SystemState::STATE_D2) {
+                PinConfig::setLED("L_D2", true);
+                weichensteuerung.setFahrstrasseD2();
+                Serial.println(F("[StateManager] Fahrstraße D2 aktiviert"));
+            } else if(newState == SystemState::STATE_D3) {
+                PinConfig::setLED("L_D3", true);
+                weichensteuerung.setFahrstrasseD3();
+                Serial.println(F("[StateManager] Fahrstraße D3 aktiviert"));
+            } else {
+                PinConfig::setLED("L_D4", true);
+                weichensteuerung.setFahrstrasseD4();
+                Serial.println(F("[StateManager] Fahrstraße D4 aktiviert"));
+            }
             break;
 
         default:
-            // Keine Aktion für unbekannte Zustände
+            Serial.println(F("[StateManager] Unbekannter Zustand"));
             break;
     }
 }
