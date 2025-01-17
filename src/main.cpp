@@ -6,53 +6,20 @@
 #include "Weichensteuerung.h"
 #include "Haltepunktsteuerung.h"
 #include "ButtonHandler.h"
+#include "StartupManager.h"
 
 // Instanzen
 StateManager stateManager;
 Weichensteuerung weichensteuerung;
 Haltepunktsteuerung haltepunktsteuerung;
 ButtonHandler buttonHandler(stateManager, haltepunktsteuerung);
-
+StartupManager startupManager;
 
 // Timer für Debug-Ausgabe
 unsigned long lastDebugTime = 0;
 const unsigned long debugInterval = 1000; // 1 Sekunde
 
-// Liste aller LED-Namen zur Startsequenz
-const char* ledNames[] = {
-    "L_C", "L_D",
-    "L_1A", "L_2A", "L_3A", "L_4A", "L_5A",
-    "L_6A", "L_7A", "L_8A", "L_9A", "L_10A",
-    "L_11A", "L_D1", "L_D2", "L_D3", "L_D4"
-};
-const int totalLEDs = sizeof(ledNames) / sizeof(ledNames[0]);
-
-// Startsequenz
-void startSequence() {
-    Serial.println(F("Starte Startsequenz..."));
-    for (int i = 0; i < totalLEDs; i++) {
-        PinConfig::setLED(ledNames[i], true);  // LED einschalten (active LOW)
-        delay(100);
-        PinConfig::setLED(ledNames[i], false); // LED ausschalten
-        delay(50);
-    }
-
-    // Alle LEDs blinken zweimal zur Bestätigung
-    for (int blink = 0; blink < 2; blink++) {
-        for (int i = 0; i < totalLEDs; i++) {
-            PinConfig::setLED(ledNames[i], true);
-        }
-        delay(200);
-        for (int i = 0; i < totalLEDs; i++) {
-            PinConfig::setLED(ledNames[i], false);
-        }
-        delay(200);
-    }
-    Serial.println(F("Startsequenz abgeschlossen."));
-}
-
-
-// Vollständige Status-Umsetzung bei Zustandwechsel
+// Vollständige Status-Umsetzung bei Zustandswechsel
 void setFullState(SystemState newState) {
     // Alle relevanten LEDs ausschalten
     PinConfig::setLED("L_C",  false);
@@ -100,20 +67,12 @@ void setFullState(SystemState newState) {
 }
 
 void setup() {
-    Serial.begin(115200);
-    Serial.println(F("Eisenbahnsteuerung Start"));
-
-    // Pins (RP2040) + I2C (Extender) initialisieren
-    PinConfig::initializePins();
-    Wire.begin();
-    PinConfig::initializeExpanders();
-
-    // Startsequenz
-    startSequence();
+    startupManager.initialize();
+    startupManager.runStartupSequence();
 
     // Starte im Grundzustand C
     stateManager.setState(SystemState::STATE_C);
-    setFullState(SystemState::STATE_C);
+    setFullState(SystemState::STATE_C); // Zustand initial setzen
 
     Serial.println(F("System bereit"));
 }
@@ -124,8 +83,7 @@ void loop() {
     if (newState != stateManager.getCurrentState()) {
         // Zustand aktualisieren
         stateManager.setState(newState);
-        setFullState(newState);
-        delay(10); // Kurze Pause
+        setFullState(newState); // Nur bei Änderung neu setzen!
     }
 
     // 2) Haltepunkte (T_1A–T_11A, T_1B–T_11B) verarbeiten
