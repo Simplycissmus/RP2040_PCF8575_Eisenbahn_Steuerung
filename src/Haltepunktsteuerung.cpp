@@ -1,77 +1,81 @@
 // src/Haltepunktsteuerung.cpp
 #include "Haltepunktsteuerung.h"
-#include "StateManager.h" // Für die Definition von SystemState
+#include "StateManager.h"
 #include <Wire.h>
-#include <string.h>
+#include <Arduino.h>
 
-// Externe Instanz von StateManager
-extern StateManager stateManager;
-
-// Konstruktor
-Haltepunktsteuerung::Haltepunktsteuerung() {}
-
-// Zustände für die Haltepunkte (Grüne LEDs)
-// {1A, 2A, 3A, 4A, 5A, 6A, 7A, 8A, 9A, 10A, 11A}
+// Dieses Array definiert die grünen LEDs der Haltepunkte für STATE_C bzw. STATE_D.
+// Index 0 = STATE_C, Index 1 = STATE_D
 bool Haltepunktsteuerung::haltepunkteZustaende[2][11] = {
-    { true, false, false, false, false, true, true, false, false, false, true }, // Zustand C
-    { false, true, false, false, false, true, false, false, false, false, true }  // Zustand D
+    // 11 Werte: L_1A..L_11A => true=LED an (LOW), false=LED aus (HIGH)
+    // C-Zustand
+    { true,  false, false, false, false, true,  true,  false, false, false, true },
+    // D-Zustand
+    { false, true,  false, false, false, true,  false, false, false, false, true }
 };
 
-// Setze Haltepunkte für Zustand C oder D
+Haltepunktsteuerung::Haltepunktsteuerung() {}
+
+// Setzt die Haltepunkte basierend auf dem aktuellen Zustand
 void Haltepunktsteuerung::setHaltepunkte(SystemState state) {
-    int stateIndex = (state == SystemState::STATE_C) ? 0 : 1;
+    // 0 => STATE_C, 1 => STATE_D
+    int idx = (state == SystemState::STATE_C) ? 0 : 1;
     for (int i = 0; i < 11; i++) {
-        uint8_t ledPin = i + 1; // L_1A bis L_11A sind Pins 1 bis 11 am Extender 3 (0x22)
-        setHaltepunktLED(ledPin, haltepunkteZustaende[stateIndex][i]);
+        // L_1A..L_11A sind z.B. Pins 1..11 am Extender 3 (0x22)
+        uint8_t ledPin = i + 1; 
+        setHaltepunktLED(ledPin, haltepunkteZustaende[idx][i]);
     }
 }
 
-// Prozessiere Haltepunkte basierend auf Tastereingaben
+// Liest Taster 1A..11A und 1B..11B und schaltet L_1A..L_11A (grün) 
+// => T_1B..T_11B (rot) sind von Konsole gesteuert, 
+//    wir schalten nur grün ein oder aus basierend auf den Tastern
 void Haltepunktsteuerung::processHaltepunkte() {
-    // Lesen Sie die Taster von Extender 1 (grün)
-    Wire.requestFrom(0x20, (uint8_t)2);
-    uint16_t ext1_state = 0xFFFF;
-    if (Wire.available() >= 2) {
-        ext1_state = Wire.read() | (Wire.read() << 8);
-    }
+    // Extender 1 (0x20) -> T_1A..T_11A
+    uint16_t ext1_state = readExtender(0x20);
+    // Extender 2 (0x21) -> T_1B..T_11B
+    uint16_t ext2_state = readExtender(0x21);
 
-    // Nur im Betriebszustand aktiv
-    if (stateManager.getCurrentState() != SystemState::STATE_D) {
-        return;
-    }
-
+    // Grüne Taster A => LED an
     for (int i = 0; i < 11; i++) {
-        // Überprüfen der grünen Taster (Extender 1)
-        if (!(ext1_state & (1 << i))) { // Taster gedrückt (Bit i)
-            uint8_t ledPin = i + 1; // L_1A bis L_11A sind Pins 1 bis 11 am Extender 3 (0x22)
-            setHaltepunktLED(ledPin, true);
+        if (!(ext1_state & (1 << i))) {
+            // T_iA gedrückt => grün an
+            setHaltepunktLED(i + 1, true);
         }
     }
-    // Rote Taster (Extender 2) werden nicht mehr hier verarbeitet, da sie laut
-    // Dokumentation von der Konsole gesteuert werden.
+    // Rote Taster B => grün aus
+    for (int i = 0; i < 11; i++) {
+        if (!(ext2_state & (1 << i))) {
+            // T_iB gedrückt => grün aus
+            setHaltepunktLED(i + 1, false);
+        }
+    }
 }
 
-// Funktion zum Setzen einer Haltepunkt-LED
+// Setzt eine Haltepunkt-LED (active LOW)
 void Haltepunktsteuerung::setHaltepunktLED(uint8_t pin, bool aktiv) {
-    // Aktiv LOW - LED an
-    // Aktiv HIGH - LED aus
-
-    // Lesen des aktuellen Zustands des Extenders 3 (0x22)
-    Wire.requestFrom(0x22, (uint8_t)2);
-    uint16_t ext3_state = 0xFFFF;
-    if (Wire.available() >= 2) {
-        ext3_state = Wire.read() | (Wire.read() << 8);
-    }
-
+    // Lese aktuellen Zustand am Extender 3 (0x22)
+    uint16_t state = readExtender(0x22);
     if (aktiv) {
-        ext3_state &= ~(1 << (pin - 1)); // Setze Bit auf LOW
+        state &= ~(1 << (pin - 1)); // LOW => LED an
     } else {
-        ext3_state |= (1 << (pin - 1));  // Setze Bit auf HIGH
+        state |= (1 << (pin - 1));  // HIGH => LED aus
     }
-
-    // Schreiben des neuen Zustands zurück zum Extender 3 (0x22)
+    // Schreibe zurück
     Wire.beginTransmission(0x22);
-    Wire.write(lowByte(ext3_state));
-    Wire.write(highByte(ext3_state));
+    Wire.write(lowByte(state));
+    Wire.write(highByte(state));
     Wire.endTransmission();
+    delay(2); // kleine Pause
+}
+
+// Liest 16 Bits vom gewünschten Extender
+uint16_t Haltepunktsteuerung::readExtender(uint8_t addr) {
+    Wire.requestFrom(addr, (uint8_t)2);
+    if (Wire.available() >= 2) {
+        uint8_t l = Wire.read();
+        uint8_t h = Wire.read();
+        return (h << 8) | l;
+    }
+    return 0xFFFF; // Fehler, alle Bits hochsetzen
 }

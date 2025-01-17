@@ -1,5 +1,6 @@
 // src/Utilities.cpp
 #include "Utilities.h"
+#include <Arduino.h>
 
 // Implementierung der Debounce-Funktion
 bool Utilities::debounceButton(bool currentState, bool& lastState, unsigned long& lastDebounceTime, unsigned long debounceDelay) {

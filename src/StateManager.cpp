@@ -1,17 +1,21 @@
 // src/StateManager.cpp
 #include "StateManager.h"
 
+// Konstruktor
 StateManager::StateManager() : currentState(SystemState::STATE_C) {}
 
+// Getter für den aktuellen Zustand
 SystemState StateManager::getCurrentState() const {
     return currentState;
 }
 
+// Setter für den Zustand
 void StateManager::setState(SystemState newState) {
     currentState = newState;
     // Zusätzliche Logik bei Zustandsänderung kann hier hinzugefügt werden
 }
 
+// Gibt den Namen des aktuellen Zustands als String zurück
 const char* StateManager::getStateName() const {
     switch(currentState) {
         case SystemState::STATE_C:

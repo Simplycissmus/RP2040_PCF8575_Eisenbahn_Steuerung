@@ -5,9 +5,8 @@
 #include "StateManager.h"
 #include "Weichensteuerung.h"
 #include "Haltepunktsteuerung.h"
-#include "Utilities.h"
 
-// Instanziierung der Manager
+// Instanzen
 StateManager stateManager;
 Weichensteuerung weichensteuerung;
 Haltepunktsteuerung haltepunktsteuerung;
@@ -25,150 +24,131 @@ const char* ledNames[] = {
 };
 const int totalLEDs = sizeof(ledNames) / sizeof(ledNames[0]);
 
-// Funktion zur Durchführung der Startsequenz
+// Startsequenz
 void startSequence() {
-    Serial.println(F("Starte lustige Startsequenz..."));
+    Serial.println(F("Starte Startsequenz..."));
     for (int i = 0; i < totalLEDs; i++) {
-        PinConfig::setLED(ledNames[i], true);  // LED einschalten
-        delay(100);                            // 100 ms warten
+        PinConfig::setLED(ledNames[i], true);  // LED einschalten (active LOW)
+        delay(100);
         PinConfig::setLED(ledNames[i], false); // LED ausschalten
-        delay(50);                             // 50 ms warten
+        delay(50);
     }
 
     // Alle LEDs blinken zweimal zur Bestätigung
     for (int blink = 0; blink < 2; blink++) {
         for (int i = 0; i < totalLEDs; i++) {
-            PinConfig::setLED(ledNames[i], true);  // LED einschalten
+            PinConfig::setLED(ledNames[i], true);
         }
         delay(200);
         for (int i = 0; i < totalLEDs; i++) {
-            PinConfig::setLED(ledNames[i], false); // LED ausschalten
+            PinConfig::setLED(ledNames[i], false);
         }
         delay(200);
     }
     Serial.println(F("Startsequenz abgeschlossen."));
 }
 
-// Funktion zur Verarbeitung der Eingaben und Bestimmung des neuen Zustands
+// Liest Taster und bestimmt den neuen Zustand
 SystemState handleInputs() {
-    // Lesen Sie die Tastereingänge und bestimmen Sie den neuen Zustand
-
-    // Beispiel: Wenn T_C gedrückt, setze auf STATE_C
-    if (PinConfig::isButtonPressed("T_C")) {
-        return SystemState::STATE_C;
-    }
-
-    // Wenn T_D gedrückt, setze auf STATE_D
-    if (PinConfig::isButtonPressed("T_D")) {
-        return SystemState::STATE_D;
-    }
-
-    // Fahrstrassen-Taster
-    if (PinConfig::isButtonPressed("T_D1")) {
-        return SystemState::STATE_D1;
-    }
-    if (PinConfig::isButtonPressed("T_D2")) {
-        return SystemState::STATE_D2;
-    }
-    if (PinConfig::isButtonPressed("T_D3")) {
-        return SystemState::STATE_D3;
-    }
-    if (PinConfig::isButtonPressed("T_D4")) {
-        return SystemState::STATE_D4;
-    }
-
-    // Kein Zustandswechsel
+    if (PinConfig::isButtonPressed("T_C"))  return SystemState::STATE_C;
+    if (PinConfig::isButtonPressed("T_D"))  return SystemState::STATE_D;
+    if (PinConfig::isButtonPressed("T_D1")) return SystemState::STATE_D1;
+    if (PinConfig::isButtonPressed("T_D2")) return SystemState::STATE_D2;
+    if (PinConfig::isButtonPressed("T_D3")) return SystemState::STATE_D3;
+    if (PinConfig::isButtonPressed("T_D4")) return SystemState::STATE_D4;
+    // Keine Änderung
     return stateManager.getCurrentState();
+}
+
+// Vollständige Status-Umsetzung bei Zustandwechsel
+void setFullState(SystemState newState) {
+    // Alle relevanten LEDs ausschalten
+    PinConfig::setLED("L_C",  false);
+    PinConfig::setLED("L_D",  false);
+    PinConfig::setLED("L_D1", false);
+    PinConfig::setLED("L_D2", false);
+    PinConfig::setLED("L_D3", false);
+    PinConfig::setLED("L_D4", false);
+
+    // Zustand setzen
+    switch (newState) {
+        case SystemState::STATE_C:
+            PinConfig::setLED("L_C", true); // LED C an
+            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
+            break;
+
+        case SystemState::STATE_D:
+            PinConfig::setLED("L_D", true); // LED D an
+            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
+            break;
+
+        case SystemState::STATE_D1:
+            PinConfig::setLED("L_D1", true);
+            weichensteuerung.setFahrstrasseD1(); 
+            break;
+
+        case SystemState::STATE_D2:
+            PinConfig::setLED("L_D2", true);
+            weichensteuerung.setFahrstrasseD2(); 
+            break;
+
+        case SystemState::STATE_D3:
+            PinConfig::setLED("L_D3", true);
+            weichensteuerung.setFahrstrasseD3();
+            break;
+
+        case SystemState::STATE_D4:
+            PinConfig::setLED("L_D4", true);
+            weichensteuerung.setFahrstrasseD4();
+            break;
+
+        default:
+            break;
+    }
 }
 
 void setup() {
     Serial.begin(115200);
     Serial.println(F("Eisenbahnsteuerung Start"));
 
-    // Initialisiere die Pin-Konfiguration
+    // Pins (RP2040) + I2C (Extender) initialisieren
     PinConfig::initializePins();
-
-    // I2C starten
     Wire.begin();
-
-    // Expander initialisieren
     PinConfig::initializeExpanders();
 
-    // Führe die lustige Startsequenz aus
+    // Startsequenz
     startSequence();
 
-    // Starte im Grundzustand
+    // Starte im Grundzustand C
     stateManager.setState(SystemState::STATE_C);
-    haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
+    setFullState(SystemState::STATE_C);
 
     Serial.println(F("System bereit"));
 }
 
 void loop() {
-    // Eingaben verarbeiten
+    // 1) Schau, ob ein neuer Zustand angefordert wird
     SystemState newState = handleInputs();
     if (newState != stateManager.getCurrentState()) {
+        // Zustand aktualisieren
         stateManager.setState(newState);
-        // Zustandswechsel
-        switch (newState) {
-            case SystemState::STATE_C:
-                haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
-                break;
-            case SystemState::STATE_D:
-                haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
-                break;
-            case SystemState::STATE_D1:
-                weichensteuerung.setFahrstrasseD1();
-                break;
-            case SystemState::STATE_D2:
-                weichensteuerung.setFahrstrasseD2();
-                break;
-            case SystemState::STATE_D3:
-                weichensteuerung.setFahrstrasseD3();
-                break;
-            case SystemState::STATE_D4:
-                weichensteuerung.setFahrstrasseD4();
-                break;
-            default:
-                break;
-        }
+        setFullState(newState);
+        delay(10); // Kurze Pause
     }
 
-    // Haltepunkte verarbeiten
+    // 2) Haltepunkte (T_1A–T_11A, T_1B–T_11B) verarbeiten
     haltepunktsteuerung.processHaltepunkte();
 
-    // Weichen aktualisieren
+    // 3) Weichen updaten (Impulsdauer)
     weichensteuerung.update();
 
-    // Debug-Ausgabe
-    unsigned long currentMillis = millis();
-    if (currentMillis - lastDebugTime >= debugInterval) {
-        lastDebugTime = currentMillis;
-
-        // I2C Status überprüfen
-        const uint8_t i2cAddresses[] = {0x20, 0x21, 0x22};
-        const char* addressNames[] = {"Extender1 (0x20)", "Extender2 (0x21)", "Extender3 (0x22)"};
-        Serial.println(F("----- Debug Information -----"));
-
-        for (int i = 0; i < 3; i++) {
-            Wire.beginTransmission(i2cAddresses[i]);
-            uint8_t error = Wire.endTransmission();
-            if (error == 0) {
-                Serial.print(addressNames[i]);
-                Serial.println(F(": OK"));
-            } else {
-                Serial.print(addressNames[i]);
-                Serial.print(F(": Error "));
-                Serial.println(error);
-            }
-        }
-
-        // Aktuellen Zustand ausgeben
-        Serial.print(F("Current State: "));
+    // 4) Debug (I2C etc.)
+    unsigned long now = millis();
+    if (now - lastDebugTime >= debugInterval) {
+        lastDebugTime = now;
+        // Optional: Debug-Infos z. B. I2C-Status, aktueller State
+        Serial.print(F("Aktueller State: "));
         Serial.println(stateManager.getStateName());
-
-        Serial.println(F("------------------------------"));
     }
-
-    delay(10); // Kleine Pause für Stabilität
+    delay(5);
 }

@@ -47,21 +47,19 @@ public:
     // Funktion zum Setzen einer LED
     static void setLED(const char* name, bool state);
 
-      // Setup der Pin-Modi
-    static void setupPinModes();
-
-    // Setup der I/O-Expanders
-    static void setupExpanders();
-
 private:
     // Anzahl der Pins
-    static const uint8_t TOTAL_PINS = 61;
+    static const uint8_t TOTAL_PINS = 61; // RP2040 + Extender1 + Extender2 + Extender3
 
     // Array der Pins
     static Pin pins[TOTAL_PINS];
 
     // Hilfsfunktionen
     static const Pin* getPinByName(const char* name);
+
+    // Private Setup-Funktionen
+    static void setupPinModes();
+    static void setupExpandersInternal();
 };
 
 #endif // PINCONFIG_H
