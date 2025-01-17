@@ -3,6 +3,7 @@
 #include <Wire.h>
 
 StartupManager::StartupManager() {
+    // Konstruktor-Implementierung, falls benötigt
 }
 
 void StartupManager::initialize() {

@@ -6,12 +6,13 @@
 #include "Weichensteuerung.h"
 #include "Haltepunktsteuerung.h"
 #include "ButtonHandler.h"
-#include "StartupManager.h"
+#include "StartupManager.h" // Nur .h-Datei inkludieren!
+
 
 // Instanzen
-StateManager stateManager;
 Weichensteuerung weichensteuerung;
 Haltepunktsteuerung haltepunktsteuerung;
+StateManager stateManager(weichensteuerung, haltepunktsteuerung); // Instanz der neuen Klasse
 ButtonHandler buttonHandler(stateManager, haltepunktsteuerung);
 StartupManager startupManager;
 
@@ -19,60 +20,12 @@ StartupManager startupManager;
 unsigned long lastDebugTime = 0;
 const unsigned long debugInterval = 1000; // 1 Sekunde
 
-// Vollständige Status-Umsetzung bei Zustandswechsel
-void setFullState(SystemState newState) {
-    // Alle relevanten LEDs ausschalten
-    PinConfig::setLED("L_C",  false);
-    PinConfig::setLED("L_D",  false);
-    PinConfig::setLED("L_D1", false);
-    PinConfig::setLED("L_D2", false);
-    PinConfig::setLED("L_D3", false);
-    PinConfig::setLED("L_D4", false);
-
-    // Zustand setzen
-    switch (newState) {
-        case SystemState::STATE_C:
-            PinConfig::setLED("L_C", true); // LED C an
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
-            break;
-
-        case SystemState::STATE_D:
-            PinConfig::setLED("L_D", true); // LED D an
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
-            break;
-
-        case SystemState::STATE_D1:
-            PinConfig::setLED("L_D1", true);
-            weichensteuerung.setFahrstrasseD1();
-            break;
-
-        case SystemState::STATE_D2:
-            PinConfig::setLED("L_D2", true);
-            weichensteuerung.setFahrstrasseD2();
-            break;
-
-        case SystemState::STATE_D3:
-            PinConfig::setLED("L_D3", true);
-            weichensteuerung.setFahrstrasseD3();
-            break;
-
-        case SystemState::STATE_D4:
-            PinConfig::setLED("L_D4", true);
-            weichensteuerung.setFahrstrasseD4();
-            break;
-
-        default:
-            break;
-    }
-}
-
 void setup() {
     startupManager.initialize();
     startupManager.runStartupSequence();
 
     // Starte im Grundzustand C
     stateManager.setState(SystemState::STATE_C);
-    setFullState(SystemState::STATE_C); // Zustand initial setzen
 
     Serial.println(F("System bereit"));
 }
@@ -83,7 +36,20 @@ void loop() {
     if (newState != stateManager.getCurrentState()) {
         // Zustand aktualisieren
         stateManager.setState(newState);
-        setFullState(newState); // Nur bei Änderung neu setzen!
+
+        // Debug-Ausgabe: Zustandsänderung
+        Serial.print(F("Zustandswechsel zu: "));
+        Serial.print(stateManager.getStateName());
+        Serial.print(F(" ausgelöst durch: "));
+
+        // Ausgelöst durch welche Tasten?
+        if (newState == SystemState::STATE_C) Serial.print(F("T_C"));
+        if (newState == SystemState::STATE_D) Serial.print(F("T_D"));
+        if (newState == SystemState::STATE_D1) Serial.print(F("T_D1"));
+        if (newState == SystemState::STATE_D2) Serial.print(F("T_D2"));
+        if (newState == SystemState::STATE_D3) Serial.print(F("T_D3"));
+        if (newState == SystemState::STATE_D4) Serial.print(F("T_D4"));
+        Serial.println();
     }
 
     // 2) Haltepunkte (T_1A–T_11A, T_1B–T_11B) verarbeiten
@@ -92,12 +58,15 @@ void loop() {
     // 3) Weichen updaten (Impulsdauer)
     weichensteuerung.update();
 
-    // 4) Debug (I2C etc.)
+    // 4) Fehler-Debugging (I2C etc.) - nur bei Bedarf
     unsigned long now = millis();
     if (now - lastDebugTime >= debugInterval) {
         lastDebugTime = now;
-        // Optional: Debug-Infos z. B. I2C-Status, aktueller State
-        Serial.print(F("Aktueller State: "));
-        Serial.println(stateManager.getStateName());
+
+        // Beispiel: Fehler beim Lesen von Extender 0x20
+        uint16_t extState = haltepunktsteuerung.readExtender(0x20);
+        if (extState == 0xEEEE) {
+            Serial.println(F("FEHLER: I2C Lesefehler Extender 0x20"));
+        }
     }
 }
