@@ -3,22 +3,17 @@
 #define HALTEPUNKTSTEUERUNG_H
 
 #include "PinConfig.h"
-
-// Vorwärtsdeklaration
-enum class SystemState;
+#include "StateManager.h"
 
 class Haltepunktsteuerung {
 public:
     Haltepunktsteuerung();
-
-    void setHaltepunkte(SystemState state); // Setzt die Haltepunkte basierend auf dem Zustand
-    void processHaltepunkte();             // Verarbeitet die Tastereingaben für Haltepunkte
+    void setHaltepunkte(SystemState state);
+    uint16_t readExtender(uint8_t addr);
+    void setHaltepunktLED(uint8_t pin, bool aktiv);
 
 private:
-    void setHaltepunktLED(uint8_t pin, bool aktiv); // Setzt eine einzelne Haltepunkt-LED
-    uint16_t readExtender(uint8_t addr);            // Liest den Zustand eines Extenders
-
-    static bool haltepunkteZustaende[2][11]; // Zustand der Haltepunkte für STATE_C und STATE_D
+    static bool haltepunkteZustaende[2][11];
 };
 
 #endif // HALTEPUNKTSTEUERUNG_H

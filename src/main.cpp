@@ -5,11 +5,14 @@
 #include "StateManager.h"
 #include "Weichensteuerung.h"
 #include "Haltepunktsteuerung.h"
+#include "ButtonHandler.h"
 
 // Instanzen
 StateManager stateManager;
 Weichensteuerung weichensteuerung;
 Haltepunktsteuerung haltepunktsteuerung;
+ButtonHandler buttonHandler(stateManager, haltepunktsteuerung);
+
 
 // Timer für Debug-Ausgabe
 unsigned long lastDebugTime = 0;
@@ -48,17 +51,6 @@ void startSequence() {
     Serial.println(F("Startsequenz abgeschlossen."));
 }
 
-// Liest Taster und bestimmt den neuen Zustand
-SystemState handleInputs() {
-    if (PinConfig::isButtonPressed("T_C"))  return SystemState::STATE_C;
-    if (PinConfig::isButtonPressed("T_D"))  return SystemState::STATE_D;
-    if (PinConfig::isButtonPressed("T_D1")) return SystemState::STATE_D1;
-    if (PinConfig::isButtonPressed("T_D2")) return SystemState::STATE_D2;
-    if (PinConfig::isButtonPressed("T_D3")) return SystemState::STATE_D3;
-    if (PinConfig::isButtonPressed("T_D4")) return SystemState::STATE_D4;
-    // Keine Änderung
-    return stateManager.getCurrentState();
-}
 
 // Vollständige Status-Umsetzung bei Zustandwechsel
 void setFullState(SystemState newState) {
@@ -84,12 +76,12 @@ void setFullState(SystemState newState) {
 
         case SystemState::STATE_D1:
             PinConfig::setLED("L_D1", true);
-            weichensteuerung.setFahrstrasseD1(); 
+            weichensteuerung.setFahrstrasseD1();
             break;
 
         case SystemState::STATE_D2:
             PinConfig::setLED("L_D2", true);
-            weichensteuerung.setFahrstrasseD2(); 
+            weichensteuerung.setFahrstrasseD2();
             break;
 
         case SystemState::STATE_D3:
@@ -128,7 +120,7 @@ void setup() {
 
 void loop() {
     // 1) Schau, ob ein neuer Zustand angefordert wird
-    SystemState newState = handleInputs();
+    SystemState newState = buttonHandler.handleButtons();
     if (newState != stateManager.getCurrentState()) {
         // Zustand aktualisieren
         stateManager.setState(newState);
@@ -137,7 +129,7 @@ void loop() {
     }
 
     // 2) Haltepunkte (T_1A–T_11A, T_1B–T_11B) verarbeiten
-    haltepunktsteuerung.processHaltepunkte();
+    buttonHandler.handleHaltepunktButtons();
 
     // 3) Weichen updaten (Impulsdauer)
     weichensteuerung.update();
@@ -150,5 +142,4 @@ void loop() {
         Serial.print(F("Aktueller State: "));
         Serial.println(stateManager.getStateName());
     }
-    delay(5);
 }

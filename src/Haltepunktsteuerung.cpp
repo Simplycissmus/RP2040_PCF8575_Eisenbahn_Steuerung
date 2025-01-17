@@ -22,33 +22,8 @@ void Haltepunktsteuerung::setHaltepunkte(SystemState state) {
     int idx = (state == SystemState::STATE_C) ? 0 : 1;
     for (int i = 0; i < 11; i++) {
         // L_1A..L_11A sind z.B. Pins 1..11 am Extender 3 (0x22)
-        uint8_t ledPin = i + 1; 
+        uint8_t ledPin = i + 1;
         setHaltepunktLED(ledPin, haltepunkteZustaende[idx][i]);
-    }
-}
-
-// Liest Taster 1A..11A und 1B..11B und schaltet L_1A..L_11A (grün) 
-// => T_1B..T_11B (rot) sind von Konsole gesteuert, 
-//    wir schalten nur grün ein oder aus basierend auf den Tastern
-void Haltepunktsteuerung::processHaltepunkte() {
-    // Extender 1 (0x20) -> T_1A..T_11A
-    uint16_t ext1_state = readExtender(0x20);
-    // Extender 2 (0x21) -> T_1B..T_11B
-    uint16_t ext2_state = readExtender(0x21);
-
-    // Grüne Taster A => LED an
-    for (int i = 0; i < 11; i++) {
-        if (!(ext1_state & (1 << i))) {
-            // T_iA gedrückt => grün an
-            setHaltepunktLED(i + 1, true);
-        }
-    }
-    // Rote Taster B => grün aus
-    for (int i = 0; i < 11; i++) {
-        if (!(ext2_state & (1 << i))) {
-            // T_iB gedrückt => grün aus
-            setHaltepunktLED(i + 1, false);
-        }
     }
 }
 
@@ -66,7 +41,7 @@ void Haltepunktsteuerung::setHaltepunktLED(uint8_t pin, bool aktiv) {
     Wire.write(lowByte(state));
     Wire.write(highByte(state));
     Wire.endTransmission();
-    delay(2); // kleine Pause
+    // delay(2); // kleine Pause -  entfernt
 }
 
 // Liest 16 Bits vom gewünschten Extender
@@ -77,5 +52,5 @@ uint16_t Haltepunktsteuerung::readExtender(uint8_t addr) {
         uint8_t h = Wire.read();
         return (h << 8) | l;
     }
-    return 0xFFFF; // Fehler, alle Bits hochsetzen
+    return 0xEEEE; // Fehler, eindeutigen Wert zurückgeben
 }
