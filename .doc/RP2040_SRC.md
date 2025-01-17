@@ -12,65 +12,29 @@ extern StateManager stateManager;
 // Konstruktor
 Haltepunktsteuerung::Haltepunktsteuerung() {}
 
-// Setze Haltepunkte fÃ¼r Zustand C
-void Haltepunktsteuerung::setHaltepunkteC() {
-    // ZustÃ¤nde gemÃ¤ÃŸ der Dokumentation fÃ¼r Zustand C
-    bool haltepunkteC_gruen[] = {
-        true,    // 1A
-        false,   // 2A
-        false,   // 3A
-        false,   // 4A
-        false,   // 5A
-        true,    // 6A
-        true,    // 7A
-        false,   // 8A
-        false,   // 9A
-        false,   // 10A
-        true     // 11A
-    };
+// ZustÃ¤nde fÃ¼r die Haltepunkte (GrÃ¼ne LEDs)
+// {1A, 2A, 3A, 4A, 5A, 6A, 7A, 8A, 9A, 10A, 11A}
+bool Haltepunktsteuerung::haltepunkteZustaende[2][11] = {
+    { true, false, false, false, false, true, true, false, false, false, true }, // Zustand C
+    { false, true, false, false, false, true, false, false, false, false, true }  // Zustand D
+};
 
+// Setze Haltepunkte fÃ¼r Zustand C oder D
+void Haltepunktsteuerung::setHaltepunkte(SystemState state) {
+    int stateIndex = (state == SystemState::STATE_C) ? 0 : 1;
     for (int i = 0; i < 11; i++) {
         uint8_t ledPin = i + 1; // L_1A bis L_11A sind Pins 1 bis 11 am Extender 3 (0x22)
-        setHaltepunktLED(ledPin, haltepunkteC_gruen[i]);
-    }
-}
-
-// Setze Haltepunkte fÃ¼r Zustand D
-void Haltepunktsteuerung::setHaltepunkteD() {
-    // ZustÃ¤nde gemÃ¤ÃŸ der Dokumentation fÃ¼r Zustand D
-    bool haltepunkteD_gruen[] = {
-        false,   // 1A
-        true,    // 2A
-        false,   // 3A
-        false,   // 4A
-        false,   // 5A
-        true,    // 6A
-        false,   // 7A
-        false,   // 8A
-        false,   // 9A
-        false,   // 10A
-        true     // 11A
-    };
-
-    for (int i = 0; i < 11; i++) {
-        uint8_t ledPin = i + 1; // L_1A bis L_11A sind Pins 1 bis 11 am Extender 3 (0x22)
-        setHaltepunktLED(ledPin, haltepunkteD_gruen[i]);
+        setHaltepunktLED(ledPin, haltepunkteZustaende[stateIndex][i]);
     }
 }
 
 // Prozessiere Haltepunkte basierend auf Tastereingaben
 void Haltepunktsteuerung::processHaltepunkte() {
-    // Lesen Sie die Taster von Extender 1 (grÃ¼n) und Extender 2 (rot)
+    // Lesen Sie die Taster von Extender 1 (grÃ¼n)
     Wire.requestFrom(0x20, (uint8_t)2);
     uint16_t ext1_state = 0xFFFF;
     if (Wire.available() >= 2) {
         ext1_state = Wire.read() | (Wire.read() << 8);
-    }
-
-    Wire.requestFrom(0x21, (uint8_t)2);
-    uint16_t ext2_state = 0xFFFF;
-    if (Wire.available() >= 2) {
-        ext2_state = Wire.read() | (Wire.read() << 8);
     }
 
     // Nur im Betriebszustand aktiv
@@ -80,19 +44,13 @@ void Haltepunktsteuerung::processHaltepunkte() {
 
     for (int i = 0; i < 11; i++) {
         // ÃœberprÃ¼fen der grÃ¼nen Taster (Extender 1)
-        if (!(ext1_state & (1 << i))) {  // Taster gedrÃ¼ckt (Bit i)
+        if (!(ext1_state & (1 << i))) { // Taster gedrÃ¼ckt (Bit i)
             uint8_t ledPin = i + 1; // L_1A bis L_11A sind Pins 1 bis 11 am Extender 3 (0x22)
             setHaltepunktLED(ledPin, true);
         }
-
-        // ÃœberprÃ¼fen der roten Taster (Extender 2)
-        if (!(ext2_state & (1 << i))) {  // Taster gedrÃ¼ckt (Bit i)
-            // Rote LEDs werden von der Konsole gesteuert
-            // Hier kÃ¶nnen Sie zusÃ¤tzliche Logik hinzufÃ¼gen, falls erforderlich
-            uint8_t ledPin = i + 1; // L_1A bis L_11A sind Pins 1 bis 11 am Extender 3 (0x22)
-            setHaltepunktLED(ledPin, false);
-        }
     }
+    // Rote Taster (Extender 2) werden nicht mehr hier verarbeitet, da sie laut
+    // Dokumentation von der Konsole gesteuert werden.
 }
 
 // Funktion zum Setzen einer Haltepunkt-LED
@@ -144,7 +102,7 @@ const unsigned long debugInterval = 1000; // 1 Sekunde
 
 // Liste aller LED-Namen zur Startsequenz
 const char* ledNames[] = {
-    "L_C", "L_D",  
+    "L_C", "L_D",
     "L_1A", "L_2A", "L_3A", "L_4A", "L_5A",
     "L_6A", "L_7A", "L_8A", "L_9A", "L_10A",
     "L_11A", "L_D1", "L_D2", "L_D3", "L_D4"
@@ -209,7 +167,6 @@ SystemState handleInputs() {
 
 void setup() {
     Serial.begin(115200);
-    // Entfernt: while (!Serial) delay(10);
     Serial.println(F("Eisenbahnsteuerung Start"));
 
     // Initialisiere die Pin-Konfiguration
@@ -226,7 +183,7 @@ void setup() {
 
     // Starte im Grundzustand
     stateManager.setState(SystemState::STATE_C);
-    haltepunktsteuerung.setHaltepunkteC();
+    haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
 
     Serial.println(F("System bereit"));
 }
@@ -237,12 +194,12 @@ void loop() {
     if (newState != stateManager.getCurrentState()) {
         stateManager.setState(newState);
         // Zustandswechsel
-        switch(newState) {
+        switch (newState) {
             case SystemState::STATE_C:
-                haltepunktsteuerung.setHaltepunkteC();
+                haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
                 break;
             case SystemState::STATE_D:
-                haltepunktsteuerung.setHaltepunkteD();
+                haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
                 break;
             case SystemState::STATE_D1:
                 weichensteuerung.setFahrstrasseD1();
@@ -341,7 +298,7 @@ Pin PinConfig::pins[PinConfig::TOTAL_PINS] = {
     Pin(21, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7â†’", "Relais Weiche 7 Geradeaus"),
 
     // Status LEDs auf RP2040
-Pin(22, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_C", "LED Grundzustand"),
+    Pin(22, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_C", "LED Grundzustand"),
     Pin(23, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_D", "LED Betriebszustand"),
 
     // Extender 1 (0x20) - Haltepunkt-Taster A
@@ -415,7 +372,7 @@ void PinConfig::setupPinModes() {
 
 // Setup der I/O-Expanders
 void PinConfig::setupExpanders() {
-    // Initialisiere alle Expanders mit 0xFFFF (alle HIGH - LEDs aus)
+    // Initialisiere alle Expander-Register mit 0xFFFF (alle AusgÃ¤nge HIGH, LEDs aus, Taster-Pull-ups aktiviert)
     uint16_t defaultHigh = 0xFFFF;
 
     // Extender 1 (0x20) - Haltepunkt-Taster A
@@ -440,14 +397,23 @@ void PinConfig::setupExpanders() {
 // Funktion zur ÃœberprÃ¼fung, ob ein Button gedrÃ¼ckt ist
 bool PinConfig::isButtonPressed(const char* name) {
     const Pin* pin = getPinByName(name);
-    if (pin == nullptr) return false;
+    if (pin == nullptr) {
+        Serial.print(F("Error: Pin "));
+        Serial.print(name);
+        Serial.println(F(" not found!"));
+        return false;
+    }
 
     if (pin->deviceType == DeviceType::RP2040) {
         return digitalRead(pin->number) == LOW;
     } else if (pin->deviceType == DeviceType::EXTENDER) {
         // Lesen von I/O-Expandern
         Wire.requestFrom(pin->extenderAddress, (uint8_t)2);
-        if (Wire.available() < 2) return false;
+        if (Wire.available() < 2) {
+            Serial.print(F("Error: Could not read from I2C address 0x"));
+            Serial.println(pin->extenderAddress, HEX);
+            return false;
+        }
         uint16_t state = Wire.read() | (Wire.read() << 8);
         return (state & (1 << (pin->number - 1))) == 0; // Bit-Indexierung bei 0
     }
@@ -459,16 +425,16 @@ bool PinConfig::isButtonPressed(const char* name) {
 void PinConfig::setLED(const char* name, bool state) {
     const Pin* pin = getPinByName(name);
     if (pin == nullptr) {
-        Serial.print("LED ");
+        Serial.print(F("Error: LED "));
         Serial.print(name);
-        Serial.println(" nicht gefunden!");
+        Serial.println(F(" not found!"));
         return;
     }
 
     if (!pin->isOutput) {
-        Serial.print("Pin ");
+        Serial.print(F("Error: Pin "));
         Serial.print(name);
-        Serial.println(" ist keine LED!");
+        Serial.println(F(" is not an output!"));
         return;
     }
 
@@ -602,7 +568,9 @@ void Weichensteuerung::update() {
         if (weichenStatus[i].aktiv) {
             // PrÃ¼fen, ob der Schaltimpuls beendet werden soll
             if (currentMillis - weichenStatus[i].startTime >= 1000) { // 1 Sekunde Impuls
-                uint8_t pin = weichenStatus[i].abzweig ? (8 + i * 2) : (9 + i * 2);
+                uint8_t abzweigPin = 8 + i * 2;
+                uint8_t geradeausPin = 9 + i * 2;
+                uint8_t pin = weichenStatus[i].abzweig ? abzweigPin : geradeausPin;
                 digitalWrite(pin, HIGH); // Impuls beenden
                 weichenStatus[i].aktiv = false;
 
@@ -647,7 +615,9 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
         return; // Weiche ist bereits aktiv
     }
 
-    uint8_t pin = abzweig ? (8 + index * 2) : (9 + index * 2);
+    uint8_t abzweigPin = 8 + index * 2;
+    uint8_t geradeausPin = 9 + index * 2;
+    uint8_t pin = abzweig ? abzweigPin : geradeausPin;
 
     digitalWrite(pin, LOW);     // Impuls starten
     weichenStatus[index].schalten = true;
@@ -664,47 +634,33 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
 
 // Funktion zum Setzen der Fahrstrasse
 void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
-    // LED-Steuerung Ã¼ber Extender 3 (0x22)
-    // Aktiv LOW - LED an
-    // Zuerst alle Fahrstrassen-LEDs ausschalten
-    Wire.beginTransmission(0x22);
-    Wire.write(0xFF); // Alle Bits auf HIGH (LEDs aus)
-    Wire.write(0xFF);
-    Wire.endTransmission();
-
     // Aktivieren der gewÃ¤hlten Fahrstrasse-LED
-    uint8_t ledPin;
-    switch(fahrstrasse) {
+    uint16_t currentState = 0xFFFF; // Alle LEDs aus
+    switch (fahrstrasse) {
         case SystemState::STATE_D1:
-            ledPin = 12;
+            currentState &= ~(1 << (12 - 1)); // LED D1 an (Pin 12 am Extender)
             break;
         case SystemState::STATE_D2:
-            ledPin = 13;
+            currentState &= ~(1 << (13 - 1)); // LED D2 an (Pin 13 am Extender)
             break;
         case SystemState::STATE_D3:
-            ledPin = 14;
+            currentState &= ~(1 << (14 - 1)); // LED D3 an (Pin 14 am Extender)
             break;
         case SystemState::STATE_D4:
-            ledPin = 15;
+            currentState &= ~(1 << (15 - 1)); // LED D4 an (Pin 15 am Extender)
             break;
         default:
             return;
     }
 
-    // Setze entsprechende LED auf LOW (an)
-    Wire.requestFrom(0x22, (uint8_t)2);
-    uint16_t currentState = 0xFFFF;
-    if (Wire.available() >= 2) {
-        currentState = Wire.read() | (Wire.read() << 8);
-    }
-    currentState &= ~(1 << (ledPin - 12)); // Setze nur das entsprechende Bit auf LOW
+    // Schreibe den neuen Zustand zum Extender 3 (0x22)
     Wire.beginTransmission(0x22);
     Wire.write(lowByte(currentState));
     Wire.write(highByte(currentState));
     Wire.endTransmission();
 
     // Weichen gemÃ¤ÃŸ Fahrstrasse setzen
-    switch(fahrstrasse) {
+    switch (fahrstrasse) {
         case SystemState::STATE_D1:
             setWeiche(1, true);  // W1â†‘
             setWeiche(2, false); // W2â†’
@@ -764,12 +720,12 @@ class Haltepunktsteuerung {
 public:
     Haltepunktsteuerung();
 
-    void setHaltepunkteC();
-    void setHaltepunkteD();
+    void setHaltepunkte(SystemState state); // Deklaration der neuen Funktion
     void processHaltepunkte();
 
 private:
     void setHaltepunktLED(uint8_t pin, bool aktiv);
+    static bool haltepunkteZustaende[2][11]; // Deklaration des Arrays als static member
 };
 
 #endif // HALTEPUNKTSTEUERUNG_H
