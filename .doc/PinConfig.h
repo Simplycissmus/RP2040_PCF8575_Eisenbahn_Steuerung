@@ -99,7 +99,7 @@ public:
         DEFINE_PIN(3, Devices::RP2040, PinGroup::OPERATING_MODE, false, "T_D2",
                    "Taster Fahrstrasse D2"),
         DEFINE_PIN(6, Devices::RP2040, PinGroup::OPERATING_MODE, false, "T_D3",
-                   "Taster Fahrstrasse D3"),
+                   "Taster Fahrstrasse D3"), 
         DEFINE_PIN(7, Devices::RP2040, PinGroup::OPERATING_MODE, false, "T_D4",
                    "Taster Fahrstrasse D4"),
 

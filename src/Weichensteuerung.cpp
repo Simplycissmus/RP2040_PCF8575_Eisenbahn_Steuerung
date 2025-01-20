@@ -11,6 +11,7 @@ Weichensteuerung::Weichensteuerung() : logIndex(0) {
         weichenStatus[i].abzweig = false;
         weichenStatus[i].startTime = 0;
         weichenStatus[i].aktiv = false;
+        weichenStatus[i].currentDirection = false;
     }
     // Initialize switchedPinLog
     for(int i = 0; i < MAX_LOG_SIZE; i++) {
@@ -25,8 +26,8 @@ void Weichensteuerung::update() {
         if (weichenStatus[i].aktiv) {
             // Prüfen, ob die Impulsdauer abgelaufen ist
             if (currentMillis - weichenStatus[i].startTime >= 1000) { // 1 Sekunde
-                uint8_t abzweigPin = 10 + i * 2;    // Pins beginnen bei 10
-                uint8_t geradeausPin = 11 + i * 2;
+                uint8_t abzweigPin = 10 + i * 2;    // GP10, GP12, ..., GP22
+                uint8_t geradeausPin = 11 + i * 2; // GP11, GP13, ..., GP23
                 uint8_t pin = weichenStatus[i].abzweig ? abzweigPin : geradeausPin;
 
                 // Relais zurück auf LOW = inaktiv
@@ -46,8 +47,8 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     if (weichenNr < 1 || weichenNr > 7) return;
 
     int index = weichenNr - 1;
-    uint8_t abzweigPin = 10 + index * 2;    // Pins beginnen bei 10
-    uint8_t geradeausPin = 11 + index * 2;
+    uint8_t abzweigPin = 10 + index * 2;    // GP10, GP12, ..., GP22
+    uint8_t geradeausPin = 11 + index * 2; // GP11, GP13, ..., GP23
     uint8_t pin = abzweig ? abzweigPin : geradeausPin;
 
     // Immer schalten, unabhängig vom aktuellen Status
@@ -70,13 +71,13 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
 // Grundzustand (C) gemäß Matrix 3.3
 void Weichensteuerung::setStateC() {
     Serial.println(F("[Weichensteuerung] Setze Grundzustand C"));
-    setWeiche(1, false);  // W1→ (П)
-    setWeiche(2, false);  // W2→ (П)
-    setWeiche(3, false);  // W3→ (П)
-    setWeiche(4, false);  // W4→ (П) 
-    setWeiche(5, false);  // W5→ (П)
-    setWeiche(6, true);   // W6↑ (П)
-    setWeiche(7, false);  // W7→ (П)
+    setWeiche(1, false);  // W1→
+    setWeiche(2, false);  // W2→
+    setWeiche(3, false);  // W3→
+    setWeiche(4, false);  // W4→
+    setWeiche(5, false);  // W5→
+    setWeiche(6, true);   // W6↑
+    setWeiche(7, false);  // W7→
 }
 
 // Betriebszustand (D) gemäß Matrix 3.3

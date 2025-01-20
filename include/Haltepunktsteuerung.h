@@ -4,8 +4,7 @@
 
 #include "PinConfig.h"
 
-// Forward declaration
-enum class SystemState;
+enum class SystemState; // Forward Declaration
 
 class Haltepunktsteuerung {
 public:
@@ -19,6 +18,9 @@ public:
 
     // Setzt eine Haltepunkt-LED (active LOW)
     void setHaltepunktLED(uint8_t pin, bool aktiv);
+
+    // Neue Methode: Gibt den aktuellen Status der Haltepunkte zurück
+    String getHaltepunktStatus() const;
 
 private:
     static bool haltepunkteZustaende[2][11];

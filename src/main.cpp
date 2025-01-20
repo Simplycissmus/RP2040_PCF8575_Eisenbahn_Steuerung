@@ -75,6 +75,8 @@ void loop() {
         // Serial Output:
         // 1. Last I2C Input (lastButtonPress)
         // 2. Last switched pins (from weichensteuerung)
+        // 3. Haltepunkt Status
+        // 4. I2C Status der Expander
 
         // 1. Last I2C Input
         Serial.print(F("[I2C] Letzte Taste gedrückt: "));
@@ -84,6 +86,14 @@ void loop() {
         String switchedPinsInfo;
         weichensteuerung.getLastSwitchedPins(switchedPinsInfo);
         Serial.println(switchedPinsInfo);
+
+        // 3. Haltepunkt Status
+        String haltepunktStatus = haltepunktsteuerung.getHaltepunktStatus();
+        Serial.println(haltepunktStatus);
+
+        // 4. I2C Status der Expander
+        String i2cStatus = PinConfig::getI2CStatus();
+        Serial.println(i2cStatus);
 
         Serial.println(F("================================="));
     }

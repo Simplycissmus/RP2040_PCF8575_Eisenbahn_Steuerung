@@ -8,7 +8,7 @@
 
 // Konstruktor
 StateManager::StateManager(Weichensteuerung& weichensteuerung, Haltepunktsteuerung& haltepunktsteuerung)
-    : weichensteuerung(weichensteuerung), haltepunktsteuerung(haltepunktsteuerung) {}
+    : weichensteuerung(weichensteuerung), haltepunktsteuerung(haltepunktsteuerung), fahrstrasseAktiv(false) {}
 
 // Setter für den Zustand
 void StateManager::setState(SystemState newState) {
@@ -29,22 +29,24 @@ void StateManager::setFullState(SystemState newState) {
     switch (newState) {
         case SystemState::STATE_C:
             // Grundzustand: beide Relais aus
-            digitalWrite(8, HIGH);  // RL1 aus
-            digitalWrite(9, HIGH);  // RL2 aus
+            digitalWrite(8, HIGH);  // RL1 aus (GP8)
+            digitalWrite(9, HIGH);  // RL2 aus (GP9)
             PinConfig::setLED("L_C", true);
             weichensteuerung.setStateC();
             haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
             Serial.println(F("[StateManager] Grundzustand (C) aktiviert"));
+            fahrstrasseAktiv = false;
             break;
 
         case SystemState::STATE_D:
             // Betriebszustand: beide Relais an
-            digitalWrite(8, LOW);   // RL1 an
-            digitalWrite(9, LOW);   // RL2 an
+            digitalWrite(8, LOW);   // RL1 an (GP8)
+            digitalWrite(9, LOW);   // RL2 an (GP9)
             PinConfig::setLED("L_D", true);
             weichensteuerung.setStateD();
             haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
             Serial.println(F("[StateManager] Betriebszustand (D) aktiviert"));
+            fahrstrasseAktiv = false;
             break;
 
         case SystemState::STATE_D1:
@@ -52,9 +54,9 @@ void StateManager::setFullState(SystemState newState) {
         case SystemState::STATE_D3:
         case SystemState::STATE_D4:
             // Bei allen Fahrstraßen: RL1 an, RL2 aus
-            digitalWrite(8, LOW);   // RL1 an
-            digitalWrite(9, HIGH);  // RL2 aus
-            
+            digitalWrite(8, LOW);   // RL1 an (GP8)
+            digitalWrite(9, HIGH);  // RL2 aus (GP9)
+
             // Entsprechende LED einschalten und Fahrstraße aktivieren
             if(newState == SystemState::STATE_D1) {
                 PinConfig::setLED("L_D1", true);
@@ -73,10 +75,21 @@ void StateManager::setFullState(SystemState newState) {
                 weichensteuerung.setFahrstrasseD4();
                 Serial.println(F("[StateManager] Fahrstraße D4 aktiviert"));
             }
+
+            fahrstrasseAktiv = true;
             break;
 
         default:
             Serial.println(F("[StateManager] Unbekannter Zustand"));
             break;
     }
+}
+
+// Methoden zur Verwaltung der Fahrstraße-Aktivierung
+void StateManager::setFahrstrasseAktiv(bool aktiv) {
+    fahrstrasseAktiv = aktiv;
+}
+
+bool StateManager::isFahrstrasseAktiv() const {
+    return fahrstrasseAktiv;
 }

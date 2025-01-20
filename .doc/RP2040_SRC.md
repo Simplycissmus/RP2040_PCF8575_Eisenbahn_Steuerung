@@ -3,14 +3,13 @@
 // src/ButtonHandler.cpp
 
 #include "ButtonHandler.h"
-#include "PinConfig.h"
 #include "StateManager.h"
 #include "Haltepunktsteuerung.h"
-#include <Arduino.h> // FÃ¼r Serial-Ausgaben
-#include <Bounce2.h> // FÃ¼r Debouncing
+#include <Arduino.h>
+#include <Bounce2.h>
 
 ButtonHandler::ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung)
-    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung), lastButtonPressed("None") {
+    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung) {
     initializeBounces();
 }
 
@@ -19,7 +18,7 @@ void ButtonHandler::initializeBounces() {
     const Pin* pinT_C = PinConfig::getPinByName("T_C");
     if(pinT_C) {
         bounceT_C.attach(pinT_C->number, INPUT_PULLUP);
-        bounceT_C.interval(50); // Debounce-Intervall in ms
+        bounceT_C.interval(50);
     } else {
         Serial.println(F("Error: Pin T_C nicht gefunden!"));
     }
@@ -76,41 +75,43 @@ SystemState ButtonHandler::handleMainButtons() {
     bounceT_D3.update();
     bounceT_D4.update();
 
-    // PrÃ¼fe jede Taste auf einen fallenden Flanke (Taste gedrÃ¼ckt)
-    if (bounceT_C.fell()) { // Da INPUT_PULLUP, FALLING ist gedrÃ¼ckt
-        lastButtonPressed = "T_C";
+    // Bei JEDEM Tastendruck die Aktion ausfÃ¼hren, unabhÃ¤ngig vom aktuellen Zustand
+    if (bounceT_C.fell()) {
         newState = SystemState::STATE_C;
-        Serial.println(F("[SystemState] Weichen durch Button C geschaltet."));
+        lastButtonPressed = "T_C";
+        // Immer die Weichen schalten, auch wenn wir bereits in STATE_C sind
+        stateManager.setState(SystemState::STATE_C);
+        Serial.println(F("[ButtonHandler] Taste C gedrÃ¼ckt"));
     }
-
-    if (bounceT_D.fell()) {
-        lastButtonPressed = "T_D";
+    else if (bounceT_D.fell()) {
         newState = SystemState::STATE_D;
-        Serial.println(F("[SystemState] Weichen durch Button D geschaltet."));
+        lastButtonPressed = "T_D";
+        stateManager.setState(SystemState::STATE_D);
+        Serial.println(F("[ButtonHandler] Taste D gedrÃ¼ckt"));
     }
-
-    if (bounceT_D1.fell()) {
-        lastButtonPressed = "T_D1";
+    else if (bounceT_D1.fell()) {
         newState = SystemState::STATE_D1;
-        Serial.println(F("[SystemState] Weichen durch Button D1 geschaltet."));
+        lastButtonPressed = "T_D1";
+        stateManager.setState(SystemState::STATE_D1);
+        Serial.println(F("[ButtonHandler] Taste D1 gedrÃ¼ckt"));
     }
-
-    if (bounceT_D2.fell()) {
-        lastButtonPressed = "T_D2";
+    else if (bounceT_D2.fell()) {
         newState = SystemState::STATE_D2;
-        Serial.println(F("[SystemState] Weichen durch Button D2 geschaltet."));
+        lastButtonPressed = "T_D2";
+        stateManager.setState(SystemState::STATE_D2);
+        Serial.println(F("[ButtonHandler] Taste D2 gedrÃ¼ckt"));
     }
-
-    if (bounceT_D3.fell()) {
-        lastButtonPressed = "T_D3";
+    else if (bounceT_D3.fell()) {
         newState = SystemState::STATE_D3;
-        Serial.println(F("[SystemState] Weichen durch Button D3 geschaltet."));
+        lastButtonPressed = "T_D3";
+        stateManager.setState(SystemState::STATE_D3);
+        Serial.println(F("[ButtonHandler] Taste D3 gedrÃ¼ckt"));
     }
-
-    if (bounceT_D4.fell()) {
-        lastButtonPressed = "T_D4";
+    else if (bounceT_D4.fell()) {
         newState = SystemState::STATE_D4;
-        Serial.println(F("[SystemState] Weichen durch Button D4 geschaltet."));
+        lastButtonPressed = "T_D4";
+        stateManager.setState(SystemState::STATE_D4);
+        Serial.println(F("[ButtonHandler] Taste D4 gedrÃ¼ckt"));
     }
 
     return newState;
@@ -128,6 +129,9 @@ void ButtonHandler::handleHaltepunktButtons() {
             // T_iA gedrÃ¼ckt => grÃ¼n an
             haltepunktsteuerung.setHaltepunktLED(i + 1, true);
             lastButtonPressed = "T_" + String(i + 1) + "A";
+            Serial.print(F("[ButtonHandler] Haltepunkt "));
+            Serial.print(i + 1);
+            Serial.println(F("A aktiviert (grÃ¼n)"));
         }
     }
 
@@ -137,12 +141,15 @@ void ButtonHandler::handleHaltepunktButtons() {
             // T_iB gedrÃ¼ckt => grÃ¼n aus
             haltepunktsteuerung.setHaltepunktLED(i + 1, false);
             lastButtonPressed = "T_" + String(i + 1) + "B";
+            Serial.print(F("[ButtonHandler] Haltepunkt "));
+            Serial.print(i + 1);
+            Serial.println(F("B aktiviert (rot)"));
         }
     }
 }
 
 const char* ButtonHandler::getLastButtonPressed() const {
-    return lastButtonPressed.c_str(); // RÃ¼ckgabe des internen C-Strings von String
+    return lastButtonPressed.c_str();
 }
 
 
@@ -193,7 +200,6 @@ void Haltepunktsteuerung::setHaltepunktLED(uint8_t pin, bool aktiv) {
     Wire.endTransmission();
 }
 
-// Liest 16 Bits vom gewÃ¼nschten Extender
 uint16_t Haltepunktsteuerung::readExtender(uint8_t addr) {
     Wire.requestFrom(addr, (uint8_t)2);
     if (Wire.available() >= 2) {
@@ -202,6 +208,19 @@ uint16_t Haltepunktsteuerung::readExtender(uint8_t addr) {
         return (h << 8) | l;
     }
     return 0xEEEE; // Fehler, eindeutigen Wert zurÃ¼ckgeben
+}
+
+// Neue Methode zur RÃ¼ckgabe des Haltepunkts-Status
+String Haltepunktsteuerung::getHaltepunktStatus() const {
+    String status = "Haltepunkt Status: ";
+    for(int i = 0; i < 11; i++) {
+        // Lesen Sie den aktuellen Zustand der Haltepunkte A und B
+        bool aktivA = haltepunkteZustaende[0][i];
+        bool aktivB = haltepunkteZustaende[1][i];
+        status += "T_" + String(i+1) + "A: " + String(aktivA ? "ON" : "OFF") + ", ";
+        status += "T_" + String(i+1) + "B: " + String(aktivB ? "ON" : "OFF") + "; ";
+    }
+    return status;
 }
 
 
@@ -285,6 +304,8 @@ void loop() {
         // Serial Output:
         // 1. Last I2C Input (lastButtonPress)
         // 2. Last switched pins (from weichensteuerung)
+        // 3. Haltepunkt Status
+        // 4. I2C Status der Expander
 
         // 1. Last I2C Input
         Serial.print(F("[I2C] Letzte Taste gedrÃ¼ckt: "));
@@ -294,6 +315,14 @@ void loop() {
         String switchedPinsInfo;
         weichensteuerung.getLastSwitchedPins(switchedPinsInfo);
         Serial.println(switchedPinsInfo);
+
+        // 3. Haltepunkt Status
+        String haltepunktStatus = haltepunktsteuerung.getHaltepunktStatus();
+        Serial.println(haltepunktStatus);
+
+        // 4. I2C Status der Expander
+        String i2cStatus = PinConfig::getI2CStatus();
+        Serial.println(i2cStatus);
 
         Serial.println(F("================================="));
     }
@@ -547,6 +576,30 @@ const Pin* PinConfig::getPinByNumber(uint8_t devicePinNumber) {
     return nullptr;
 }
 
+// Neue Methode zur ÃœberprÃ¼fung des I2C-Status
+String PinConfig::getI2CStatus() {
+    String status = "I2C Status: ";
+    uint8_t extenderAdressen[] = {0x20, 0x21, 0x22};
+    const int numExpanders = sizeof(extenderAdressen) / sizeof(extenderAdressen[0]);
+
+    for(int i = 0; i < numExpanders; i++) {
+        uint8_t addr = extenderAdressen[i];
+        Wire.beginTransmission(addr);
+        if(Wire.endTransmission() == 0) {
+            status += "0x" + String(addr, HEX) + ": OK, ";
+        } else {
+            status += "0x" + String(addr, HEX) + ": ERROR, ";
+        }
+    }
+
+    // Entfernen des letzten Kommas und Leerzeichens
+    if(status.endsWith(", ")) {
+        status.remove(status.length()-2);
+    }
+
+    return status;
+}
+
 
 
 # Datei: src\StartupManager.cpp
@@ -606,92 +659,79 @@ void StartupManager::startSequence() {
 #include "Weichensteuerung.h"
 #include "Haltepunktsteuerung.h"
 #include "PinConfig.h"
-#include <Arduino.h> // FÃ¼r Serial-Ausgaben
+#include <Arduino.h>
 
 // Konstruktor
 StateManager::StateManager(Weichensteuerung& weichensteuerung, Haltepunktsteuerung& haltepunktsteuerung)
-    : weichensteuerung(weichensteuerung), haltepunktsteuerung(haltepunktsteuerung),
-      fahrstrasseAktiv(false) {}
+    : weichensteuerung(weichensteuerung), haltepunktsteuerung(haltepunktsteuerung) {}
 
 // Setter fÃ¼r den Zustand
 void StateManager::setState(SystemState newState) {
     setFullState(newState);
 }
 
-// Setter fÃ¼r das FahrstraÃŸe-Aktivierungsflag
-void StateManager::setFahrstrasseAktiv(bool aktiv) {
-    fahrstrasseAktiv = aktiv;
-}
-
-// Getter fÃ¼r das FahrstraÃŸe-Aktivierungsflag
-bool StateManager::isFahrstrasseAktiv() const {
-    return fahrstrasseAktiv;
-}
-
-// VollstÃ¤ndige Status-Umsetzung bei Zustandwechsel oder Aktion
+// VollstÃ¤ndige Status-Umsetzung bei Zustandwechsel
 void StateManager::setFullState(SystemState newState) {
-    // Nur bestimmte SystemStates beeinflussen die Status-LEDs
-    bool affectsStatusLEDs = (newState == SystemState::STATE_C || newState == SystemState::STATE_D);
+    // Zuerst alle Status-LEDs ausschalten
+    PinConfig::setLED("L_C", false);
+    PinConfig::setLED("L_D", false);
+    PinConfig::setLED("L_D1", false);
+    PinConfig::setLED("L_D2", false);
+    PinConfig::setLED("L_D3", false);
+    PinConfig::setLED("L_D4", false);
 
-    if (affectsStatusLEDs) {
-        // Alle relevanten LEDs ausschalten
-        PinConfig::setLED("L_C",  false);
-        PinConfig::setLED("L_D",  false);
-    }
-
+    // Hauptrelais gemÃ¤ÃŸ Matrix 3.1 schalten
     switch (newState) {
         case SystemState::STATE_C:
-            PinConfig::setLED("L_C", true); // LED C an
-            weichensteuerung.setStateC();   // Weichen gemÃ¤ÃŸ Grundzustand schalten
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C); // Haltepunkte auf C setzen
-            Serial.println(F("[SystemState] Weichen durch Button C geschaltet."));
+            // Grundzustand: beide Relais aus
+            digitalWrite(8, HIGH);  // RL1 aus
+            digitalWrite(9, HIGH);  // RL2 aus
+            PinConfig::setLED("L_C", true);
+            weichensteuerung.setStateC();
+            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
+            Serial.println(F("[StateManager] Grundzustand (C) aktiviert"));
             break;
 
         case SystemState::STATE_D:
-            PinConfig::setLED("L_D", true); // LED D an
-            weichensteuerung.setStateD();   // Weichen gemÃ¤ÃŸ Betriebszustand schalten
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D); // Haltepunkte auf D setzen
-            Serial.println(F("[SystemState] Weichen durch Button D geschaltet."));
+            // Betriebszustand: beide Relais an
+            digitalWrite(8, LOW);   // RL1 an
+            digitalWrite(9, LOW);   // RL2 an
+            PinConfig::setLED("L_D", true);
+            weichensteuerung.setStateD();
+            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
+            Serial.println(F("[StateManager] Betriebszustand (D) aktiviert"));
             break;
 
         case SystemState::STATE_D1:
-            PinConfig::setLED("L_D1", true);
-            weichensteuerung.setFahrstrasseD1();
-            setFahrstrasseAktiv(true);
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D1); // Optional: Haltepunkte fÃ¼r FahrstraÃŸe D1
-            Serial.println(F("[SystemState] FahrstraÃŸe D1 aktiviert."));
-            break;
-
         case SystemState::STATE_D2:
-            PinConfig::setLED("L_D2", true);
-            weichensteuerung.setFahrstrasseD2();
-            setFahrstrasseAktiv(true);
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D2); // Optional: Haltepunkte fÃ¼r FahrstraÃŸe D2
-            Serial.println(F("[SystemState] FahrstraÃŸe D2 aktiviert."));
-            break;
-
         case SystemState::STATE_D3:
-            PinConfig::setLED("L_D3", true);
-            weichensteuerung.setFahrstrasseD3();
-            setFahrstrasseAktiv(true);
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D3); // Optional: Haltepunkte fÃ¼r FahrstraÃŸe D3
-            Serial.println(F("[SystemState] FahrstraÃŸe D3 aktiviert."));
-            break;
-
         case SystemState::STATE_D4:
-            PinConfig::setLED("L_D4", true);
-            weichensteuerung.setFahrstrasseD4();
-            setFahrstrasseAktiv(true);
-            haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D4); // Optional: Haltepunkte fÃ¼r FahrstraÃŸe D4
-            Serial.println(F("[SystemState] FahrstraÃŸe D4 aktiviert."));
-            break;
-
-        case SystemState::STATE_UNKNOWN:
-            // Keine Aktion erforderlich
+            // Bei allen FahrstraÃŸen: RL1 an, RL2 aus
+            digitalWrite(8, LOW);   // RL1 an
+            digitalWrite(9, HIGH);  // RL2 aus
+            
+            // Entsprechende LED einschalten und FahrstraÃŸe aktivieren
+            if(newState == SystemState::STATE_D1) {
+                PinConfig::setLED("L_D1", true);
+                weichensteuerung.setFahrstrasseD1();
+                Serial.println(F("[StateManager] FahrstraÃŸe D1 aktiviert"));
+            } else if(newState == SystemState::STATE_D2) {
+                PinConfig::setLED("L_D2", true);
+                weichensteuerung.setFahrstrasseD2();
+                Serial.println(F("[StateManager] FahrstraÃŸe D2 aktiviert"));
+            } else if(newState == SystemState::STATE_D3) {
+                PinConfig::setLED("L_D3", true);
+                weichensteuerung.setFahrstrasseD3();
+                Serial.println(F("[StateManager] FahrstraÃŸe D3 aktiviert"));
+            } else {
+                PinConfig::setLED("L_D4", true);
+                weichensteuerung.setFahrstrasseD4();
+                Serial.println(F("[StateManager] FahrstraÃŸe D4 aktiviert"));
+            }
             break;
 
         default:
-            // Keine Aktion fÃ¼r unbekannte ZustÃ¤nde
+            Serial.println(F("[StateManager] Unbekannter Zustand"));
             break;
     }
 }
@@ -748,7 +788,6 @@ Weichensteuerung::Weichensteuerung() : logIndex(0) {
         weichenStatus[i].abzweig = false;
         weichenStatus[i].startTime = 0;
         weichenStatus[i].aktiv = false;
-        weichenStatus[i].currentDirection = false; // Initiale Richtung: Geradeaus (false)
     }
     // Initialize switchedPinLog
     for(int i = 0; i < MAX_LOG_SIZE; i++) {
@@ -763,147 +802,20 @@ void Weichensteuerung::update() {
         if (weichenStatus[i].aktiv) {
             // PrÃ¼fen, ob die Impulsdauer abgelaufen ist
             if (currentMillis - weichenStatus[i].startTime >= 1000) { // 1 Sekunde
-                uint8_t abzweigPin = 8 + i * 2;
-                uint8_t geradeausPin = 9 + i * 2;
+                uint8_t abzweigPin = 10 + i * 2;    // Pins beginnen bei 10
+                uint8_t geradeausPin = 11 + i * 2;
                 uint8_t pin = weichenStatus[i].abzweig ? abzweigPin : geradeausPin;
 
                 // Relais zurÃ¼ck auf LOW = inaktiv
                 digitalWrite(pin, LOW);
                 weichenStatus[i].aktiv = false;
 
-                // Aktualisiere die aktuelle Richtung
-                weichenStatus[i].currentDirection = weichenStatus[i].abzweig;
-
-                // Optional: Debug-Ausgabe
-                // Serial.print("Weiche ");
-                // Serial.print(i + 1);
-                // Serial.println(": Impuls beendet (Relais auf LOW).");
+                Serial.print(F("[Weiche "));
+                Serial.print(i + 1);
+                Serial.println(F("] Impuls beendet"));
             }
         }
     }
-}
-
-// Methoden zur FahrstraÃŸe
-void Weichensteuerung::setFahrstrasseD1() {
-    setFahrstrasse(SystemState::STATE_D1);
-}
-
-void Weichensteuerung::setFahrstrasseD2() {
-    setFahrstrasse(SystemState::STATE_D2);
-}
-
-void Weichensteuerung::setFahrstrasseD3() {
-    setFahrstrasse(SystemState::STATE_D3);
-}
-
-void Weichensteuerung::setFahrstrasseD4() {
-    setFahrstrasse(SystemState::STATE_D4);
-}
-
-// Methoden zur Handhabung von Button C und D
-void Weichensteuerung::setStateC() {
-    // Grundzustand (T_C)
-    // Alle sieben Weichen werden explizit gesetzt
-
-    setWeicheIfNeeded(1, false);  // W1â†’
-    setWeicheIfNeeded(2, false);  // W2â†’
-    setWeicheIfNeeded(3, false);  // W3â†’
-    setWeicheIfNeeded(4, false);  // W4â†’
-    setWeicheIfNeeded(5, false);  // W5â†’
-    setWeicheIfNeeded(6, true);   // W6â†‘ (Abzweig)
-    setWeicheIfNeeded(7, false);  // W7â†’
-
-    Serial.println(F("[Weichensteuerung] Grundzustand C gesetzt."));
-}
-
-void Weichensteuerung::setStateD() {
-    // Betriebszustand (T_D)
-    // Alle sieben Weichen werden explizit gesetzt
-
-    setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
-    setWeicheIfNeeded(2, false);  // W2â†’
-    setWeicheIfNeeded(3, true);   // W3â†‘ (Abzweig)
-    setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
-    setWeicheIfNeeded(5, false);  // W5â†’
-    setWeicheIfNeeded(6, true);   // W6â†‘ (Abzweig)
-    setWeicheIfNeeded(7, false);  // W7â†’
-
-    Serial.println(F("[Weichensteuerung] Betriebszustand D gesetzt."));
-}
-
-// Funktion zum Setzen einer FahrstraÃŸe basierend auf dem SystemState
-void Weichensteuerung::setFahrstrasse(SystemState fahrstrasse) {
-    switch (fahrstrasse) {
-        case SystemState::STATE_D1:
-            // FahrstraÃŸe D1
-            // Alle sieben Weichen werden explizit gesetzt
-            setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
-            setWeicheIfNeeded(2, false);  // W2â†’
-            setWeicheIfNeeded(3, false);  // W3â†’
-            setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
-            setWeicheIfNeeded(5, false);  // W5â†’
-            setWeicheIfNeeded(6, false);  // W6â†’
-            setWeicheIfNeeded(7, false);  // W7â†’
-            Serial.println(F("[Weichensteuerung] FahrstraÃŸe D1 gesetzt."));
-            break;
-
-        case SystemState::STATE_D2:
-            // FahrstraÃŸe D2
-            setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
-            setWeicheIfNeeded(2, true);   // W2â†‘ (Abzweig)
-            setWeicheIfNeeded(3, false);  // W3â†’
-            setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
-            setWeicheIfNeeded(5, false);  // W5â†’
-            setWeicheIfNeeded(6, false);  // W6â†’
-            setWeicheIfNeeded(7, false);  // W7â†’
-            Serial.println(F("[Weichensteuerung] FahrstraÃŸe D2 gesetzt."));
-            break;
-
-        case SystemState::STATE_D3:
-            // FahrstraÃŸe D3
-            setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
-            setWeicheIfNeeded(2, false);  // W2â†’
-            setWeicheIfNeeded(3, false);  // W3â†’
-            setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
-            setWeicheIfNeeded(5, false);  // W5â†’
-            setWeicheIfNeeded(6, false);  // W6â†’
-            setWeicheIfNeeded(7, false);  // W7â†’
-            Serial.println(F("[Weichensteuerung] FahrstraÃŸe D3 gesetzt."));
-            break;
-
-        case SystemState::STATE_D4:
-            // FahrstraÃŸe D4
-            setWeicheIfNeeded(1, true);   // W1â†‘ (Abzweig)
-            setWeicheIfNeeded(2, false);  // W2â†’
-            setWeicheIfNeeded(3, false);  // W3â†’
-            setWeicheIfNeeded(4, true);   // W4â†‘ (Abzweig)
-            setWeicheIfNeeded(5, false);  // W5â†’
-            setWeicheIfNeeded(6, false);  // W6â†’
-            setWeicheIfNeeded(7, true);   // W7â†‘ (Abzweig)
-            Serial.println(F("[Weichensteuerung] FahrstraÃŸe D4 gesetzt."));
-            break;
-
-        default:
-            // Unbekannter Zustand, keine Aktion
-            Serial.println(F("[Weichensteuerung] Unbekannter FahrstraÃŸen-Zustand."));
-            break;
-    }
-}
-
-// Funktion zum Setzen einer Weiche, nur wenn die gewÃ¼nschte Richtung anders ist als die aktuelle
-void Weichensteuerung::setWeicheIfNeeded(uint8_t weichenNr, bool desiredAbzweig) {
-    if (weichenNr < 1 || weichenNr > 7) return;
-
-    int index = weichenNr - 1;
-
-    // PrÃ¼fen, ob die aktuelle Richtung bereits die gewÃ¼nschte ist
-    if (weichenStatus[index].currentDirection == desiredAbzweig) {
-        // Keine Ã„nderung erforderlich
-        return;
-    }
-
-    // Setze die Weiche
-    setWeiche(weichenNr, desiredAbzweig);
 }
 
 // Funktion zum Setzen einer Weiche
@@ -911,16 +823,11 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     if (weichenNr < 1 || weichenNr > 7) return;
 
     int index = weichenNr - 1;
-    if (weichenStatus[index].aktiv) {
-        // Weiche ist bereits aktiv
-        return;
-    }
-
-    uint8_t abzweigPin = 8 + index * 2;
-    uint8_t geradeausPin = 9 + index * 2;
+    uint8_t abzweigPin = 10 + index * 2;    // Pins beginnen bei 10
+    uint8_t geradeausPin = 11 + index * 2;
     uint8_t pin = abzweig ? abzweigPin : geradeausPin;
 
-    // Relais-Impuls starten (HIGH)
+    // Immer schalten, unabhÃ¤ngig vom aktuellen Status
     digitalWrite(pin, HIGH);  // Aktivieren mit HIGH
     weichenStatus[index].schalten = true;
     weichenStatus[index].abzweig = abzweig;
@@ -929,22 +836,89 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
 
     // Log the switched pin
     String pinNameStr = "R_W" + String(weichenNr) + (abzweig ? "â†‘" : "â†’");
-    const char* pinName = pinNameStr.c_str();
-    logSwitchedPin(pinName);
+    logSwitchedPin(pinNameStr.c_str());
 
-    // Optional: Debug-Ausgabe
-    // Serial.print("Weiche ");
-    // Serial.print(weichenNr);
-    // Serial.print(" geschaltet auf ");
-    // Serial.println(abzweig ? "Abzweig (HIGH)" : "Geradeaus (HIGH)");
+    Serial.print(F("[Weiche "));
+    Serial.print(weichenNr);
+    Serial.print(F("] Geschaltet auf "));
+    Serial.println(abzweig ? F("Abzweig") : F("Geradeaus"));
 }
 
-// Protokolliert die zuletzt geschalteten Pins
+// Grundzustand (C) gemÃ¤ÃŸ Matrix 3.3
+void Weichensteuerung::setStateC() {
+    Serial.println(F("[Weichensteuerung] Setze Grundzustand C"));
+    setWeiche(1, false);  // W1â†’ (ÐŸ)
+    setWeiche(2, false);  // W2â†’ (ÐŸ)
+    setWeiche(3, false);  // W3â†’ (ÐŸ)
+    setWeiche(4, false);  // W4â†’ (ÐŸ) 
+    setWeiche(5, false);  // W5â†’ (ÐŸ)
+    setWeiche(6, true);   // W6â†‘ (ÐŸ)
+    setWeiche(7, false);  // W7â†’ (ÐŸ)
+}
+
+// Betriebszustand (D) gemÃ¤ÃŸ Matrix 3.3
+void Weichensteuerung::setStateD() {
+    Serial.println(F("[Weichensteuerung] Setze Betriebszustand D"));
+    setWeiche(1, true);   // W1â†‘
+    setWeiche(2, false);  // W2â†’
+    setWeiche(3, false);  // W3â†’
+    setWeiche(4, true);   // W4â†‘
+    setWeiche(5, false);  // W5â†’
+    setWeiche(6, true);   // W6â†‘
+    setWeiche(7, false);  // W7â†’
+}
+
+// FahrstraÃŸen gemÃ¤ÃŸ Matrix 3.3
+void Weichensteuerung::setFahrstrasseD1() {
+    Serial.println(F("[Weichensteuerung] Setze FahrstraÃŸe D1"));
+    setWeiche(1, true);   // W1â†‘
+    setWeiche(2, false);  // W2â†’
+    setWeiche(3, false);  // W3â†’
+    setWeiche(4, true);   // W4â†‘
+    setWeiche(5, false);  // W5â†’
+    setWeiche(6, true);   // W6â†‘
+    setWeiche(7, false);  // W7â†’
+}
+
+void Weichensteuerung::setFahrstrasseD2() {
+    Serial.println(F("[Weichensteuerung] Setze FahrstraÃŸe D2"));
+    setWeiche(1, true);   // W1â†‘
+    setWeiche(2, true);   // W2â†‘
+    setWeiche(3, false);  // W3â†’
+    setWeiche(4, true);   // W4â†‘
+    setWeiche(5, false);  // W5â†’
+    setWeiche(6, true);   // W6â†‘
+    setWeiche(7, false);  // W7â†’
+}
+
+void Weichensteuerung::setFahrstrasseD3() {
+    Serial.println(F("[Weichensteuerung] Setze FahrstraÃŸe D3"));
+    setWeiche(1, true);   // W1â†‘
+    setWeiche(2, false);  // W2â†’
+    setWeiche(3, false);  // W3â†’
+    setWeiche(4, true);   // W4â†‘
+    setWeiche(5, false);  // W5â†’
+    setWeiche(6, false);  // W6â†’
+    setWeiche(7, false);  // W7â†’
+}
+
+void Weichensteuerung::setFahrstrasseD4() {
+    Serial.println(F("[Weichensteuerung] Setze FahrstraÃŸe D4"));
+    setWeiche(1, true);   // W1â†‘
+    setWeiche(2, false);  // W2â†’
+    setWeiche(3, false);  // W3â†’
+    setWeiche(4, true);   // W4â†‘
+    setWeiche(5, false);  // W5â†’
+    setWeiche(6, false);  // W6â†’
+    setWeiche(7, true);   // W7â†‘
+}
+
+// Logging-Funktionen fÃ¼r Debug-Zwecke
 void Weichensteuerung::logSwitchedPin(const char* pinName) {
     if (logIndex < MAX_LOG_SIZE) {
         switchedPinLog[logIndex++] = String(pinName);
     } else {
-        // Verschiebe das Array nach links, um Platz zu schaffen
+        // Verschiebe das Array nach links
         for(int i = 1; i < MAX_LOG_SIZE; i++) {
             switchedPinLog[i-1] = switchedPinLog[i];
         }
@@ -952,9 +926,8 @@ void Weichensteuerung::logSwitchedPin(const char* pinName) {
     }
 }
 
-// Gibt die letzten geschalteten Pins als String zurÃ¼ck
 void Weichensteuerung::getLastSwitchedPins(String& output) const {
-    output = "[Weichen] Letzte geschaltete Pins: ";
+    output = F("[Weichen] Letzte geschaltete Pins: ");
     for(int i = 0; i < MAX_LOG_SIZE; i++) {
         if(switchedPinLog[i].length() > 0) {
             output += switchedPinLog[i] + ", ";
@@ -1024,8 +997,7 @@ private:
 
 #include "PinConfig.h"
 
-// Forward declaration
-enum class SystemState;
+enum class SystemState; // Forward Declaration
 
 class Haltepunktsteuerung {
 public:
@@ -1039,6 +1011,9 @@ public:
 
     // Setzt eine Haltepunkt-LED (active LOW)
     void setHaltepunktLED(uint8_t pin, bool aktiv);
+
+    // Neue Methode: Gibt den aktuellen Status der Haltepunkte zurÃ¼ck
+    String getHaltepunktStatus() const;
 
 private:
     static bool haltepunkteZustaende[2][11];
@@ -1105,6 +1080,9 @@ public:
     // Methode zum Abrufen der Pin-Instanz anhand des Namens
     static const Pin* getPinByName(const char* name);
 
+    // Neue Methode zur ÃœberprÃ¼fung des I2C-Status
+    static String getI2CStatus();
+
 private:
     // Anzahl der Pins
     static const uint8_t TOTAL_PINS = 61; // RP2040 + Extender1 + Extender2 + Extender3
@@ -1113,7 +1091,6 @@ private:
     static Pin pins[TOTAL_PINS];
 
     // Hilfsfunktionen
-    // Keine weitere Ã„nderung notwendig
     static void setupPinModes();
     static void setupExpandersInternal();
 };

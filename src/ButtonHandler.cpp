@@ -3,11 +3,12 @@
 #include "ButtonHandler.h"
 #include "StateManager.h"
 #include "Haltepunktsteuerung.h"
+#include "PinConfig.h"
 #include <Arduino.h>
 #include <Bounce2.h>
 
 ButtonHandler::ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung)
-    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung) {
+    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung), lastButtonPressed("") {
     initializeBounces();
 }
 
@@ -21,12 +22,12 @@ void ButtonHandler::initializeBounces() {
         Serial.println(F("Error: Pin T_C nicht gefunden!"));
     }
 
-    const Pin* pinT_D = PinConfig::getPinByName("T_D");
+    const Pin* pinT_D = PinConfig::getPinByName("T_OP"); // 'T_OP' statt 'T_D'
     if(pinT_D) {
         bounceT_D.attach(pinT_D->number, INPUT_PULLUP);
         bounceT_D.interval(50);
     } else {
-        Serial.println(F("Error: Pin T_D nicht gefunden!"));
+        Serial.println(F("Error: Pin T_OP nicht gefunden!"));
     }
 
     const Pin* pinT_D1 = PinConfig::getPinByName("T_D1");
@@ -83,9 +84,9 @@ SystemState ButtonHandler::handleMainButtons() {
     }
     else if (bounceT_D.fell()) {
         newState = SystemState::STATE_D;
-        lastButtonPressed = "T_D";
+        lastButtonPressed = "T_OP"; // 'T_OP' statt 'T_D'
         stateManager.setState(SystemState::STATE_D);
-        Serial.println(F("[ButtonHandler] Taste D gedrückt"));
+        Serial.println(F("[ButtonHandler] Taste OP gedrückt"));
     }
     else if (bounceT_D1.fell()) {
         newState = SystemState::STATE_D1;
@@ -124,7 +125,7 @@ void ButtonHandler::handleHaltepunktButtons() {
     // Grüne Taster A => LED an
     for (int i = 0; i < 11; i++) {
         if (!(ext1_state & (1 << i))) {
-            // T_iA gedrückt => grün an
+            // T_iA gedrückt => LED an
             haltepunktsteuerung.setHaltepunktLED(i + 1, true);
             lastButtonPressed = "T_" + String(i + 1) + "A";
             Serial.print(F("[ButtonHandler] Haltepunkt "));
@@ -133,10 +134,10 @@ void ButtonHandler::handleHaltepunktButtons() {
         }
     }
 
-    // Rote Taster B => grün aus
+    // Rote Taster B => LED aus
     for (int i = 0; i < 11; i++) {
         if (!(ext2_state & (1 << i))) {
-            // T_iB gedrückt => grün aus
+            // T_iB gedrückt => LED aus
             haltepunktsteuerung.setHaltepunktLED(i + 1, false);
             lastButtonPressed = "T_" + String(i + 1) + "B";
             Serial.print(F("[ButtonHandler] Haltepunkt "));

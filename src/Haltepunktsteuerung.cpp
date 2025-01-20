@@ -42,7 +42,6 @@ void Haltepunktsteuerung::setHaltepunktLED(uint8_t pin, bool aktiv) {
     Wire.endTransmission();
 }
 
-// Liest 16 Bits vom gewünschten Extender
 uint16_t Haltepunktsteuerung::readExtender(uint8_t addr) {
     Wire.requestFrom(addr, (uint8_t)2);
     if (Wire.available() >= 2) {
@@ -51,4 +50,17 @@ uint16_t Haltepunktsteuerung::readExtender(uint8_t addr) {
         return (h << 8) | l;
     }
     return 0xEEEE; // Fehler, eindeutigen Wert zurückgeben
+}
+
+// Neue Methode zur Rückgabe des Haltepunkts-Status
+String Haltepunktsteuerung::getHaltepunktStatus() const {
+    String status = "Haltepunkt Status: ";
+    for(int i = 0; i < 11; i++) {
+        // Lesen Sie den aktuellen Zustand der Haltepunkte A und B
+        bool aktivA = haltepunkteZustaende[0][i];
+        bool aktivB = haltepunkteZustaende[1][i];
+        status += "T_" + String(i+1) + "A: " + String(aktivA ? "ON" : "OFF") + ", ";
+        status += "T_" + String(i+1) + "B: " + String(aktivB ? "ON" : "OFF") + "; ";
+    }
+    return status;
 }

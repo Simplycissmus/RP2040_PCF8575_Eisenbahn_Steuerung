@@ -10,40 +10,41 @@ Pin PinConfig::pins[TOTAL_PINS] = {
     // ----------------------------
     // RP2040 Taster (Inputs, Pull-up) - 6 Pins
     // ----------------------------
-    Pin(0,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_C",   "Taster Grundzustand"),
-    Pin(1,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D",   "Taster Betriebszustand"),
-    Pin(2,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D1",  "Taster Fahrstraße D1"),
-    Pin(3,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D2",  "Taster Fahrstraße D2"),
-    Pin(4,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D3",  "Taster Fahrstraße D3"),
-    Pin(5,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D4",  "Taster Fahrstraße D4"),
+    Pin(0,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_C",   "Taster Grundzustand"),          // GP0
+    Pin(1,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_OP",  "Taster Betriebszustand"),       // GP1
+    Pin(2,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D1",  "Taster Fahrstrasse D1"),        // GP2
+    Pin(3,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D2",  "Taster Fahrstrasse D2"),        // GP3
+    // Pin 4 und Pin 5 entfernt
+    Pin(6,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D3",  "Taster Fahrstrasse D3"),        // GP6
+    Pin(7,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D4",  "Taster Fahrstrasse D4"),        // GP7
 
     // ----------------------------
-    // RP2040 Relais (Ausgänge) - 16 Pins
+    // RP2040 Relais (Outputs) - 16 Pins
     // ----------------------------
-    Pin(6,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL1",  "Relais Fahrspannungsumschaltung"),
-    Pin(7,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL2",  "Relais Richtungsumschaltung"),
+    Pin(8,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL1",  "Relais Fahrspannungsumschaltung"), // GP8
+    Pin(9,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL2",  "Relais Richtungsumschaltung"),       // GP9
 
     // Weichen Relais (Abzweig und Geradeaus für 7 Weichen)
-    Pin(8,  DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1↑", "Relais Weiche 1 Abzweig"),
-    Pin(9,  DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1→", "Relais Weiche 1 Geradeaus"),
-    Pin(10, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W2↑", "Relais Weiche 2 Abzweig"),
-    Pin(11, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W2→", "Relais Weiche 2 Geradeaus"),
-    Pin(12, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W3↑", "Relais Weiche 3 Abzweig"),
-    Pin(13, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W3→", "Relais Weiche 3 Geradeaus"),
-    Pin(14, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W4↑", "Relais Weiche 4 Abzweig"),
-    Pin(15, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W4→", "Relais Weiche 4 Geradeaus"),
-    Pin(16, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W5↑", "Relais Weiche 5 Abzweig"),
-    Pin(17, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W5→", "Relais Weiche 5 Geradeaus"),
-    Pin(18, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W6↑", "Relais Weiche 6 Abzweig"),
-    Pin(19, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W6→", "Relais Weiche 6 Geradeaus"),
-    Pin(20, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7↑", "Relais Weiche 7 Abzweig"),
-    Pin(21, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7→", "Relais Weiche 7 Geradeaus"),
+    Pin(10, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1↑", "Relais Weiche 1 Abzweig"),         // GP10
+    Pin(11, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1→", "Relais Weiche 1 Geradeaus"),       // GP11
+    Pin(12, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W2↑", "Relais Weiche 2 Abzweig"),         // GP12
+    Pin(13, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W2→", "Relais Weiche 2 Geradeaus"),       // GP13
+    Pin(14, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W3↑", "Relais Weiche 3 Abzweig"),         // GP14
+    Pin(15, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W3→", "Relais Weiche 3 Geradeaus"),       // GP15
+    Pin(16, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W4↑", "Relais Weiche 4 Abzweig"),         // GP16
+    Pin(17, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W4→", "Relais Weiche 4 Geradeaus"),       // GP17
+    Pin(18, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W5↑", "Relais Weiche 5 Abzweig"),         // GP18
+    Pin(19, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W5→", "Relais Weiche 5 Geradeaus"),       // GP19
+    Pin(20, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W6↑", "Relais Weiche 6 Abzweig"),         // GP20
+    Pin(21, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W6→", "Relais Weiche 6 Geradeaus"),       // GP21
+    Pin(22, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7↑", "Relais Weiche 7 Abzweig"),         // GP22
+    Pin(23, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7→", "Relais Weiche 7 Geradeaus"),       // GP23
 
     // ----------------------------
-    // RP2040 Status-LEDs (Ausgänge) - 2 Pins
+    // RP2040 Status-LEDs (Outputs) - 2 Pins
     // ----------------------------
-    Pin(22, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_C", "LED Grundzustand"),
-    Pin(23, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_D", "LED Betriebszustand"),
+    Pin(24, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_C", "LED Grundzustand"),              // GP24
+    Pin(25, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_D", "LED Betriebszustand"),           // GP25
 
     // ----------------------------
     // Extender 1 (0x20) - Haltepunkt-Taster A (Inputs) - 11 Pins
@@ -76,7 +77,7 @@ Pin PinConfig::pins[TOTAL_PINS] = {
     Pin(11, DeviceType::EXTENDER, 0x21, PinGroup::STOP_POINTS, false, "T_11B", "Taster Haltepunkt 11B"),
 
     // ----------------------------
-    // Extender 3 (0x22) - LEDs (Ausgänge, active LOW) - 15 Pins
+    // Extender 3 (0x22) - LEDs (Outputs, active LOW) - 15 Pins
     // ----------------------------
     Pin(1,  DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_1A",   "LED Haltepunkt 1A"),
     Pin(2,  DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_2A",   "LED Haltepunkt 2A"),
@@ -89,10 +90,10 @@ Pin PinConfig::pins[TOTAL_PINS] = {
     Pin(9,  DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_9A",   "LED Haltepunkt 9A"),
     Pin(10, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_10A",  "LED Haltepunkt 10A"),
     Pin(11, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_11A",  "LED Haltepunkt 11A"),
-    Pin(12, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D1",   "LED Fahrstraße D1"),
-    Pin(13, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D2",   "LED Fahrstraße D2"),
-    Pin(14, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D3",   "LED Fahrstraße D3"),
-    Pin(15, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D4",   "LED Fahrstraße D4")
+    Pin(12, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D1",   "LED Fahrstrasse D1"),
+    Pin(13, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D2",   "LED Fahrstrasse D2"),
+    Pin(14, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D3",   "LED Fahrstrasse D3"),
+    Pin(15, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D4",   "LED Fahrstrasse D4")
 };
 
 void PinConfig::initializePins() {
@@ -115,8 +116,11 @@ void PinConfig::setupPinModes() {
                 if (currentPin.group == PinGroup::SWITCHES) {
                     // Weichenrelais starten mit LOW (inaktiv)
                     digitalWrite(currentPin.number, LOW);
+                } else if (currentPin.group == PinGroup::STATUS_LEDS) {
+                    // Status-LEDs sind aktiv LOW
+                    digitalWrite(currentPin.number, HIGH);
                 } else {
-                    // LEDs und andere Ausgänge bleiben active LOW
+                    // Andere Ausgänge (z.B. Relais) bleiben auf HIGH
                     digitalWrite(currentPin.number, HIGH);
                 }
             } else {
@@ -240,4 +244,28 @@ const Pin* PinConfig::getPinByNumber(uint8_t devicePinNumber) {
         }
     }
     return nullptr;
+}
+
+// Neue Methode zur Überprüfung des I2C-Status
+String PinConfig::getI2CStatus() {
+    String status = "I2C Status: ";
+    uint8_t extenderAdressen[] = {0x20, 0x21, 0x22};
+    const int numExpanders = sizeof(extenderAdressen) / sizeof(extenderAdressen[0]);
+
+    for(int i = 0; i < numExpanders; i++) {
+        uint8_t addr = extenderAdressen[i];
+        Wire.beginTransmission(addr);
+        if(Wire.endTransmission() == 0) {
+            status += "0x" + String(addr, HEX) + ": OK, ";
+        } else {
+            status += "0x" + String(addr, HEX) + ": ERROR, ";
+        }
+    }
+
+    // Entfernen des letzten Kommas und Leerzeichens
+    if(status.endsWith(", ")) {
+        status.remove(status.length()-2);
+    }
+
+    return status;
 }

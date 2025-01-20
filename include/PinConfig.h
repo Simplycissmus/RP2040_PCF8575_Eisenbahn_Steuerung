@@ -7,7 +7,7 @@
 
 // Enum für Pin-Gruppen
 enum class PinGroup : uint8_t {
-    OPERATING_MODE,  // Betriebsmodus-Kontrollen (T_C, T_D, T_D1-D4)
+    OPERATING_MODE,  // Betriebsmodus-Kontrollen (T_C, T_OP, T_D1-D4)
     MAIN_CONTROL,    // Hauptrelais (RL1, RL2)
     SWITCHES,        // Schaltrelais (W1-W7)
     STOP_POINTS,     // Haltepunkte (T_1A-T_11A, T_1B-T_11B)
@@ -53,6 +53,9 @@ public:
     // Methode zum Abrufen der Pin-Instanz anhand des Namens
     static const Pin* getPinByName(const char* name);
 
+    // Neue Methode zur Überprüfung des I2C-Status
+    static String getI2CStatus();
+
 private:
     // Anzahl der Pins
     static const uint8_t TOTAL_PINS = 61; // RP2040 + Extender1 + Extender2 + Extender3
@@ -61,7 +64,6 @@ private:
     static Pin pins[TOTAL_PINS];
 
     // Hilfsfunktionen
-    // Keine weitere Änderung notwendig
     static void setupPinModes();
     static void setupExpandersInternal();
 };

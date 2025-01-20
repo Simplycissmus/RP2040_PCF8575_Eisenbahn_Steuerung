@@ -37,10 +37,6 @@ public:
 
 private:
     void setWeiche(uint8_t weichenNr, bool abzweig);
-    void setFahrstrasse(SystemState fahrstrasse);
-
-    // Neue Methode zur bedingten Weichensetzung
-    void setWeicheIfNeeded(uint8_t weichenNr, bool desiredAbzweig);
 
     // Array zur Verfolgung des Status der Weichen (1 bis 7)
     WeicheStatus weichenStatus[7];
