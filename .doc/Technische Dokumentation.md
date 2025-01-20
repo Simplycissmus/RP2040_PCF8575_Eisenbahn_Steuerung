@@ -406,10 +406,10 @@ Der Raspberry Pi Pico (RP2040) dient als zentraler Mikrocontroller und bietet:
 | 24  | GP21        | GP21   | R_W6→    | Relais Weiche 6 Geradeaus        | Output (Impuls ca. 1000ms, HIGH) |
 | 25  | GP22        | GP22   | R_W7↑    | Relais Weiche 7 Abzweig          | Output (Impuls ca. 1000ms, HIGH) |
 | 26  | GP23        | GP23   | R_W7→    | Relais Weiche 7 Geradeaus        | Output (Impuls ca. 1000ms, HIGH) |
-| 27  | GP24        | GP24   | L_C      | LED Grundzustand                 | Output (LOW)                    |
-| 28  | GP25        | GP25   | L_D      | LED Betriebszustand              | Output (LOW)                    |
+| 27  | GP24        | GP24   | L_C      | LED Grundzustand                 | Output (LOW)                     |
+| 28  | GP25        | GP25   | -        | Interne LED                      | -                                |
 | 29  | AG          | -      | AGND     | Analoge Masse                    | Masse                            |
-| 30  | AO          | GP26   | -        | -                                | -                          |
+| 30  | AO          | GP26   | L_D      | LED Betriebszustand              | -                          |
 | 31  | A1          | GP27   | -        | -                                | -                          |
 | 32  | A2          | GP28   | -        | -                                | -                          |
 | 33  | A3          | GP29   | -        | -                                | -                          |
