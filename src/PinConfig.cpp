@@ -96,176 +96,188 @@ Pin PinConfig::pins[TOTAL_PINS] = {
     Pin(15, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D4",   "LED Fahrstrasse D4")
 };
 
+// Initialisierung der Pins
 void PinConfig::initializePins() {
-    setupPinModes();
+    setupPinModes(); // Richten Sie die Pin-Modi gemäß der Konfiguration ein
 }
 
+// Initialisierung der I/O-Expanders
 void PinConfig::initializeExpanders() {
-    setupExpandersInternal();
+    setupExpandersInternal(); // Setzen Sie die Expander-Pins auf ihre Standardwerte
 }
 
 // Setup aller RP2040-Pins
 void PinConfig::setupPinModes() {
-    for (uint8_t i = 0; i < TOTAL_PINS; i++) {
-        Pin currentPin = pins[i];
-        if (currentPin.deviceType == DeviceType::RP2040) {
-            if (currentPin.isOutput) {
-                pinMode(currentPin.number, OUTPUT);
-
+    for (uint8_t i = 0; i < TOTAL_PINS; i++) { // Durchlaufen Sie alle definierten Pins
+        Pin currentPin = pins[i]; // Aktueller Pin aus dem Array
+        if (currentPin.deviceType == DeviceType::RP2040) { // Prüfen, ob der Pin am RP2040 ist
+            if (currentPin.isOutput) { // Wenn der Pin ein Ausgang ist
+                pinMode(currentPin.number, OUTPUT); // Setzen Sie den Pin als Ausgang
+                
                 // Unterscheidung nach Gruppe
-                if (currentPin.group == PinGroup::SWITCHES) {
+                if (currentPin.group == PinGroup::SWITCHES) { 
                     // Weichenrelais starten mit LOW (inaktiv)
-                    digitalWrite(currentPin.number, LOW);
-                } else if (currentPin.group == PinGroup::STATUS_LEDS) {
-                    // Status-LEDs sind aktiv LOW
-                    digitalWrite(currentPin.number, HIGH);
-                } else {
-                    // Andere Ausgänge (z.B. Relais) bleiben auf HIGH
-                    digitalWrite(currentPin.number, HIGH);
+                    digitalWrite(currentPin.number, LOW); // Setzen Sie den Ausgang auf LOW (ausgeschaltet)
                 }
-            } else {
+                else if (currentPin.group == PinGroup::STATUS_LEDS) { 
+                    // Status-LEDs sind aktiv LOW
+                    digitalWrite(currentPin.number, HIGH); // Setzen Sie den Ausgang auf HIGH (LED aus)
+                }
+                else if (strcmp(currentPin.name, "RL1") == 0 || strcmp(currentPin.name, "RL2") == 0) {
+                    // Speziell für RL1 und RL2: Setzen Sie sie standardmäßig auf HIGH (eingeschaltet)
+                    digitalWrite(currentPin.number, HIGH); // Setzen Sie den Ausgang auf HIGH (eingeschaltet)
+                }
+                else { 
+                    // Andere Ausgänge (z.B. Relais) bleiben auf LOW (ausgeschaltet)
+                    digitalWrite(currentPin.number, LOW); // Setzen Sie den Ausgang auf LOW (ausgeschaltet)
+                }
+            }
+            else { 
                 // Eingänge (Taster) bleiben unverändert
-                pinMode(currentPin.number, INPUT_PULLUP);
+                pinMode(currentPin.number, INPUT_PULLUP); // Setzen Sie den Pin als Eingang mit Pull-up-Widerstand
             }
         }
     }
 }
 
-// Setup der I/O-Expanders (alle Ausgänge auf HIGH = LEDs aus, Inputs per Pull-up)
+// Setup der I/O-Expanders (alle Ausgänge auf HIGH = LEDs aus, Eingänge per Pull-up)
 void PinConfig::setupExpandersInternal() {
-    uint16_t defaultHigh = 0xFFFF;
+    uint16_t defaultHigh = 0xFFFF; // Standardmäßig alle Ausgänge auf HIGH setzen
 
     // Extender 1 (0x20) - Haltepunkt-Taster A
-    Wire.beginTransmission(0x20);
-    Wire.write(lowByte(defaultHigh));
-    Wire.write(highByte(defaultHigh));
-    Wire.endTransmission();
-    delay(5);
+    Wire.beginTransmission(0x20); // Beginnen Sie die Übertragung an Adresse 0x20
+    Wire.write(lowByte(defaultHigh)); // Schreiben Sie das niederwertige Byte
+    Wire.write(highByte(defaultHigh)); // Schreiben Sie das höherwertige Byte
+    Wire.endTransmission(); // Beenden Sie die Übertragung
+    delay(5); // Kurze Pause
 
     // Extender 2 (0x21) - Haltepunkt-Taster B
-    Wire.beginTransmission(0x21);
-    Wire.write(lowByte(defaultHigh));
-    Wire.write(highByte(defaultHigh));
-    Wire.endTransmission();
-    delay(5);
+    Wire.beginTransmission(0x21); // Beginnen Sie die Übertragung an Adresse 0x21
+    Wire.write(lowByte(defaultHigh)); // Schreiben Sie das niederwertige Byte
+    Wire.write(highByte(defaultHigh)); // Schreiben Sie das höherwertige Byte
+    Wire.endTransmission(); // Beenden Sie die Übertragung
+    delay(5); // Kurze Pause
 
     // Extender 3 (0x22) - LEDs
-    Wire.beginTransmission(0x22);
-    Wire.write(lowByte(defaultHigh));
-    Wire.write(highByte(defaultHigh));
-    Wire.endTransmission();
-    delay(5);
+    Wire.beginTransmission(0x22); // Beginnen Sie die Übertragung an Adresse 0x22
+    Wire.write(lowByte(defaultHigh)); // Schreiben Sie das niederwertige Byte
+    Wire.write(highByte(defaultHigh)); // Schreiben Sie das höherwertige Byte
+    Wire.endTransmission(); // Beenden Sie die Übertragung
+    delay(5); // Kurze Pause
 }
 
-// Prüfen, ob Taster gedrückt (aktiv LOW)
+// Prüfen, ob ein Button gedrückt ist (aktiv LOW)
 bool PinConfig::isButtonPressed(const char* name) {
-    const Pin* pin = getPinByName(name);
-    if (!pin) {
+    const Pin* pin = getPinByName(name); // Finden Sie den Pin anhand des Namens
+    if (!pin) { // Wenn der Pin nicht gefunden wurde
         Serial.print(F("Error: Pin "));
         Serial.print(name);
         Serial.println(F(" nicht gefunden!"));
-        return false;
+        return false; // Rückgabe von false bei Fehler
     }
 
-    if (pin->deviceType == DeviceType::RP2040) {
-        // Direkt am RP2040
-        return (digitalRead(pin->number) == LOW);
-    } else {
+    if (pin->deviceType == DeviceType::RP2040) { // Wenn der Pin am RP2040 ist
+        return (digitalRead(pin->number) == LOW); // Prüfen Sie, ob der Pin LOW ist (gedrückt)
+    }
+    else { 
         // Am Extender
-        Wire.requestFrom(pin->extenderAddress, (uint8_t)2);
-        if (Wire.available() < 2) {
+        Wire.requestFrom(pin->extenderAddress, (uint8_t)2); // Fordern Sie 2 Bytes vom Extender an
+        if (Wire.available() < 2) { // Wenn weniger als 2 Bytes verfügbar sind
             Serial.print(F("Error: Kann nicht von I2C-Adresse 0x"));
             Serial.print(pin->extenderAddress, HEX);
             Serial.println(F(" lesen."));
-            return false;
+            return false; // Rückgabe von false bei Fehler
         }
-        uint16_t state = Wire.read() | (Wire.read() << 8);
+        uint16_t state = Wire.read() | (Wire.read() << 8); // Lesen Sie den Zustand
 
         // Aktiv LOW -> Bit = 0 => gedrückt
-        return ((state & (1 << (pin->number - 1))) == 0);
+        return ((state & (1 << (pin->number - 1))) == 0); // Prüfen Sie das entsprechende Bit
     }
 }
 
-// LEDs (active LOW) setzen
+// LEDs (aktiv LOW) setzen
 void PinConfig::setLED(const char* name, bool state) {
-    const Pin* pin = getPinByName(name);
-    if (!pin) {
+    const Pin* pin = getPinByName(name); // Finden Sie den Pin anhand des Namens
+    if (!pin) { // Wenn der Pin nicht gefunden wurde
         Serial.print(F("Error: LED "));
         Serial.print(name);
         Serial.println(F(" nicht gefunden!"));
-        return;
+        return; // Beenden Sie die Funktion bei Fehler
     }
 
-    if (!pin->isOutput) {
+    if (!pin->isOutput) { // Wenn der Pin kein Ausgang ist
         Serial.print(F("Error: Pin "));
         Serial.print(name);
         Serial.println(F(" ist kein Ausgang!"));
-        return;
+        return; // Beenden Sie die Funktion bei Fehler
     }
 
-    if (pin->deviceType == DeviceType::RP2040) {
-        // active LOW => true => digitalWrite LOW
-        digitalWrite(pin->number, state ? LOW : HIGH);
-    } else {
-        // Extender
-        Wire.requestFrom(pin->extenderAddress, (uint8_t)2);
-        uint16_t extState = 0xFFFF;
-        if (Wire.available() >= 2) {
-            extState = Wire.read() | (Wire.read() << 8);
+    if (pin->deviceType == DeviceType::RP2040) { // Wenn der Pin am RP2040 ist
+        // aktiv LOW => true => digitalWrite LOW (LED an)
+        digitalWrite(pin->number, state ? LOW : HIGH); // Setzen Sie den Ausgang entsprechend
+    }
+    else { 
+        // Am Extender
+        Wire.requestFrom(pin->extenderAddress, (uint8_t)2); // Fordern Sie 2 Bytes vom Extender an
+        uint16_t extState = 0xFFFF; // Standardzustand: alle LEDs aus
+        if (Wire.available() >= 2) { // Wenn genügend Daten verfügbar sind
+            extState = Wire.read() | (Wire.read() << 8); // Lesen Sie den aktuellen Zustand
         }
-        if (state) {
-            extState &= ~(1 << (pin->number - 1));
-        } else {
-            extState |= (1 << (pin->number - 1));
+        if (state) { // Wenn die LED eingeschaltet werden soll
+            extState &= ~(1 << (pin->number - 1)); // Setzen Sie das entsprechende Bit auf 0 (LOW)
         }
-        Wire.beginTransmission(pin->extenderAddress);
-        Wire.write(lowByte(extState));
-        Wire.write(highByte(extState));
-        Wire.endTransmission();
-        delay(2); // kleine Pause
+        else { // Wenn die LED ausgeschaltet werden soll
+            extState |= (1 << (pin->number - 1)); // Setzen Sie das entsprechende Bit auf 1 (HIGH)
+        }
+        Wire.beginTransmission(pin->extenderAddress); // Beginnen Sie die Übertragung an die Extender-Adresse
+        Wire.write(lowByte(extState)); // Schreiben Sie das niederwertige Byte
+        Wire.write(highByte(extState)); // Schreiben Sie das höherwertige Byte
+        Wire.endTransmission(); // Beenden Sie die Übertragung
+        delay(2); // Kleine Pause zur Sicherstellung der Schreibvorgänge
     }
 }
 
 // Hilfsfunktion: Pin nach Name suchen
 const Pin* PinConfig::getPinByName(const char* name) {
-    for (uint8_t i = 0; i < TOTAL_PINS; i++) {
-        if (strcmp(pins[i].name, name) == 0) {
-            return &pins[i];
+    for (uint8_t i = 0; i < TOTAL_PINS; i++) { // Durchlaufen Sie alle Pins
+        if (strcmp(pins[i].name, name) == 0) { // Vergleichen Sie den Namen
+            return &pins[i]; // Rückgabe des gefundenen Pins
         }
     }
-    return nullptr;
+    return nullptr; // Rückgabe von nullptr, wenn nicht gefunden
 }
 
 // Methode zum Abrufen der Pin-Instanz anhand der Pin-Nummer (nur RP2040)
 const Pin* PinConfig::getPinByNumber(uint8_t devicePinNumber) {
-    for (uint8_t i = 0; i < TOTAL_PINS; i++) {
-        if (pins[i].deviceType == DeviceType::RP2040 && pins[i].number == devicePinNumber) {
-            return &pins[i];
+    for (uint8_t i = 0; i < TOTAL_PINS; i++) { // Durchlaufen Sie alle Pins
+        if (pins[i].deviceType == DeviceType::RP2040 && pins[i].number == devicePinNumber) { // Prüfen Sie Gerätetyp und Pin-Nummer
+            return &pins[i]; // Rückgabe des gefundenen Pins
         }
     }
-    return nullptr;
+    return nullptr; // Rückgabe von nullptr, wenn nicht gefunden
 }
 
 // Neue Methode zur Überprüfung des I2C-Status
 String PinConfig::getI2CStatus() {
-    String status = "I2C Status: ";
-    uint8_t extenderAdressen[] = {0x20, 0x21, 0x22};
-    const int numExpanders = sizeof(extenderAdressen) / sizeof(extenderAdressen[0]);
+    String status = "I2C Status: "; // Initialisieren des Status-Strings
+    uint8_t extenderAdressen[] = {0x20, 0x21, 0x22}; // Adressen der I/O-Expander
+    const int numExpanders = sizeof(extenderAdressen) / sizeof(extenderAdressen[0]); // Anzahl der Expander
 
-    for(int i = 0; i < numExpanders; i++) {
-        uint8_t addr = extenderAdressen[i];
-        Wire.beginTransmission(addr);
-        if(Wire.endTransmission() == 0) {
-            status += "0x" + String(addr, HEX) + ": OK, ";
-        } else {
-            status += "0x" + String(addr, HEX) + ": ERROR, ";
+    for(int i = 0; i < numExpanders; i++) { // Durchlaufen Sie alle Expander-Adressen
+        uint8_t addr = extenderAdressen[i]; // Aktuelle Extender-Adresse
+        Wire.beginTransmission(addr); // Beginnen Sie die Übertragung an die Extender-Adresse
+        if(Wire.endTransmission() == 0) { // Wenn die Übertragung erfolgreich war
+            status += "0x" + String(addr, HEX) + ": OK, "; // Fügen Sie den Status hinzu
+        }
+        else { // Wenn die Übertragung fehlgeschlagen ist
+            status += "0x" + String(addr, HEX) + ": ERROR, "; // Fügen Sie den Fehlerstatus hinzu
         }
     }
 
     // Entfernen des letzten Kommas und Leerzeichens
     if(status.endsWith(", ")) {
-        status.remove(status.length()-2);
+        status.remove(status.length()-2); // Entfernen Sie die letzten zwei Zeichen
     }
 
-    return status;
+    return status; // Rückgabe des Status-Strings
 }

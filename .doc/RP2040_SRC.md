@@ -5,11 +5,12 @@
 #include "ButtonHandler.h"
 #include "StateManager.h"
 #include "Haltepunktsteuerung.h"
+#include "PinConfig.h"
 #include <Arduino.h>
 #include <Bounce2.h>
 
 ButtonHandler::ButtonHandler(StateManager& stateManager, Haltepunktsteuerung& haltepunktsteuerung)
-    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung) {
+    : stateManager(stateManager), haltepunktsteuerung(haltepunktsteuerung), lastButtonPressed("") {
     initializeBounces();
 }
 
@@ -23,12 +24,12 @@ void ButtonHandler::initializeBounces() {
         Serial.println(F("Error: Pin T_C nicht gefunden!"));
     }
 
-    const Pin* pinT_D = PinConfig::getPinByName("T_D");
+    const Pin* pinT_D = PinConfig::getPinByName("T_OP"); // 'T_OP' statt 'T_D'
     if(pinT_D) {
         bounceT_D.attach(pinT_D->number, INPUT_PULLUP);
         bounceT_D.interval(50);
     } else {
-        Serial.println(F("Error: Pin T_D nicht gefunden!"));
+        Serial.println(F("Error: Pin T_OP nicht gefunden!"));
     }
 
     const Pin* pinT_D1 = PinConfig::getPinByName("T_D1");
@@ -85,9 +86,9 @@ SystemState ButtonHandler::handleMainButtons() {
     }
     else if (bounceT_D.fell()) {
         newState = SystemState::STATE_D;
-        lastButtonPressed = "T_D";
+        lastButtonPressed = "T_OP"; // 'T_OP' statt 'T_D'
         stateManager.setState(SystemState::STATE_D);
-        Serial.println(F("[ButtonHandler] Taste D gedrÃ¼ckt"));
+        Serial.println(F("[ButtonHandler] Taste OP gedrÃ¼ckt"));
     }
     else if (bounceT_D1.fell()) {
         newState = SystemState::STATE_D1;
@@ -126,7 +127,7 @@ void ButtonHandler::handleHaltepunktButtons() {
     // GrÃ¼ne Taster A => LED an
     for (int i = 0; i < 11; i++) {
         if (!(ext1_state & (1 << i))) {
-            // T_iA gedrÃ¼ckt => grÃ¼n an
+            // T_iA gedrÃ¼ckt => LED an
             haltepunktsteuerung.setHaltepunktLED(i + 1, true);
             lastButtonPressed = "T_" + String(i + 1) + "A";
             Serial.print(F("[ButtonHandler] Haltepunkt "));
@@ -135,10 +136,10 @@ void ButtonHandler::handleHaltepunktButtons() {
         }
     }
 
-    // Rote Taster B => grÃ¼n aus
+    // Rote Taster B => LED aus
     for (int i = 0; i < 11; i++) {
         if (!(ext2_state & (1 << i))) {
-            // T_iB gedrÃ¼ckt => grÃ¼n aus
+            // T_iB gedrÃ¼ckt => LED aus
             haltepunktsteuerung.setHaltepunktLED(i + 1, false);
             lastButtonPressed = "T_" + String(i + 1) + "B";
             Serial.print(F("[ButtonHandler] Haltepunkt "));
@@ -344,40 +345,41 @@ Pin PinConfig::pins[TOTAL_PINS] = {
     // ----------------------------
     // RP2040 Taster (Inputs, Pull-up) - 6 Pins
     // ----------------------------
-    Pin(0,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_C",   "Taster Grundzustand"),
-    Pin(1,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D",   "Taster Betriebszustand"),
-    Pin(2,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D1",  "Taster FahrstraÃŸe D1"),
-    Pin(3,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D2",  "Taster FahrstraÃŸe D2"),
-    Pin(4,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D3",  "Taster FahrstraÃŸe D3"),
-    Pin(5,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D4",  "Taster FahrstraÃŸe D4"),
+    Pin(0,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_C",   "Taster Grundzustand"),          // GP0
+    Pin(1,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_OP",  "Taster Betriebszustand"),       // GP1
+    Pin(2,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D1",  "Taster Fahrstrasse D1"),        // GP2
+    Pin(3,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D2",  "Taster Fahrstrasse D2"),        // GP3
+    // Pin 4 und Pin 5 entfernt
+    Pin(6,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D3",  "Taster Fahrstrasse D3"),        // GP6
+    Pin(7,  DeviceType::RP2040, 0x00, PinGroup::OPERATING_MODE, false, "T_D4",  "Taster Fahrstrasse D4"),        // GP7
 
     // ----------------------------
-    // RP2040 Relais (AusgÃ¤nge) - 16 Pins
+    // RP2040 Relais (Outputs) - 16 Pins
     // ----------------------------
-    Pin(6,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL1",  "Relais Fahrspannungsumschaltung"),
-    Pin(7,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL2",  "Relais Richtungsumschaltung"),
+    Pin(8,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL1",  "Relais Fahrspannungsumschaltung"), // GP8
+    Pin(9,  DeviceType::RP2040, 0x00, PinGroup::MAIN_CONTROL, true, "RL2",  "Relais Richtungsumschaltung"),       // GP9
 
     // Weichen Relais (Abzweig und Geradeaus fÃ¼r 7 Weichen)
-    Pin(8,  DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1â†‘", "Relais Weiche 1 Abzweig"),
-    Pin(9,  DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1â†’", "Relais Weiche 1 Geradeaus"),
-    Pin(10, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W2â†‘", "Relais Weiche 2 Abzweig"),
-    Pin(11, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W2â†’", "Relais Weiche 2 Geradeaus"),
-    Pin(12, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W3â†‘", "Relais Weiche 3 Abzweig"),
-    Pin(13, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W3â†’", "Relais Weiche 3 Geradeaus"),
-    Pin(14, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W4â†‘", "Relais Weiche 4 Abzweig"),
-    Pin(15, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W4â†’", "Relais Weiche 4 Geradeaus"),
-    Pin(16, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W5â†‘", "Relais Weiche 5 Abzweig"),
-    Pin(17, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W5â†’", "Relais Weiche 5 Geradeaus"),
-    Pin(18, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W6â†‘", "Relais Weiche 6 Abzweig"),
-    Pin(19, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W6â†’", "Relais Weiche 6 Geradeaus"),
-    Pin(20, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7â†‘", "Relais Weiche 7 Abzweig"),
-    Pin(21, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7â†’", "Relais Weiche 7 Geradeaus"),
+    Pin(10, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1â†‘", "Relais Weiche 1 Abzweig"),         // GP10
+    Pin(11, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W1â†’", "Relais Weiche 1 Geradeaus"),       // GP11
+    Pin(12, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W2â†‘", "Relais Weiche 2 Abzweig"),         // GP12
+    Pin(13, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W2â†’", "Relais Weiche 2 Geradeaus"),       // GP13
+    Pin(14, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W3â†‘", "Relais Weiche 3 Abzweig"),         // GP14
+    Pin(15, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W3â†’", "Relais Weiche 3 Geradeaus"),       // GP15
+    Pin(16, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W4â†‘", "Relais Weiche 4 Abzweig"),         // GP16
+    Pin(17, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W4â†’", "Relais Weiche 4 Geradeaus"),       // GP17
+    Pin(18, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W5â†‘", "Relais Weiche 5 Abzweig"),         // GP18
+    Pin(19, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W5â†’", "Relais Weiche 5 Geradeaus"),       // GP19
+    Pin(20, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W6â†‘", "Relais Weiche 6 Abzweig"),         // GP20
+    Pin(21, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W6â†’", "Relais Weiche 6 Geradeaus"),       // GP21
+    Pin(22, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7â†‘", "Relais Weiche 7 Abzweig"),         // GP22
+    Pin(23, DeviceType::RP2040, 0x00, PinGroup::SWITCHES, true, "R_W7â†’", "Relais Weiche 7 Geradeaus"),       // GP23
 
     // ----------------------------
-    // RP2040 Status-LEDs (AusgÃ¤nge) - 2 Pins
+    // RP2040 Status-LEDs (Outputs) - 2 Pins
     // ----------------------------
-    Pin(22, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_C", "LED Grundzustand"),
-    Pin(23, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_D", "LED Betriebszustand"),
+    Pin(24, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_C", "LED Grundzustand"),              // GP24
+    Pin(26, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_D", "LED Betriebszustand"),           // GP25
 
     // ----------------------------
     // Extender 1 (0x20) - Haltepunkt-Taster A (Inputs) - 11 Pins
@@ -410,7 +412,7 @@ Pin PinConfig::pins[TOTAL_PINS] = {
     Pin(11, DeviceType::EXTENDER, 0x21, PinGroup::STOP_POINTS, false, "T_11B", "Taster Haltepunkt 11B"),
 
     // ----------------------------
-    // Extender 3 (0x22) - LEDs (AusgÃ¤nge, active LOW) - 15 Pins
+    // Extender 3 (0x22) - LEDs (Outputs, active LOW) - 15 Pins
     // ----------------------------
     Pin(1,  DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_1A",   "LED Haltepunkt 1A"),
     Pin(2,  DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_2A",   "LED Haltepunkt 2A"),
@@ -423,10 +425,10 @@ Pin PinConfig::pins[TOTAL_PINS] = {
     Pin(9,  DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_9A",   "LED Haltepunkt 9A"),
     Pin(10, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_10A",  "LED Haltepunkt 10A"),
     Pin(11, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_11A",  "LED Haltepunkt 11A"),
-    Pin(12, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D1",   "LED FahrstraÃŸe D1"),
-    Pin(13, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D2",   "LED FahrstraÃŸe D2"),
-    Pin(14, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D3",   "LED FahrstraÃŸe D3"),
-    Pin(15, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D4",   "LED FahrstraÃŸe D4")
+    Pin(12, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D1",   "LED Fahrstrasse D1"),
+    Pin(13, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D2",   "LED Fahrstrasse D2"),
+    Pin(14, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D3",   "LED Fahrstrasse D3"),
+    Pin(15, DeviceType::EXTENDER, 0x22, PinGroup::STATUS_LEDS, true, "L_D4",   "LED Fahrstrasse D4")
 };
 
 void PinConfig::initializePins() {
@@ -449,8 +451,11 @@ void PinConfig::setupPinModes() {
                 if (currentPin.group == PinGroup::SWITCHES) {
                     // Weichenrelais starten mit LOW (inaktiv)
                     digitalWrite(currentPin.number, LOW);
+                } else if (currentPin.group == PinGroup::STATUS_LEDS) {
+                    // Status-LEDs sind aktiv LOW
+                    digitalWrite(currentPin.number, HIGH);
                 } else {
-                    // LEDs und andere AusgÃ¤nge bleiben active LOW
+                    // Andere AusgÃ¤nge (z.B. Relais) bleiben auf HIGH
                     digitalWrite(currentPin.number, HIGH);
                 }
             } else {
@@ -663,7 +668,7 @@ void StartupManager::startSequence() {
 
 // Konstruktor
 StateManager::StateManager(Weichensteuerung& weichensteuerung, Haltepunktsteuerung& haltepunktsteuerung)
-    : weichensteuerung(weichensteuerung), haltepunktsteuerung(haltepunktsteuerung) {}
+    : weichensteuerung(weichensteuerung), haltepunktsteuerung(haltepunktsteuerung), fahrstrasseAktiv(false) {}
 
 // Setter fÃ¼r den Zustand
 void StateManager::setState(SystemState newState) {
@@ -684,22 +689,24 @@ void StateManager::setFullState(SystemState newState) {
     switch (newState) {
         case SystemState::STATE_C:
             // Grundzustand: beide Relais aus
-            digitalWrite(8, HIGH);  // RL1 aus
-            digitalWrite(9, HIGH);  // RL2 aus
+            digitalWrite(8, HIGH);  // RL1 aus (GP8)
+            digitalWrite(9, HIGH);  // RL2 aus (GP9)
             PinConfig::setLED("L_C", true);
             weichensteuerung.setStateC();
             haltepunktsteuerung.setHaltepunkte(SystemState::STATE_C);
             Serial.println(F("[StateManager] Grundzustand (C) aktiviert"));
+            fahrstrasseAktiv = false;
             break;
 
         case SystemState::STATE_D:
             // Betriebszustand: beide Relais an
-            digitalWrite(8, LOW);   // RL1 an
-            digitalWrite(9, LOW);   // RL2 an
+            digitalWrite(8, LOW);   // RL1 an (GP8)
+            digitalWrite(9, LOW);   // RL2 an (GP9)
             PinConfig::setLED("L_D", true);
             weichensteuerung.setStateD();
             haltepunktsteuerung.setHaltepunkte(SystemState::STATE_D);
             Serial.println(F("[StateManager] Betriebszustand (D) aktiviert"));
+            fahrstrasseAktiv = false;
             break;
 
         case SystemState::STATE_D1:
@@ -707,9 +714,9 @@ void StateManager::setFullState(SystemState newState) {
         case SystemState::STATE_D3:
         case SystemState::STATE_D4:
             // Bei allen FahrstraÃŸen: RL1 an, RL2 aus
-            digitalWrite(8, LOW);   // RL1 an
-            digitalWrite(9, HIGH);  // RL2 aus
-            
+            digitalWrite(8, LOW);   // RL1 an (GP8)
+            digitalWrite(9, HIGH);  // RL2 aus (GP9)
+
             // Entsprechende LED einschalten und FahrstraÃŸe aktivieren
             if(newState == SystemState::STATE_D1) {
                 PinConfig::setLED("L_D1", true);
@@ -728,12 +735,23 @@ void StateManager::setFullState(SystemState newState) {
                 weichensteuerung.setFahrstrasseD4();
                 Serial.println(F("[StateManager] FahrstraÃŸe D4 aktiviert"));
             }
+
+            fahrstrasseAktiv = true;
             break;
 
         default:
             Serial.println(F("[StateManager] Unbekannter Zustand"));
             break;
     }
+}
+
+// Methoden zur Verwaltung der FahrstraÃŸe-Aktivierung
+void StateManager::setFahrstrasseAktiv(bool aktiv) {
+    fahrstrasseAktiv = aktiv;
+}
+
+bool StateManager::isFahrstrasseAktiv() const {
+    return fahrstrasseAktiv;
 }
 
 
@@ -788,6 +806,7 @@ Weichensteuerung::Weichensteuerung() : logIndex(0) {
         weichenStatus[i].abzweig = false;
         weichenStatus[i].startTime = 0;
         weichenStatus[i].aktiv = false;
+        weichenStatus[i].currentDirection = false;
     }
     // Initialize switchedPinLog
     for(int i = 0; i < MAX_LOG_SIZE; i++) {
@@ -802,8 +821,8 @@ void Weichensteuerung::update() {
         if (weichenStatus[i].aktiv) {
             // PrÃ¼fen, ob die Impulsdauer abgelaufen ist
             if (currentMillis - weichenStatus[i].startTime >= 1000) { // 1 Sekunde
-                uint8_t abzweigPin = 10 + i * 2;    // Pins beginnen bei 10
-                uint8_t geradeausPin = 11 + i * 2;
+                uint8_t abzweigPin = 10 + i * 2;    // GP10, GP12, ..., GP22
+                uint8_t geradeausPin = 11 + i * 2; // GP11, GP13, ..., GP23
                 uint8_t pin = weichenStatus[i].abzweig ? abzweigPin : geradeausPin;
 
                 // Relais zurÃ¼ck auf LOW = inaktiv
@@ -823,8 +842,8 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
     if (weichenNr < 1 || weichenNr > 7) return;
 
     int index = weichenNr - 1;
-    uint8_t abzweigPin = 10 + index * 2;    // Pins beginnen bei 10
-    uint8_t geradeausPin = 11 + index * 2;
+    uint8_t abzweigPin = 10 + index * 2;    // GP10, GP12, ..., GP22
+    uint8_t geradeausPin = 11 + index * 2; // GP11, GP13, ..., GP23
     uint8_t pin = abzweig ? abzweigPin : geradeausPin;
 
     // Immer schalten, unabhÃ¤ngig vom aktuellen Status
@@ -847,13 +866,13 @@ void Weichensteuerung::setWeiche(uint8_t weichenNr, bool abzweig) {
 // Grundzustand (C) gemÃ¤ÃŸ Matrix 3.3
 void Weichensteuerung::setStateC() {
     Serial.println(F("[Weichensteuerung] Setze Grundzustand C"));
-    setWeiche(1, false);  // W1â†’ (ÐŸ)
-    setWeiche(2, false);  // W2â†’ (ÐŸ)
-    setWeiche(3, false);  // W3â†’ (ÐŸ)
-    setWeiche(4, false);  // W4â†’ (ÐŸ) 
-    setWeiche(5, false);  // W5â†’ (ÐŸ)
-    setWeiche(6, true);   // W6â†‘ (ÐŸ)
-    setWeiche(7, false);  // W7â†’ (ÐŸ)
+    setWeiche(1, false);  // W1â†’
+    setWeiche(2, false);  // W2â†’
+    setWeiche(3, false);  // W3â†’
+    setWeiche(4, false);  // W4â†’
+    setWeiche(5, false);  // W5â†’
+    setWeiche(6, true);   // W6â†‘
+    setWeiche(7, false);  // W7â†’
 }
 
 // Betriebszustand (D) gemÃ¤ÃŸ Matrix 3.3
@@ -1034,7 +1053,7 @@ private:
 
 // Enum fÃ¼r Pin-Gruppen
 enum class PinGroup : uint8_t {
-    OPERATING_MODE,  // Betriebsmodus-Kontrollen (T_C, T_D, T_D1-D4)
+    OPERATING_MODE,  // Betriebsmodus-Kontrollen (T_C, T_OP, T_D1-D4)
     MAIN_CONTROL,    // Hauptrelais (RL1, RL2)
     SWITCHES,        // Schaltrelais (W1-W7)
     STOP_POINTS,     // Haltepunkte (T_1A-T_11A, T_1B-T_11B)
@@ -1166,12 +1185,12 @@ private:
 
 // Enum fÃ¼r SystemzustÃ¤nde
 enum class SystemState {
-    STATE_C,        // Schaltung durch Button C
-    STATE_D,        // Schaltung durch Button D
-    STATE_D1,       // FahrstraÃŸe 1
-    STATE_D2,       // FahrstraÃŸe 2
-    STATE_D3,       // FahrstraÃŸe 3
-    STATE_D4,       // FahrstraÃŸe 4
+    STATE_C,        // Schaltung durch Button C (T_C)
+    STATE_D,        // Schaltung durch Button OP (T_OP)
+    STATE_D1,       // FahrstraÃŸe 1 (T_D1)
+    STATE_D2,       // FahrstraÃŸe 2 (T_D2)
+    STATE_D3,       // FahrstraÃŸe 3 (T_D3)
+    STATE_D4,       // FahrstraÃŸe 4 (T_D4)
     STATE_UNKNOWN   // Unbekannter Zustand fÃ¼r Aktionen
 };
 
@@ -1243,10 +1262,6 @@ public:
 
 private:
     void setWeiche(uint8_t weichenNr, bool abzweig);
-    void setFahrstrasse(SystemState fahrstrasse);
-
-    // Neue Methode zur bedingten Weichensetzung
-    void setWeicheIfNeeded(uint8_t weichenNr, bool desiredAbzweig);
 
     // Array zur Verfolgung des Status der Weichen (1 bis 7)
     WeicheStatus weichenStatus[7];
