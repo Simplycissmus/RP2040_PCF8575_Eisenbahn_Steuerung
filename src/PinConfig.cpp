@@ -125,7 +125,7 @@ void PinConfig::setupPinModes() {
                 }
                 else if (strcmp(currentPin.name, "RL1") == 0 || strcmp(currentPin.name, "RL2") == 0) {
                     // Speziell für RL1 und RL2: Setzen Sie sie standardmäßig auf HIGH (eingeschaltet)
-                    digitalWrite(currentPin.number, HIGH); // Setzen Sie den Ausgang auf HIGH (eingeschaltet)
+                    digitalWrite(currentPin.number, LOW); // Setzen Sie den Ausgang auf HIGH (eingeschaltet)
                 }
                 else { 
                     // Andere Ausgänge (z.B. Relais) bleiben auf LOW (ausgeschaltet)
