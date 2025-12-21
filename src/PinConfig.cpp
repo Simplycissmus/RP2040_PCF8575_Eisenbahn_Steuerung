@@ -44,7 +44,7 @@ Pin PinConfig::pins[TOTAL_PINS] = {
     // RP2040 Status-LEDs (Outputs) - 2 Pins
     // ----------------------------
     Pin(24, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_C", "LED Grundzustand"),              // GP24
-    Pin(26, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_D", "LED Betriebszustand"),           // GP25
+    Pin(26, DeviceType::RP2040, 0x00, PinGroup::STATUS_LEDS, true, "L_D", "LED Betriebszustand"),           // GP26
 
     // ----------------------------
     // Extender 1 (0x20) - Haltepunkt-Taster A (Inputs) - 11 Pins

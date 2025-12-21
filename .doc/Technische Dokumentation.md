@@ -6,9 +6,9 @@
 | Information  | Details                                   |
 |-------------|-------------------------------------------|
 | Projekt     | Eisenbahnsteuerung                        |
-| Version     | 6.1                                       |
+| Version     | 6.3                                       |
 | Status      | Software-Dokumentation in Bearbeitung     |
-| Datum       | 17. Januar 2025                           |
+| Datum       | 21. Dezember 2025                         |
 | Autoren     | R. & P. Aeberhard                         |
 
 ---
@@ -70,9 +70,6 @@
   - [5.4 Sicherheits- und Fehlerbehandlung](#54-sicherheits--und-fehlerbehandlung)
     - [5.4.1 Implementierte Sicherheitsmechanismen](#541-implementierte-sicherheitsmechanismen)
     - [5.4.2 Debugging und Monitoring](#542-debugging-und-monitoring)
-  - [5.5 Zukünftige Erweiterungen](#55-zukünftige-erweiterungen)
-    - [5.5.1 Geplante Funktionalitäten](#551-geplante-funktionalitäten)
-    - [5.5.2 Technische Verbesserungen](#552-technische-verbesserungen)
 
 ---
 
@@ -96,35 +93,45 @@ Das System kennt folgende Grundzustände:
 
 ### 2.2 Betriebsmodi
 
-```mermaid
-stateDiagram-v2
-    [*] --> StateC
-    
-    state "C (Grundzustand)" as StateC 
-    state "D (D-Zustand)" as StateD
-    state "Fahrstrassen" as Routes {
-        D1
-        D2
-        D3
-        D4
-    }
-    
-    note right of StateD
-        W1,W3,W5,W7: Abzweig (П)
-        W2,W4,W6: Gerade (П)
-    end note
+**Zustandsdiagramm der Betriebsmodi:**
 
-    note right of Routes
-        Spezifische 
-        Weichenpositionen
-        gemäss Matrix
-    end note
-    
-    StateC --> StateD: D-Taste
-    StateD --> StateC: C-Taste
-    StateC --> Routes: D1-D4 Taste
-    Routes --> StateC: C-Taste
 ```
+                    ┌──────────────────────────────────┐
+                    │                                  │
+                    ▼                                  │
+    ┌─────────────────────────────┐                    │
+    │     C (Grundzustand)        │                    │
+    │  ─────────────────────────  │                    │
+    │  Alle Weichen in            │                    │
+    │  Grundposition              │                    │
+    └─────────────────────────────┘                    │
+           │              │                            │
+           │ D-Taste      │ D1-D4 Taste                │ C-Taste
+           ▼              ▼                            │
+    ┌─────────────┐   ┌─────────────────────────┐      │
+    │     D       │   │    Fahrstrassen         │      │
+    │  (Betriebs- │   │  ┌─────┬─────┬────┬────┐│      │
+    │   zustand)  │   │  │ D1  │ D2  │ D3 │ D4 ││──────┘
+    └─────────────┘   │  └─────┴─────┴────┴────┘│
+           │          │  Spezifische Weichen-   │
+           │          │  positionen gemäss      │
+           │ C-Taste  │  Matrix 3.3             │
+           │          └─────────────────────────┘
+           │                     │
+           └──────────┬──────────┘
+                      ▼
+              [Zurück zu C]
+```
+
+**Zustandsübergänge:**
+
+| Von-Zustand | Nach-Zustand | Auslöser      |
+|-------------|--------------|---------------|
+| Start       | C            | Systemstart   |
+| C           | D            | T_D Taste     |
+| C           | D1-D4        | T_D1-T_D4     |
+| D           | C            | T_C Taste     |
+| D1-D4       | C            | T_C Taste     |
 
 ---
 
@@ -191,21 +198,29 @@ Stand: 19.11.2024 RAe
 ### 3.3 Weichenzustand
 Stand: 23.11.2024 RAe
 
-**Tabelle: Weichenzustand mit Fahrtrichtung und Eingängen**
+**Tabelle A: Weichen W1–W4**
 
-<div style="font-size: 7pt;">
+| Zustand | Taster | W1 ↑ | W1 → | W2 ↑ | W2 → | W3 ↑ | W3 → | W4 ↑ | W4 → |
+|---------|--------|------|------|------|------|------|------|------|------|
+| **C**   | T_C    | Ø    | П    | Ø    | П    | Ø    | П    | Ø    | П    |
+| **D**   | T_D    | П    | Ø    | Ø    | П    | Ø    | П    | П    | Ø    |
+| **D1**  | T_D1   | П    | Ø    | Ø    | П    | Ø    | П    | П    | Ø    |
+| **D2**  | T_D2   | П    | Ø    | П    | Ø    | Ø    | П    | П    | Ø    |
+| **D3**  | T_D3   | П    | Ø    | Ø    | П    | Ø    | П    | П    | Ø    |
+| **D4**  | T_D4   | П    | Ø    | Ø    | П    | Ø    | П    | П    | Ø    |
+| *Ausgang* |      | R_W1↑| R_W1→| R_W2↑| R_W2→| R_W3↑| R_W3→| R_W4↑| R_W4→|
 
-| Fahrtrichtung   | Eingang (Taster) | W1 ↑  | W1 →  | W2 ↑  | W2 →  | W3 ↑  | W3 →  | W4 ↑  | W4 →  | W5 ↑  | W5 →  | W6 ↑  | W6 →  | W7 ↑  | W7 →  |
-|-----------------|------------------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
-| **Grundzustand**    | **T_C**         | Ø     | П     | Ø     | П     | Ø     | П     | Ø     | П     | Ø     | П     | П     | Ø     | Ø     | П     |
-| **Betriebszustand** | **T_D**         | П     | Ø     | Ø     | П     | Ø     | П     | П     | Ø     | Ø     | П     | П     | Ø     | Ø     | П     |
-| **↻**               | **T_D1**        | П     | Ø     | Ø     | П     | Ø     | П     | П     | Ø     | Ø     | П     | П     | Ø     | Ø     | П     |
-| **↺**               | **T_D2**        | П     | Ø     | П     | Ø     | Ø     | П     | П     | Ø     | Ø     | П     | П     | Ø     | Ø     | П     |
-| **↻**               | **T_D3**        | П     | Ø     | Ø     | П     | Ø     | П     | П     | Ø     | Ø     | П     | Ø     | П     | Ø     | П     |
-| **↺**               | **T_D4**        | П     | Ø     | Ø     | П     | Ø     | П     | П     | Ø     | Ø     | П     | Ø     | П     | П     | Ø     |
-| **Ausgang**         |                  | R_W1↑ | R_W1→ | R_W2↑ | R_W2→ | R_W3↑ | R_W3→ | R_W4↑ | R_W4→ | R_W5↑ | R_W5→ | R_W6↑ | R_W6→ | R_W7↑ | R_W7→ |
+**Tabelle B: Weichen W5–W7**
 
-</div>
+| Zustand | Taster | W5 ↑ | W5 → | W6 ↑ | W6 → | W7 ↑ | W7 → |
+|---------|--------|------|------|------|------|------|------|
+| **C**   | T_C    | Ø    | П    | П    | Ø    | Ø    | П    |
+| **D**   | T_D    | Ø    | П    | П    | Ø    | Ø    | П    |
+| **D1**  | T_D1   | Ø    | П    | П    | Ø    | Ø    | П    |
+| **D2**  | T_D2   | Ø    | П    | П    | Ø    | Ø    | П    |
+| **D3**  | T_D3   | Ø    | П    | Ø    | П    | Ø    | П    |
+| **D4**  | T_D4   | Ø    | П    | Ø    | П    | П    | Ø    |
+| *Ausgang* |      | R_W5↑| R_W5→| R_W6↑| R_W6→| R_W7↑| R_W7→|
 
 **Legende:**
 - **↑, →:** Abzweig- bzw. Geradeausposition der Weiche.
@@ -220,20 +235,34 @@ Die LEDs zur Anzeige der Weichenstellung (L_W1↑, L_W1→, L_W2↑, L_W2→, ..
 ---
 
 ### 3.4 Haltepunkt-Steuerung
-Die Haltepunkt-Steuerung koordiniert elf Haltestellensignale (T1–T11) und deren zugehörige Schienenunterbrecher. Dargestellt in zwei Matrizen:
+Die Haltepunkt-Steuerung koordiniert elf Haltestellensignale (T1–T11) und deren zugehörige Schienenunterbrecher. Dargestellt in mehreren Matrizen:
 
-**Matrix 1: Grundzustände und Betriebszustand (C, D, D1-D4)**  
+**Matrix 1: Grundzustände und Betriebszustand (C, D, D1-D4)**
 Diese Matrix zeigt die LED-Zustände der Haltepunkte in den Grundzuständen und im Betriebszustand. Die Fahrstrassen D1-D4 haben keinen Einfluss auf die Haltepunkte.
 
-<div style="font-size: 5pt;">
+**Tabelle A: Haltepunkte 1–4**
 
-| Betriebszustand\ Ausgang | L\_1A | L\_1B | L\_2A | L\_2B | L\_3A | L\_3B | L\_4A | L\_4B | L\_5A | L\_5B | L\_6A | L\_6B | L\_7A | L\_7B | L\_8A | L\_8B | L\_9A | L\_9B | L\_10A | L\_10B | L\_11A | L\_11B |
-| :----------------------- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :----- | :----- | :----- | :----- |
-| **C (Grundzustand)**     | I     | Ø     | Ø     | I     | Ø     | I     | Ø     | I     | Ø     | I     | I     | Ø     | I     | Ø     | Ø     | I     | Ø     | I     | Ø      | I      | I      | Ø      |
-| **D (Betriebszustand)**  | Ø     | I     | I     | Ø     | Ø     | I     | Ø     | I     | Ø     | I     | I     | Ø     | Ø     | I     | Ø     | I     | Ø     | I     | Ø      | I      | I      | Ø      |
-| **D1-D4 (irrelevant)**   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---   | ---    | ---    | ---    | ---    |
+| Betriebszustand         | L_1A | L_1B | L_2A | L_2B | L_3A | L_3B | L_4A | L_4B |
+|-------------------------|------|------|------|------|------|------|------|------|
+| **C (Grundzustand)**    | I    | Ø    | Ø    | I    | Ø    | I    | Ø    | I    |
+| **D (Betriebszustand)** | Ø    | I    | I    | Ø    | Ø    | I    | Ø    | I    |
+| **D1-D4 (irrelevant)**  | ---  | ---  | ---  | ---  | ---  | ---  | ---  | ---  |
 
-</div>
+**Tabelle B: Haltepunkte 5–8**
+
+| Betriebszustand         | L_5A | L_5B | L_6A | L_6B | L_7A | L_7B | L_8A | L_8B |
+|-------------------------|------|------|------|------|------|------|------|------|
+| **C (Grundzustand)**    | Ø    | I    | I    | Ø    | I    | Ø    | Ø    | I    |
+| **D (Betriebszustand)** | Ø    | I    | I    | Ø    | Ø    | I    | Ø    | I    |
+| **D1-D4 (irrelevant)**  | ---  | ---  | ---  | ---  | ---  | ---  | ---  | ---  |
+
+**Tabelle C: Haltepunkte 9–11**
+
+| Betriebszustand         | L_9A | L_9B | L_10A | L_10B | L_11A | L_11B |
+|-------------------------|------|------|-------|-------|-------|-------|
+| **C (Grundzustand)**    | Ø    | I    | Ø     | I     | I     | Ø     |
+| **D (Betriebszustand)** | Ø    | I    | Ø     | I     | I     | Ø     |
+| **D1-D4 (irrelevant)**  | ---  | ---  | ---   | ---   | ---   | ---   |
 
 **Matrix 2: Manueller Modus (Dm)**  
 Diese Matrix zeigt die Logik der manuellen Steuerung *eines* Haltepunkt-Paares (z.B. L\_1A / L\_1B). Diese Logik gilt **analog für alle elf Haltepunkte** (L\_2A/L\_2B bis L\_11A/L\_11B).
@@ -338,12 +367,12 @@ PCF8575 Pin ---- LED ---- Vorwiderstand ---- VCC
 ```
 Die LEDs leuchten bei einem **LOW**-Signal (aktiv) und sind bei einem **HIGH**-Signal aus.
 
-| Ausgang           | Beschreibung                                 | Funktion                                      | Anzahl | Steuerung durch I/O-Extender  | Spannung (V)                 |
+| Ausgang           | Beschreibung                                 | Funktion                                      | Anzahl | Steuerung                      | Spannung (V)                 |
 |-------------------|----------------------------------------------|-----------------------------------------------|--------|--------------------------------|-------------------------------|
-| **L_C**           | LED Grundzustand                             | Signalisiert den Grundzustand.                | 1      | Output LOW aktiviert LED       | 3.3                           |
-| **L_D**           | LED Betriebszustand                          | Signalisiert den Betriebszustand.             | 1      | Output LOW aktiviert LED       | 3.3                           |
-| **L_D1 - L_D4**   | LEDs für Fahrstrassen D1–D4                  | Anzeigen der aktivierten Fahrstrasse.         | 4      | Output LOW aktiviert LED       | 3.3                           |
-| **L_1A - L_11A**  | LEDs Haltepunkte 1–11 Grün                   | Zeigen Durchfahrt an.                         | 11     | Output LOW aktiviert LED       | 3.3 (intern), Konsole 15V¹    |
+| **L_C**           | LED Grundzustand                             | Signalisiert den Grundzustand.                | 1      | **RP2040** (GP24), LOW aktiv   | 3.3                           |
+| **L_D**           | LED Betriebszustand                          | Signalisiert den Betriebszustand.             | 1      | **RP2040** (GP26), LOW aktiv   | 3.3                           |
+| **L_D1 - L_D4**   | LEDs für Fahrstrassen D1–D4                  | Anzeigen der aktivierten Fahrstrasse.         | 4      | I/O-Extender (0x22), LOW aktiv | 3.3                           |
+| **L_1A - L_11A**  | LEDs Haltepunkte 1–11 Grün                   | Zeigen Durchfahrt an.                         | 11     | I/O-Extender (0x22), LOW aktiv | 3.3 (intern), Konsole 15V¹    |
 | **L_1B - L_11B**  | LEDs Haltepunkte 1–11 Rot                    | Zeigen Halt an.                               | 0      | **Konsole** (nicht RP2040)     | 15V (externe Schaltkonsole)   |
 | **Gesamt**        |                                              |                                               | **17** |                                |                               |
 
@@ -380,7 +409,7 @@ Der Raspberry Pi Pico (RP2040) dient als zentraler Mikrocontroller und bietet:
 
 | Pin | Board-Label | GPIO   | Funktion | Beschreibung                     | Signal-Typ                 |
 | --- | ----------- | ------ | -------- | -------------------------------- | -------------------------- |
-| 1   | GP0         | GP0    | T_BASE   | Taster Grundzustand              | Input (Pull-up 10kΩ)       |
+| 1   | GP0         | GP0    | T_C      | Taster Grundzustand              | Input (Pull-up 10kΩ)       |
 | 2   | GP1         | GP1    | T_OP     | Taster Betriebszustand           | Input (Pull-up 10kΩ)       |
 | 3   | GP2         | GP2    | T_D1     | Taster Fahrstrasse D1             | Input (Pull-up 10kΩ)       |
 | 4   | GP3         | GP3    | T_D2     | Taster Fahrstrasse D2             | Input (Pull-up 10kΩ)       |
@@ -540,7 +569,7 @@ Die I/O-Extender (**PCF8575**) erweitern die Anzahl der verfügbaren Ein- und Au
 - **Ground**: Systemerdung
 
 **Besonderheiten:**
-1. Die betriebsrelevanten Taster (T_BASE, T_OP, T_D1-T_D4) sind direkt am RP2040 angeschlossen.
+1. Die betriebsrelevanten Taster (T_C, T_OP, T_D1-T_D4) sind direkt am RP2040 angeschlossen.
 2. Alle LEDs sind aktiv LOW geschaltet.
 3. **Die Relais werden mit 1000ms-Impulsen (HIGH) angesteuert.**
 4. Freie Pins sind als Reserven für zukünftige Erweiterungen vorgesehen.
@@ -635,40 +664,36 @@ Das I2C-Bussystem verbindet den RP2040 mit den Port-Extendern:
 
 Die Software ist nach dem Prinzip der Separation of Concerns in eigenständige Module aufgeteilt:
 
-```mermaid
-classDiagram
-    Main --> StateManager
-    Main --> ButtonHandler
-    Main --> Weichensteuerung
-    Main --> Haltepunktsteuerung
-    Main --> StartupManager
-    StateManager --> Weichensteuerung
-    StateManager --> Haltepunktsteuerung
-    ButtonHandler --> StateManager
-    class Main{
-        +setup()
-        +loop()
-    }
-    class StateManager{
-        -SystemState currentState
-        +setState(SystemState)
-        +getCurrentState()
-    }
-    class ButtonHandler{
-        +handleButtons()
-        +handleHaltepunktButtons()
-    }
-    class Weichensteuerung{
-        -WeicheStatus weichenStatus[7]
-        +setWeiche()
-        +update()
-    }
-    class Haltepunktsteuerung{
-        -bool haltepunkteZustaende[2][11]
-        +setHaltepunkte()
-        +setHaltepunktLED()
-    }
+**Klassenstruktur:**
+
 ```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                              Main                                       │
+│  +setup()  +loop()                                                      │
+└──────┬──────────┬──────────┬───────────────┬──────────────┬─────────────┘
+       │          │          │               │              │
+       ▼          ▼          ▼               ▼              ▼
+┌──────────────┐ ┌──────────────┐ ┌───────────────┐ ┌──────────────────┐
+│ButtonHandler │ │ StateManager │ │Weichensteuerung│ │Haltepunktsteuerung│
+├──────────────┤ ├──────────────┤ ├───────────────┤ ├──────────────────┤
+│+handleButtons│ │-currentState │ │-weichenStatus │ │-haltepunkte-     │
+│+handleHalte- │ │+setState()   │ │  [7]          │ │  Zustaende[2][11]│
+│ punktButtons │ │+getCurrentS. │ │+setWeiche()   │ │+setHaltepunkte() │
+└──────┬───────┘ └──────┬───────┘ │+update()      │ │+setHaltepunktLED │
+       │                │         └───────────────┘ └──────────────────┘
+       │                │                ▲                    ▲
+       │                │                │                    │
+       └────────────────┴────────────────┴────────────────────┘
+                          verwendet
+```
+
+**Abhängigkeiten:**
+
+| Modul               | Verwendet                              |
+|---------------------|----------------------------------------|
+| Main                | StateManager, ButtonHandler, Weichensteuerung, Haltepunktsteuerung, StartupManager |
+| ButtonHandler       | StateManager                           |
+| StateManager        | Weichensteuerung, Haltepunktsteuerung  |
 
 ### 5.1.2 Modulbeschreibungen
 
@@ -721,15 +746,39 @@ void setup() {
 
 Die Hauptschleife arbeitet nach folgendem Ablaufdiagramm:
 
-```mermaid
-flowchart TB
-    A[Start loop] --> B{Neue Taste\ngedrückt?}
-    B -->|Ja| C[Zustand aktualisieren]
-    B -->|Nein| D[Haltepunkte prüfen]
-    C --> D
-    D --> E[Weichen updaten]
-    E --> F[Debug Info ausgeben]
-    F --> A
+```
+    ┌────────────────┐
+    │  Start loop()  │◄─────────────────────────────────┐
+    └───────┬────────┘                                  │
+            │                                           │
+            ▼                                           │
+    ┌───────────────────┐                               │
+    │ Neue Taste        │                               │
+    │ gedrückt?         │                               │
+    └───────┬───────────┘                               │
+            │                                           │
+       Ja ──┼── Nein                                    │
+            │      │                                    │
+            ▼      │                                    │
+    ┌──────────────────┐                                │
+    │ Zustand          │                                │
+    │ aktualisieren    │                                │
+    └────────┬─────────┘                                │
+             │◄────────┘                                │
+             ▼                                          │
+    ┌──────────────────┐                                │
+    │ Haltepunkte      │                                │
+    │ prüfen           │                                │
+    └────────┬─────────┘                                │
+             ▼                                          │
+    ┌──────────────────┐                                │
+    │ Weichen updaten  │                                │
+    └────────┬─────────┘                                │
+             ▼                                          │
+    ┌──────────────────┐                                │
+    │ Debug Info       │                                │
+    │ ausgeben         │────────────────────────────────┘
+    └──────────────────┘
 ```
 
 Implementierung:
@@ -769,9 +818,10 @@ void Weichensteuerung::update() {
     for (int i = 0; i < 7; i++) {
         if (weichenStatus[i].aktiv) {
             if (currentMillis - weichenStatus[i].startTime >= 1000) {
-                uint8_t pin = weichenStatus[i].abzweig ? 
-                             8 + i * 2 : 9 + i * 2;
-                digitalWrite(pin, HIGH);
+                uint8_t abzweigPin = 10 + i * 2;    // GP10, GP12, ..., GP22
+                uint8_t geradeausPin = 11 + i * 2;  // GP11, GP13, ..., GP23
+                uint8_t pin = weichenStatus[i].abzweig ? abzweigPin : geradeausPin;
+                digitalWrite(pin, LOW);  // Relais deaktivieren
                 weichenStatus[i].aktiv = false;
             }
         }
@@ -882,31 +932,6 @@ void PinConfig::setLED(const char* name, bool state) {
 - Statusüberwachung der I2C-Kommunikation
 - LED-Statusanzeigen für Systemzustände
 
-## 5.5 Zukünftige Erweiterungen
-
-### 5.5.1 Geplante Funktionalitäten
-
-1. **Automatische Zugerkennung**
-   - Sensoren für Gleisbelegung
-   - Positionsverfolgung
-
-2. **Erweiterte Fahrstrassenlogik**
-   - Komplexere Fahrszenarien
-   - Automatische Routenplanung
-
-3. **Benutzeroberfläche**
-   - Web-basiertes Interface
-   - Status-Visualisierung
-
-### 5.5.2 Technische Verbesserungen
-
-1. **Performance-Optimierungen**
-   - Interrupt-basierte Tastererkennung
-   - Optimierte I2C-Kommunikation
-
-2. **Erweiterte Diagnosefunktionen**
-   - Logging-System
-   - Fernwartung
 
 ---
 
