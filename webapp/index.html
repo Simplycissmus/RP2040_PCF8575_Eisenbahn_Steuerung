@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RP2040 Railway Explorer</title>
-  <meta name="description" content="Vollständige interaktive Dokumentation der RP2040 Eisenbahnsteuerung">
+  <title>RP2040 Stellwerk</title>
+  <meta name="description" content="Industrielles Kontrollpanel für die RP2040 Eisenbahnsteuerung">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -13,8 +13,8 @@
   <div id="app">
     <!-- Header -->
     <header class="main-header">
-      <h1>🚂 Railway Control Explorer</h1>
-      <p class="subtitle">Interaktive Dokumentation der RP2040 & PCF8575 Eisenbahnsteuerung</p>
+      <h1>RP2040 Stellwerk</h1>
+      <p class="subtitle">EISENBAHN-STEUERUNGSPANEL // PCF8575 I2C BUS</p>
     </header>
 
     <!-- Tab Navigation -->
@@ -35,7 +35,7 @@
         <div class="overview-grid">
           <!-- Stromversorgung -->
           <div class="info-card power-card">
-            <h3>⚡ Stromversorgung</h3>
+            <h3>STROMVERSORGUNG</h3>
             <div class="power-diagram">
               <div class="power-level">
                 <span class="voltage">USB 5V</span>
@@ -55,7 +55,7 @@
 
           <!-- Hauptkomponenten -->
           <div class="info-card">
-            <h3>🔧 Hauptkomponenten</h3>
+            <h3>HAUPTKOMPONENTEN</h3>
             <ul class="component-list">
               <li><strong>1x RP2040</strong> - Raspberry Pi Pico</li>
               <li><strong>3x PCF8575</strong> - I2C Port-Expander</li>
@@ -67,7 +67,7 @@
 
           <!-- I/O Zusammenfassung -->
           <div class="info-card">
-            <h3>📊 I/O Übersicht</h3>
+            <h3>I/O UBERSICHT</h3>
             <table class="summary-table">
               <tr>
                 <th>Kategorie</th>
@@ -94,7 +94,7 @@
 
           <!-- Systemarchitektur -->
           <div class="info-card full-width">
-            <h3>🏗️ Systemarchitektur</h3>
+            <h3>SYSTEMARCHITEKTUR</h3>
             <div id="architecture-diagram" class="architecture-svg"></div>
           </div>
         </div>
@@ -190,7 +190,7 @@
 
         <!-- Console Simulation -->
         <div class="console-section">
-          <h3>🎛️ Externe Konsole (15V) - Simulation</h3>
+          <h3>EXTERNE KONSOLE (15V) - SIMULATION</h3>
           <p class="section-hint">Diese Elemente werden in der echten Anlage von der separaten Konsole gesteuert und
             sind für den RP2040 unsichtbar.</p>
 
@@ -524,7 +524,7 @@ Impuls beendet → LOW</pre>
 
     <!-- Footer -->
     <footer>
-      <p>© 2025 R. & P. Aeberhard | Version 6.3 | Ein Generationen-übergreifendes Projekt 🚂</p>
+      <p>R. &amp; P. AEBERHARD // VERSION 6.3 // GENERATIONENPROJEKT</p>
     </footer>
   </div>
 

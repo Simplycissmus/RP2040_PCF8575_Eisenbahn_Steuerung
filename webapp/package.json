@@ -1,7 +1,8 @@
 {
-  "name": "webapp",
+  "name": "rp2040-stellwerk",
   "private": true,
-  "version": "0.0.0",
+  "version": "3.0.0",
+  "description": "Industrial Control Panel for RP2040 Railway System",
   "type": "module",
   "scripts": {
     "dev": "vite",

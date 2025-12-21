@@ -1,7 +1,8 @@
 /**
- * Railway Control Explorer - Main Application Logic
- * Version 2.1 - Enhanced with Power Control, Full Stoppoint Simulation, Console
- * 
+ * RP2040 Stellwerk - Industrial Control Panel
+ * Version 3.0 - Retro-Industrial Redesign
+ *
+ * Features: State Machine, Power Control, Stoppoint Simulation, Console
  * Based on: Technische Dokumentation Version 6.3
  */
 
@@ -216,8 +217,8 @@ function setSimLed(ledName, on) {
   if (id) {
     const el = document.getElementById(id);
     if (el) {
-      el.style.background = on ? 'var(--accent-green)' : 'var(--bg-primary)';
-      el.style.boxShadow = on ? '0 0 10px var(--accent-green)' : 'none';
+      el.style.background = on ? 'var(--phosphor-green)' : 'var(--bg-panel-inset)';
+      el.style.boxShadow = on ? '0 0 15px var(--phosphor-green-glow), 0 0 30px var(--phosphor-green-glow)' : 'none';
     }
   }
 }
@@ -345,7 +346,7 @@ function renderConsoleSwitches() {
       <div class="console-switch-label">W${i}</div>
       <div class="console-switch-leds">
         <div class="led green" id="console-sw-up-${i}" title="L_W${i}↑"></div>
-        <div class="led" id="console-sw-straight-${i}" title="L_W${i}→" style="background: var(--accent-blue);"></div>
+        <div class="led" id="console-sw-straight-${i}" title="L_W${i}→" style="background: var(--indicator-blue);"></div>
       </div>
       <div class="console-switch-btns">
         <button class="console-btn" data-sw="${i}" data-dir="up" title="T_W${i}↑">↑</button>
@@ -382,12 +383,12 @@ function updateConsoleSwitchDisplay(swNum) {
 
   if (upEl) {
     upEl.classList.toggle('active', isUp);
-    upEl.style.background = isUp ? 'var(--accent-green)' : 'var(--bg-primary)';
-    upEl.style.boxShadow = isUp ? '0 0 8px var(--accent-green)' : 'none';
+    upEl.style.background = isUp ? 'var(--phosphor-green)' : 'var(--bg-panel-inset)';
+    upEl.style.boxShadow = isUp ? '0 0 12px var(--phosphor-green-glow)' : 'none';
   }
   if (straightEl) {
-    straightEl.style.background = !isUp ? 'var(--accent-blue)' : 'var(--bg-primary)';
-    straightEl.style.boxShadow = !isUp ? '0 0 8px var(--accent-blue)' : 'none';
+    straightEl.style.background = !isUp ? 'var(--indicator-blue)' : 'var(--bg-panel-inset)';
+    straightEl.style.boxShadow = !isUp ? '0 0 12px rgba(0, 212, 255, 0.4)' : 'none';
   }
 }
 
@@ -473,75 +474,100 @@ function renderArchitectureDiagram() {
   const container = document.getElementById('architecture-diagram');
   if (!container) return;
 
+  // Industrial color palette
+  const phosphorGreen = '#39ff14';
+  const amber = '#ffb000';
+  const cyanBlue = '#00d4ff';
+  const metalDark = '#2a2f2c';
+  const textDim = '#8a9a8c';
+  const textBright = '#c4d4c6';
+
   container.innerHTML = `
     <svg width="900" height="450" viewBox="0 0 900 450" style="max-width: 100%;">
       <defs>
         <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(57,255,20,0.03)" stroke-width="1"/>
         </pattern>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+          <feMerge>
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
       </defs>
       <rect width="900" height="450" fill="url(#grid)"/>
-      
-      <rect x="20" y="10" width="860" height="60" rx="8" fill="rgba(230,126,34,0.1)" stroke="#e67e22" stroke-width="1"/>
-      <text x="40" y="35" fill="#e67e22" font-size="12" font-weight="600">STROMVERSORGUNG</text>
-      <text x="200" y="45" fill="#fff" font-size="14" font-family="monospace">USB 5V</text>
-      <text x="340" y="45" fill="#fff" font-size="14">→</text>
-      <text x="380" y="45" fill="#2ecc71" font-size="14" font-weight="600" font-family="monospace">3.3V</text>
-      <text x="600" y="45" fill="#e67e22" font-size="14" font-family="monospace">15V (Konsole)</text>
-      
-      <rect x="350" y="90" width="200" height="120" rx="10" fill="#111820" stroke="#3498db" stroke-width="2"/>
-      <text x="450" y="130" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">RP2040</text>
-      <text x="450" y="150" text-anchor="middle" fill="#8b949e" font-size="11">Raspberry Pi Pico</text>
-      <text x="450" y="175" text-anchor="middle" fill="#3498db" font-size="10" font-family="monospace">24 GPIO + I2C</text>
-      
-      <line x1="450" y1="210" x2="450" y2="280" stroke="#3498db" stroke-width="3" stroke-dasharray="5,3"/>
-      <text x="465" y="245" fill="#3498db" font-size="10" font-family="monospace">I2C</text>
-      <line x1="130" y1="280" x2="770" y2="280" stroke="#3498db" stroke-width="3"/>
-      
+
+      <!-- Power Supply Section -->
+      <rect x="20" y="10" width="860" height="60" rx="4" fill="rgba(255,176,0,0.08)" stroke="${amber}" stroke-width="2"/>
+      <text x="40" y="35" fill="${amber}" font-size="11" font-weight="bold" font-family="Orbitron, monospace" letter-spacing="2">STROMVERSORGUNG</text>
+      <text x="200" y="47" fill="${textBright}" font-size="16" font-family="VT323, monospace">USB 5V</text>
+      <text x="320" y="47" fill="${textDim}" font-size="16">→</text>
+      <text x="360" y="47" fill="${phosphorGreen}" font-size="16" font-weight="bold" font-family="VT323, monospace" filter="url(#glow)">3.3V</text>
+      <text x="580" y="47" fill="${amber}" font-size="16" font-family="VT323, monospace">15V EXTERN</text>
+
+      <!-- RP2040 Main Unit -->
+      <rect x="350" y="90" width="200" height="120" rx="6" fill="#0f1210" stroke="${cyanBlue}" stroke-width="2"/>
+      <rect x="355" y="95" width="190" height="110" rx="4" fill="none" stroke="${metalDark}" stroke-width="1"/>
+      <text x="450" y="125" text-anchor="middle" fill="${cyanBlue}" font-size="18" font-weight="bold" font-family="Orbitron, monospace" filter="url(#glow)">RP2040</text>
+      <text x="450" y="148" text-anchor="middle" fill="${textDim}" font-size="12" font-family="Space Mono, monospace">RASPBERRY PI PICO</text>
+      <text x="450" y="175" text-anchor="middle" fill="${phosphorGreen}" font-size="11" font-family="VT323, monospace">24 GPIO + I2C BUS</text>
+
+      <!-- I2C Bus -->
+      <line x1="450" y1="210" x2="450" y2="280" stroke="${cyanBlue}" stroke-width="3" stroke-dasharray="8,4"/>
+      <text x="470" y="250" fill="${cyanBlue}" font-size="12" font-family="VT323, monospace">I2C</text>
+      <line x1="130" y1="280" x2="770" y2="280" stroke="${cyanBlue}" stroke-width="3"/>
+
+      <!-- PCF8575 @ 0x20 -->
       <g transform="translate(80, 300)">
-        <rect width="150" height="80" rx="8" fill="#111820" stroke="#3498db" stroke-width="1"/>
-        <text x="75" y="25" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">PCF8575</text>
-        <text x="75" y="45" text-anchor="middle" fill="#3498db" font-size="11" font-family="monospace">0x20</text>
-        <text x="75" y="65" text-anchor="middle" fill="#8b949e" font-size="9">T_1A–T_11A</text>
-        <line x1="75" y1="-20" x2="75" y2="0" stroke="#3498db" stroke-width="2"/>
+        <rect width="150" height="80" rx="4" fill="#0f1210" stroke="${cyanBlue}" stroke-width="2"/>
+        <text x="75" y="22" text-anchor="middle" fill="${textBright}" font-size="13" font-weight="bold" font-family="Orbitron, monospace">PCF8575</text>
+        <text x="75" y="45" text-anchor="middle" fill="${cyanBlue}" font-size="14" font-family="VT323, monospace" filter="url(#glow)">0x20</text>
+        <text x="75" y="68" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">T_1A–T_11A</text>
+        <line x1="75" y1="-20" x2="75" y2="0" stroke="${cyanBlue}" stroke-width="2"/>
       </g>
-      
+
+      <!-- PCF8575 @ 0x21 -->
       <g transform="translate(375, 300)">
-        <rect width="150" height="80" rx="8" fill="#111820" stroke="#3498db" stroke-width="1"/>
-        <text x="75" y="25" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">PCF8575</text>
-        <text x="75" y="45" text-anchor="middle" fill="#3498db" font-size="11" font-family="monospace">0x21</text>
-        <text x="75" y="65" text-anchor="middle" fill="#8b949e" font-size="9">T_1B–T_11B</text>
-        <line x1="75" y1="-20" x2="75" y2="0" stroke="#3498db" stroke-width="2"/>
+        <rect width="150" height="80" rx="4" fill="#0f1210" stroke="${cyanBlue}" stroke-width="2"/>
+        <text x="75" y="22" text-anchor="middle" fill="${textBright}" font-size="13" font-weight="bold" font-family="Orbitron, monospace">PCF8575</text>
+        <text x="75" y="45" text-anchor="middle" fill="${cyanBlue}" font-size="14" font-family="VT323, monospace" filter="url(#glow)">0x21</text>
+        <text x="75" y="68" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">T_1B–T_11B</text>
+        <line x1="75" y1="-20" x2="75" y2="0" stroke="${cyanBlue}" stroke-width="2"/>
       </g>
-      
+
+      <!-- PCF8575 @ 0x22 (Output) -->
       <g transform="translate(670, 300)">
-        <rect width="150" height="80" rx="8" fill="#111820" stroke="#2ecc71" stroke-width="1"/>
-        <text x="75" y="25" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">PCF8575</text>
-        <text x="75" y="45" text-anchor="middle" fill="#2ecc71" font-size="11" font-family="monospace">0x22</text>
-        <text x="75" y="65" text-anchor="middle" fill="#8b949e" font-size="9">L_1A–L_11A, L_D1–D4</text>
-        <line x1="75" y1="-20" x2="75" y2="0" stroke="#3498db" stroke-width="2"/>
+        <rect width="150" height="80" rx="4" fill="#0f1210" stroke="${phosphorGreen}" stroke-width="2"/>
+        <text x="75" y="22" text-anchor="middle" fill="${textBright}" font-size="13" font-weight="bold" font-family="Orbitron, monospace">PCF8575</text>
+        <text x="75" y="45" text-anchor="middle" fill="${phosphorGreen}" font-size="14" font-family="VT323, monospace" filter="url(#glow)">0x22</text>
+        <text x="75" y="68" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">L_1A–L_11A, L_D1–D4</text>
+        <line x1="75" y1="-20" x2="75" y2="0" stroke="${cyanBlue}" stroke-width="2"/>
       </g>
-      
+
+      <!-- Input Panel (Buttons) -->
       <g transform="translate(20, 100)">
-        <rect width="120" height="100" rx="6" fill="rgba(241,196,15,0.1)" stroke="#f1c40f" stroke-width="1"/>
-        <text x="60" y="20" text-anchor="middle" fill="#f1c40f" font-size="10" font-weight="600">TASTER</text>
-        <text x="60" y="40" text-anchor="middle" fill="#fff" font-size="9">T_C, T_D</text>
-        <text x="60" y="55" text-anchor="middle" fill="#fff" font-size="9">T_D1–T_D4</text>
-        <text x="60" y="75" text-anchor="middle" fill="#8b949e" font-size="8">6x Input</text>
-        <line x1="120" y1="50" x2="350" y2="130" stroke="#f1c40f" stroke-width="1" stroke-dasharray="3,2"/>
+        <rect width="120" height="100" rx="4" fill="rgba(255,176,0,0.08)" stroke="${amber}" stroke-width="2"/>
+        <text x="60" y="22" text-anchor="middle" fill="${amber}" font-size="10" font-weight="bold" font-family="Orbitron, monospace">TASTER</text>
+        <text x="60" y="42" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">T_C, T_D</text>
+        <text x="60" y="58" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">T_D1–T_D4</text>
+        <text x="60" y="80" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">6x INPUT</text>
+        <line x1="120" y1="50" x2="350" y2="130" stroke="${amber}" stroke-width="1" stroke-dasharray="4,3"/>
       </g>
-      
+
+      <!-- Output Panel (Relays) -->
       <g transform="translate(760, 100)">
-        <rect width="120" height="100" rx="6" fill="rgba(46,204,113,0.1)" stroke="#2ecc71" stroke-width="1"/>
-        <text x="60" y="20" text-anchor="middle" fill="#2ecc71" font-size="10" font-weight="600">RELAIS</text>
-        <text x="60" y="40" text-anchor="middle" fill="#fff" font-size="9">RL1, RL2</text>
-        <text x="60" y="55" text-anchor="middle" fill="#fff" font-size="9">R_W1–R_W7</text>
-        <text x="60" y="75" text-anchor="middle" fill="#8b949e" font-size="8">16x Output</text>
-        <line x1="0" y1="50" x2="-210" y2="130" stroke="#2ecc71" stroke-width="1" stroke-dasharray="3,2"/>
+        <rect width="120" height="100" rx="4" fill="rgba(57,255,20,0.08)" stroke="${phosphorGreen}" stroke-width="2"/>
+        <text x="60" y="22" text-anchor="middle" fill="${phosphorGreen}" font-size="10" font-weight="bold" font-family="Orbitron, monospace">RELAIS</text>
+        <text x="60" y="42" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">RL1, RL2</text>
+        <text x="60" y="58" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">R_W1–R_W7</text>
+        <text x="60" y="80" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">16x OUTPUT</text>
+        <line x1="0" y1="50" x2="-210" y2="130" stroke="${phosphorGreen}" stroke-width="1" stroke-dasharray="4,3"/>
       </g>
-      
-      <rect x="80" y="400" width="740" height="40" rx="6" fill="rgba(230,126,34,0.1)" stroke="#e67e22" stroke-width="1" stroke-dasharray="4,2"/>
-      <text x="450" y="425" text-anchor="middle" fill="#e67e22" font-size="11">EXTERNE KONSOLE (15V): T_W1–W7, L_W1–W7, L_1B–L_11B</text>
+
+      <!-- External Console -->
+      <rect x="80" y="400" width="740" height="40" rx="4" fill="rgba(255,176,0,0.05)" stroke="${amber}" stroke-width="2" stroke-dasharray="6,3"/>
+      <text x="450" y="425" text-anchor="middle" fill="${amber}" font-size="12" font-family="Orbitron, monospace" letter-spacing="1">EXTERNE KONSOLE 15V: T_W1–W7, L_W1–W7, L_1B–L_11B</text>
     </svg>
   `;
 }
@@ -607,7 +633,7 @@ function init() {
   // Initial state
   updatePowerUI();
 
-  console.log('Railway Control Explorer v2.1 initialized');
+  console.log('RP2040 Stellwerk v3.0 // Industrial Control Panel initialized');
 }
 
 document.addEventListener('DOMContentLoaded', init);
