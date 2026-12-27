@@ -23,6 +23,7 @@ public:
     // happens in main loop.
     SystemState handleMainButtons();
 
+    unsigned pressedModeKeys();
     void handleHaltepunktButtons();
 
     const char* getLastButtonPressed() const;

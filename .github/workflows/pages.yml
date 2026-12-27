@@ -18,6 +18,7 @@ jobs:
           persist-credentials: false
       - run: |
           python3 test/rebuild_guide.py
+          python3 test/usb_reference.py
           sh test/bench.sh
           sh test/routes.sh
           node test/matrices.mjs

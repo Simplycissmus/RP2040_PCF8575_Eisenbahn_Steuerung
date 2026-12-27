@@ -9,7 +9,7 @@
 		(at 0.1 10.41 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "8a1bfa6b-fddc-4636-abe5-7d6f7eae1e6f")
+		(uuid "9d895687-8e9e-4f3a-ad01-1595e07f62fa")
 		(effects
 			(font
 				(size 1 1)
@@ -21,7 +21,7 @@
 		(at 0 10.39 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "02570576-a127-49bd-a6b4-2dd64f20202d")
+		(uuid "d00e22a4-2f1b-47c5-823e-a2c52532bbe9")
 		(effects
 			(font
 				(size 1 1)
@@ -33,7 +33,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "793cd13a-7e0b-4e31-8098-f482a7b4b38a")
+		(uuid "68b95eba-685f-4df1-b88b-0bbd70a5f20b")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -44,7 +44,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "acc92cfa-9be7-43c7-90e1-6147b7f0873a")
+		(uuid "5514bfd8-9870-4fc3-b6a2-4a076d5f47ad")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -63,7 +63,7 @@
 			)
 		)
 	)
-	(attr through_hole)
+	(attr through_hole dnp)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -1.33 1.27)
@@ -270,15 +270,4 @@
 		(uuid "61e55174-edb6-4f23-b875-87cec9e2c35d")
 	)
 	(embedded_fonts no)
-	(model "${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x04_P2.54mm_Vertical.step"
-		(offset
-			(xyz 0 0 0)
-		)
-		(scale
-			(xyz 1 1 1)
-		)
-		(rotate
-			(xyz 0 0 0)
-		)
-	)
 )

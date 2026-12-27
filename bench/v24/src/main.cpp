@@ -23,6 +23,9 @@ void loop() {
         return;
     }
 
+#ifdef ARDUINO_ARCH_ESP32
+    Serial.printf("flash=%u PSRAM=%u bytes\n", ESP.getFlashChipSize(), ESP.getPsramSize());
+#endif
     Serial.println("V2.4 bench - address check only at 100 kHz");
     for (uint8_t address : addresses) {
         Wire.beginTransmission(address);

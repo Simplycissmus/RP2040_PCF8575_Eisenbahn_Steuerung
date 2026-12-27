@@ -10,7 +10,7 @@ Look down on the component side with USB-C to the right and the antenna notch at
 - **light** — active low. Use a verified external indicator circuit with current limiting.
 - **drive** — active high logic into an external fail-safe driver only.
 - **reserve** — unused by the application. Leave open.
-- **return** — shared logic ground. J3 and J4 require a separate return.
+- **return** — shared logic ground. Wire the J4 return to J5 pad 2. Reference J3 receivers to J2 pad 4.
 
 ## J1 · Reserve and mode lights
 
@@ -22,7 +22,7 @@ Look down on the component side with USB-C to the right and the antenna notch at
 | **8** `L_D2` · light · U4 · 0x22 · P14 | **7** `L_D1` · light · U4 · 0x22 · P13 |
 | **10** `L_D` · light · U3 · GPIO36 | **9** `L_C` · light · U3 · GPIO35 |
 
-## J2 · J2a · Power
+## J2 · J2a · Power, socket omitted. Solder a fixed lead
 
 | Single row |
 | --- |

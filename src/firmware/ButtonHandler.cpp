@@ -131,3 +131,10 @@ SystemState ButtonHandler::simulateMainButton(const char* name) {
     }
     return s;
 }
+
+unsigned ButtonHandler::pressedModeKeys() {
+    unsigned count = 0;
+    for (auto *key : {&bounceT_C, &bounceT_D, &bounceT_D1, &bounceT_D2, &bounceT_D3, &bounceT_D4})
+        if (key->read() == LOW) ++count;
+    return count;
+}

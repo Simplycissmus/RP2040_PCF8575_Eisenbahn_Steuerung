@@ -9,7 +9,7 @@
 		(at 0 -1.8 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "7053b760-a641-4c90-ad91-d4908f7455c1")
+		(uuid "e9b5df58-ccb0-4141-b7f2-5172ea3f456c")
 		(effects
 			(font
 				(size 1 1)
@@ -20,7 +20,7 @@
 	(property "Value" "SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"
 		(at 0 1.9 0)
 		(layer "F.Fab")
-		(uuid "81f1b2ea-a3e1-4734-aab8-c430b373ba4e")
+		(uuid "48ece99a-9490-4c32-a2e5-fdb7cda8cd45")
 		(effects
 			(font
 				(size 1 1)
@@ -33,7 +33,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "d1728670-3e45-4ad3-8cf6-ce412d06147b")
+		(uuid "0a4119ed-6ac4-4ff0-91e2-cdd179d64391")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -46,7 +46,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "095b9ca7-5381-4206-b7b7-d6c24520ed76")
+		(uuid "4f0b4255-dc4e-4352-91d0-2fc73bc2364c")
 		(effects
 			(font
 				(size 1.27 1.27)

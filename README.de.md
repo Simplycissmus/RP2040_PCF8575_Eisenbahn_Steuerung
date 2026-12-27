@@ -35,6 +35,8 @@ J4, Pad 15 → U1, P02 an 0x20 → ESP32-S3 → U4, P02 an 0x22 → J5, Pad 9 �
 
 ## Selber ausprobieren
 
-Die [Befehle zum Bauen und Testen](README.md#run-it-locally) laufen im Projektverzeichnis. Die eigenständige Firmware für 8 MB Flash ohne PSRAM nutzt die Taster, die serielle Diagnose und die feste Pinbelegung. WLAN, Fernsteuerung, gespeicherte Konfiguration und OTA der privaten Anlage bleiben draussen. Diese Fassung wurde kompiliert und im Modell getestet. Auf die Anlage wurde sie nicht aufgespielt.
+Die [Befehle zum Bauen und Testen](README.md#run-it-locally) laufen im Projektverzeichnis. Der neue Standard `carrier24` ist für das ungebaute [V2.4-Layout](hardware/v2.4/ENGINEERING.md) mit 16 MB Flash und 2 MB Quad-PSRAM gedacht. Die Anwendung wartet auf einen neuen Tastendruck. Das Diagnoseprogramm unter `bench/v24` meldet die Speichergrössen und prüft nur die I²C-Adressen. Die Anlage meines Vaters läuft weiter mit V2.3.
 
-**Beim ersten Test Lasten getrennt lassen.** Die Startsequenz kann zweimal die Grundstellung C anfordern und alle sieben Weichen ansteuern. Die Impulsdauer überwacht die Software. Für Spulen, Relais oder Motoren braucht es externe Treiber. Die Platine führt Logiksignale. [MIT-Lizenz](LICENSE)
+**Achtung beim Nachbau.** Das ältere Ziel `esp32s3` für V2.3 fordert beim Start automatisch C an und kann alle sieben Weichen ansteuern. V2.4 ist ungebaut. Nur eine strombegrenzte 5-V-Schutzkleinspannungsquelle nutzen und ausschliesslich stromlos verbinden. J2 bleibt ohne Buchse. Lasten beim Test getrennt lassen. Die Ausgänge brauchen externe Treiber mit eigener Verriegelung und Zeitbegrenzung.
+
+[MIT-Lizenz](LICENSE) · [Bibliotheken](hardware/v2.4/NOTICE.md)

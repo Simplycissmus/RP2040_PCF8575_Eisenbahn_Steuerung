@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0.225 -6.775 0)
 		(layer "F.SilkS")
-		(uuid "348a7aba-392b-4663-89d3-1e477d3bbab1")
+		(uuid "89e70049-d61b-4651-bfd6-5772b2947812")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "USB_C_Receptacle_HRO_TYPE-C-31-M-12"
 		(at 0 5.1 0)
 		(layer "F.Fab")
-		(uuid "c117afcf-4dea-4565-96c0-922857f11ae9")
+		(uuid "97070100-db14-4cd9-8d93-ce8dd6f83c1a")
 		(effects
 			(font
 				(size 1 1)
@@ -32,7 +32,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "4ca09921-b98f-48b9-893e-96f0145c3c92")
+		(uuid "3bf5929a-eff7-4883-b969-7763a060d78e")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,22 +45,10 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "b1e37a5e-6054-4f5a-b956-42d2c2297ced")
+		(uuid "df27c4d9-fab7-439f-a513-005305bc0008")
 		(effects
 			(font
 				(size 1.27 1.27)
-				(thickness 0.15)
-			)
-		)
-	)
-	(property "MPN" "TYPE-C-31-M-12"
-		(at 0 5.1 0)
-		(layer "F.Fab")
-		(hide yes)
-		(uuid "aec6c2c1-f475-5800-8a9f-62e18c500e15")
-		(effects
-			(font
-				(size 1 1)
 				(thickness 0.15)
 			)
 		)

@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 2.5 180)
 		(layer "F.SilkS")
-		(uuid "6340aedb-912c-464a-9b9b-6312382e43c3")
+		(uuid "3f03bb44-44c9-4ef2-ba15-c7648e5b1fc6")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "D_SMA"
 		(at 0 2.6 180)
 		(layer "F.Fab")
-		(uuid "b4901359-c788-42e1-a6eb-3888b70d8330")
+		(uuid "b6605420-009d-4c86-9b64-c594438045c6")
 		(effects
 			(font
 				(size 1 1)
@@ -32,7 +32,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "f7e02ea8-0938-489c-97a4-75b4df251cb0")
+		(uuid "5e2b8b73-ae28-4d5e-8d13-668d27e82624")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,22 +45,10 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "84a660e6-dffa-4db2-ac41-522f121a931a")
+		(uuid "f322af08-f7c2-4306-acff-5145789efa43")
 		(effects
 			(font
 				(size 1.27 1.27)
-				(thickness 0.15)
-			)
-		)
-	)
-	(property "MPN" "SS14-E3/61T"
-		(at 0 2.6 180)
-		(layer "F.Fab")
-		(hide yes)
-		(uuid "8cd64e13-0be2-5209-9b07-ee41dde98bc0")
-		(effects
-			(font
-				(size 1 1)
 				(thickness 0.15)
 			)
 		)

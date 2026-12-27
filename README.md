@@ -54,15 +54,22 @@ To reproduce the checks, use Python 3, a C++17 compiler, Node.js and PlatformIO.
 python3 test/layout.py         # ROM signals, pads, connector map and parts list
 sh test/routes.sh              # compile the S3 logic and compare all six modes
 node test/matrices.mjs         # exercise the browser tables against firmware
-pio run -e esp32s3             # compile only
+pio run -e carrier24          # V2.4, compile only
+pio run -e esp32s3            # V2.3 only, automatic route at boot
 ```
 
 After reviewing a deliberate change, use `python3 test/layout.py --write` and `sh test/routes.sh --write` to regenerate the affected files. CI checks the generated files before publishing Pages.
 
 ## Firmware scope
 
-The [standalone firmware](src/firmware/) uses the physical buttons, serial diagnostics and the bundled V2.3 pin map. It targets the 8 MB flash configuration without PSRAM. The private installation also has network maintenance features. This distribution omits Wi-Fi, web control, stored overrides and OTA. It builds independently and has not been flashed to the installed board.
+The [standalone firmware](src/firmware/) uses physical buttons and serial diagnostics. Network maintenance and OTA are outside this distribution. Both targets build separately and share the pin map. The installed controller has not been reflashed.
 
-**Keep loads disconnected during bring-up.** Boot commands mode C and can pulse all seven turnouts, including when the lamp test finishes. The one-second timeout is serviced in software. The PCB exposes logic signals and requires suitable external drivers. Do not connect a coil, motor or track power to a GPIO. This hobby project has no railway safety function.
+| Target | Hardware | Startup |
+| --- | --- | --- |
+| `carrier24` (default) | Unbuilt [V2.4 RC1](hardware/v2.4/ENGINEERING.md), 16 MB flash and 2 MB Quad PSRAM | Waits for a fresh press after release |
+| `esp32s3` | V2.3, 8 MB flash, no PSRAM | **Automatically requests C and can pulse all seven turnouts** |
+| `bench-v24` under [bench/v24](bench/v24/) | V2.4 only | Memory report and address probes only |
 
-[MIT licence](LICENSE) · [Design review and part index](hardware/REVIEW.md) · [Project notebook](https://aeberhard.ai/)
+**Keep loads disconnected during bring-up.** V2.4 requires one current-limited 5 V SELV supply, no hot plugging and a captive lead in place of the J2 socket. External fail-safe drivers and independent pulse limits are mandatory. Never connect track power, coils, motors or relays to the logic outputs. This hobby project has no railway safety function.
+
+[MIT licence](LICENSE) · [Library licences](hardware/v2.4/NOTICE.md) · [Design review and part index](hardware/REVIEW.md) · [Project notebook](https://aeberhard.ai/)

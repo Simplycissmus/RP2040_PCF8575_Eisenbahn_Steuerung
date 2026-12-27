@@ -7,10 +7,10 @@
 	(descr "2.4 GHz Wi-Fi and Bluetooth module  https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf")
 	(tags "2.4 GHz Wi-Fi and Bluetooth module")
 	(property "Reference" "REF**"
-		(at -10.5 11.4 90)
+		(at -15 16.4 180)
 		(unlocked yes)
 		(layer "F.SilkS")
-		(uuid "4f257576-f7c7-4a1c-915d-4a0d8d1409ea")
+		(uuid "e6f8b252-0453-4d52-9b0e-e50279ec8034")
 		(effects
 			(font
 				(size 1 1)
@@ -23,7 +23,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "879274cf-9da9-4431-9258-0e980426d8d2")
+		(uuid "1c9bc2fd-03ea-4c22-80f3-3fc50b5a1366")
 		(effects
 			(font
 				(size 1 1)
@@ -36,7 +36,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "84882ffd-1477-41b1-8ba0-779acdd5c88c")
+		(uuid "0caa76b9-9264-44c3-95a6-16d9adf6009d")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -49,23 +49,10 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "4db1bac0-af78-4a87-ae45-d8f705533d20")
+		(uuid "49ede81e-1fcd-4f0b-a7d6-a021c10e771d")
 		(effects
 			(font
 				(size 1.27 1.27)
-				(thickness 0.15)
-			)
-		)
-	)
-	(property "MPN" "ESP32-S3-WROOM-1-N8"
-		(at 0 14.6 0)
-		(unlocked yes)
-		(layer "F.Fab")
-		(hide yes)
-		(uuid "73baebbc-4715-51dd-9d31-f0469b285572")
-		(effects
-			(font
-				(size 1 1)
 				(thickness 0.15)
 			)
 		)
@@ -115,7 +102,7 @@
 	)
 	(fp_poly
 		(pts
-			(xy -9.2 -6.025) (xy -9.7 -6.025) (xy -9.2 -6.525) (xy -9.2 -6.025)
+			(xy -9.95 -5.675) (xy -10.45 -5.675) (xy -9.95 -6.175) (xy -9.95 -5.675)
 		)
 		(stroke
 			(width 0.12)

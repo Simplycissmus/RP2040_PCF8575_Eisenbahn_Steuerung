@@ -1,0 +1,24 @@
+{
+  "name": "Stellwerk V2.4 (ESP32-S3-WROOM-1-N16R2, 16 MB flash, 2 MB Quad PSRAM)",
+  "vendor": "aeberhard.ai",
+  "url": "https://github.com/Simplycissmus/model-railway-controller/tree/main/hardware/v2.4",
+  "frameworks": ["arduino"],
+  "build": {
+    "mcu": "esp32s3",
+    "core": "esp32",
+    "variant": "esp32s3",
+    "f_cpu": "240000000L",
+    "f_flash": "80000000L",
+    "flash_mode": "qio",
+    "arduino": {"ldscript": "esp32s3_out.ld", "memory_type": "qio_qspi"},
+    "hwids": [["0x303A","0x1001"]],
+    "extra_flags": ["-DARDUINO_ESP32S3_DEV", "-DARDUINO_RUNNING_CORE=1", "-DARDUINO_EVENT_RUNNING_CORE=1"]
+  },
+  "upload": {
+    "flash_size": "16MB",
+    "maximum_size": 16777216,
+    "maximum_ram_size": 327680,
+    "require_upload_port": true,
+    "speed": 460800
+  }
+}

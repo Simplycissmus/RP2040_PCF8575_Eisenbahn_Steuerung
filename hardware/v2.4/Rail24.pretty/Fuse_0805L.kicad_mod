@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 -1.65 180)
 		(layer "F.SilkS")
-		(uuid "c7ae0fd4-9c05-4761-b613-10f250bca7fc")
+		(uuid "f4347dcc-38c1-41a0-a10a-68bfb646ea40")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "Fuse_0805L"
 		(at 0 0 180)
 		(layer "F.Fab")
-		(uuid "05b8adda-eac9-4a0e-b10f-1378a175249a")
+		(uuid "6a0d5e6a-2237-46e8-822b-4978874585f4")
 		(effects
 			(font
 				(size 1 1)
@@ -31,7 +31,7 @@
 		(at 0 0 180)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "5b6bdd8a-1109-4f56-a712-a047f51c1a65")
+		(uuid "01f9aef4-9f66-46ba-aaef-4875901b5dac")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -42,22 +42,10 @@
 		(at 0 0 180)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "d5bf7a5d-7e93-4cf5-b0f6-adc9dbc6420c")
+		(uuid "0e636237-42d4-441d-afe3-15bfcd339f9d")
 		(effects
 			(font
 				(size 1.27 1.27)
-			)
-		)
-	)
-	(property "MPN" "0805L075WR"
-		(at 0 0 180)
-		(layer "F.Fab")
-		(hide yes)
-		(uuid "5a8bb5b3-ea4a-500b-aeef-303eff901e50")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
 			)
 		)
 	)

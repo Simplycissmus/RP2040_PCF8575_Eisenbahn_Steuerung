@@ -1497,3 +1497,4 @@ button:focus-visible, a:focus-visible, .scroll-table:focus-visible { outline:3px
  .tab-nav {flex-wrap:wrap;}
  .tab-btn {flex:1 1 42%;}
 }
+@media(max-width:460px) { .study-figure button { font-size:12px; padding:0 6px; } }

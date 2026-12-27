@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 -2.5 0)
 		(layer "F.SilkS")
-		(uuid "76c0daf6-12f9-472e-9f8f-26288f18b37e")
+		(uuid "f04377d1-b04f-4971-8e96-7aa143a63cfb")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "SW_SPST_B3U-1000P"
 		(at 0 2.5 0)
 		(layer "F.Fab")
-		(uuid "05350278-5015-443a-9f85-7ec30287b6de")
+		(uuid "fab55ad9-7f92-46f4-b1fc-c0884147fdb1")
 		(effects
 			(font
 				(size 1 1)
@@ -32,7 +32,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "28b3d11f-ffb4-4aa3-83de-8b6117a1e679")
+		(uuid "3b319946-e6df-4f4b-8e9b-198fcbd26e94")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,22 +45,10 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "0d36fa9e-6ffa-4d71-8926-0e8745008031")
+		(uuid "954d78c9-be47-472a-bd24-6e139cbcb9f7")
 		(effects
 			(font
 				(size 1.27 1.27)
-				(thickness 0.15)
-			)
-		)
-	)
-	(property "MPN" "B3U-1000P"
-		(at 0 2.5 0)
-		(layer "F.Fab")
-		(hide yes)
-		(uuid "2bebc0c8-e9bd-507a-bc2c-3952ff770f73")
-		(effects
-			(font
-				(size 1 1)
 				(thickness 0.15)
 			)
 		)

@@ -31,16 +31,18 @@
       }
     },
     "U3": {
-      "mpn": "ESP32-S3-WROOM-1-N8",
-      "role": "Controller, N8 without PSRAM",
+      "mpn": "ESP32-S3-WROOM-1-N16R2",
+      "role": "Controller, N16R2 Quad PSRAM",
       "expected_nets": {
         "1": "/GND",
         "2": "/+3V3",
         "3": "/EN",
-        "13": "/USB_DM",
-        "14": "/USB_DP",
+        "13": "/USB_DM_MCU",
+        "14": "/USB_DP_MCU",
         "40": "/GND",
         "41": "/GND",
+        "36": "/RXD0",
+        "37": "/TXD0",
         "12": "/SDA",
         "17": "/SCL",
         "27": "/BOOT"
@@ -72,11 +74,11 @@
       "mpn": "SS14-E3/61T",
       "role": "Schottky input OR",
       "topology": "power_or_diode",
-      "input_net": "/USB_AFTER_F1",
+      "input_net": "/USB_RAMP",
       "output_net": "/VIN_OR",
       "expected_nets": {
         "1": "/VIN_OR",
-        "2": "/USB_AFTER_F1"
+        "2": "/USB_RAMP"
       }
     },
     "D2": {
@@ -112,7 +114,7 @@
       }
     },
     "LED5": {
-      "mpn": "LED_Generic_0805",
+      "mpn": "APT2012LZGCK",
       "role": "3V3 status lamp",
       "topology": "led_indicator",
       "high_net": "/+3V3",
@@ -123,7 +125,7 @@
       }
     },
     "R5": {
-      "mpn": "R_1k_0805",
+      "mpn": "0805W8F1001T5E",
       "role": "R5",
       "expected_nets": {
         "1": "/LED5_K",
@@ -131,7 +133,7 @@
       }
     },
     "R_CC1": {
-      "mpn": "R_5k1_0805",
+      "mpn": "0805W8F5101T5E",
       "role": "Filter or bias, see schematic",
       "expected_nets": {
         "1": "/USB_CC1",
@@ -139,7 +141,7 @@
       }
     },
     "R_CC2": {
-      "mpn": "R_5k1_0805",
+      "mpn": "0805W8F5101T5E",
       "role": "Filter or bias, see schematic",
       "expected_nets": {
         "1": "/USB_CC2",
@@ -171,7 +173,7 @@
       }
     },
     "C5": {
-      "mpn": "C_22uF_0805",
+      "mpn": "CL21A226MAQNNNE",
       "role": "Filter or bias, see schematic",
       "expected_nets": {
         "1": "/VIN_OR",
@@ -179,11 +181,33 @@
       }
     },
     "C6": {
-      "mpn": "C_10uF_0805",
+      "mpn": "CL21A106KAYNNNE",
       "role": "Filter or bias, see schematic",
       "expected_nets": {
         "1": "/+3V3",
         "2": "/GND"
+      }
+    },
+    "U5": {
+      "mpn": "TPS22919DCKR",
+      "role": "Input slew control",
+      "expected_nets": {
+        "1": "/USB_AFTER_F1",
+        "2": "/GND",
+        "3": "/USB_AFTER_F1",
+        "6": "/USB_RAMP"
+      }
+    },
+    "U6": {
+      "mpn": "USBLC6-2SC6",
+      "role": "Data line ESD",
+      "expected_nets": {
+        "1": "/USB_DM",
+        "2": "/GND",
+        "3": "/USB_DP",
+        "4": "/USB_DP",
+        "5": "/VBUS_RAW",
+        "6": "/USB_DM"
       }
     }
   }

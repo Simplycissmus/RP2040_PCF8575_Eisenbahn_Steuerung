@@ -30,7 +30,7 @@ def load(text):
 old = load(Path('hardware/CarrierBoardV2.kicad_pcb').read_text())
 pcb = Path('hardware/v2.4/CarrierBoardV24.kicad_pcb').read_text()
 new = load(pcb)
-assert len(old)==54 and len(new)==49
+assert len(old)==54 and len(new)==77
 mapping = {'J1':'J1','J2a':'J2','J3b':'J3','J4':'J4','J5':'J5','J6':'J6',
            'J_BRK':'J7','J_USB1':'J_USB1','MH1':'MH1','MH2':'MH2'}
 def pads(item):
@@ -56,13 +56,16 @@ for a,b in mapping.items():
 assert total==76
 for ref in ('U1','U2','U3','U4'):
     for pin, net in pads(old[ref]).items():
-        if ref=='U3' and pin in ('26','36','37') or net.startswith('uncon_'):
+        if ref == 'U3' and pin in ('13','14','36','37'):
+            assert pads(new[ref])[pin] == {'13':'/USB_DM_MCU','14':'/USB_DP_MCU',
+                                           '36':'/RXD0','37':'/TXD0'}[pin]
+        elif (ref=='U3' and pin=='26') or net.startswith('uncon_'):
             assert pads(new[ref])[pin].startswith('unconnected-')
         else:
             assert net==pads(new[ref])[pin], (ref,pin)
 assert pads(new['VR1'])=={'1':'/GND','2':'/+3V3','3':'/VIN_OR'}
 for i,name in enumerate(['USB_AFTER_F1','J2A_AFTER_F2'],1):
-    assert pads(new['D'+str(i)])=={'1':'/VIN_OR','2':'/'+name}
+    assert pads(new['D'+str(i)])=={'1':'/VIN_OR','2':'/USB_RAMP' if i==1 else '/'+name}
     assert pads(new['F'+str(i)])=={'1':['/VBUS_RAW','/J2A_RAW'][i-1],'2':'/'+name}
 for n in range(8,13):
     assert pads(new['C'+str(n)])=={'1':'/+3V3','2':'/GND'}
@@ -71,7 +74,31 @@ edges = re.findall(r'\n\t\(gr_(?:line|arc)\n(.*?)\n\t\)',pcb,re.S)
 assert len(edges)==10 and all(field(e,'layer')=='Edge.Cuts' for e in edges)
 coords = Counter(field(e,k) for e in edges for k in ('start','end'))
 assert set(coords.values())=={2}
-assert set(coords)=={'50 95','240 95','240 135','146.25 135','146.25 128.75',
-                     '145.25 127.75','125.25 127.75','124.25 128.75','124.25 135','50 135'}
+assert set(coords)=={'50 95','240 95','240 135','146.25 135','146.25 128.45',
+                     '145.25 127.45','125.25 127.45','124.25 128.45','124.25 135','50 135'}
 assert pcb.count('(filled_polygon')>=3
 print('V2.4 matches all 76 J1-J6 contacts, connector geometry, mounting holes and active controller nets.')
+
+def contacts(ref, *expected):
+    actual = pads(new[ref])
+    assert len(actual) == len(expected)
+    for i, net in enumerate(expected, 1):
+        value = actual[str(i)]
+        assert (value == '/' + net if net else value.startswith('unconnected-')), (ref,i,value)
+
+contacts('U5','USB_AFTER_F1','GND','USB_AFTER_F1',None,None,'USB_RAMP')
+contacts('U6','USB_DM','GND','USB_DP','USB_DP','VBUS_RAW','USB_DM')
+contacts('C13','USB_AFTER_F1','GND')
+contacts('C14','J2A_AFTER_F2','GND')
+contacts('TP9','RXD0')
+contacts('TP10','TXD0')
+contacts('SW2','BOOT','GND')
+contacts('R24','USB_DP_MCU','USB_DP')
+contacts('R25','USB_DM_MCU','USB_DM')
+expected = [f'W{i}_{direction}' for i in [7,6,5,4,3,2,1,11] for direction in ['UP','STR']]
+for i, signal in enumerate(expected + ['RL1','RL2'], 6):
+    contacts('R'+str(i),signal,'GND')
+assert 'ESP32-S3-WROOM-1-N16R2' in pcb
+j2 = next(f for f in pcb.split('\n\t(footprint "') if '(property "Reference" "J2"' in f)
+assert '(attr through_hole dnp)' in j2.split('\n\t)')[0]
+print('USB protection, bias, UART pads, boot switch and vacant J2 checked.')

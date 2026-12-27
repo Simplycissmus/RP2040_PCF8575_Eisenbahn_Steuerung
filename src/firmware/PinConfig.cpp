@@ -3,6 +3,7 @@
 // The standalone build loads pins_config_embedded.cpp, checked against the PCB by test/layout.py.
 
 #include "PinConfig.h"
+#include "PulseCutoff.h"
 #include <ArduinoJson.h>
 #include <string.h>
 #include <pgmspace.h>
@@ -294,6 +295,12 @@ void PinConfig::setOutput(const char* name, bool state) {
         return;
     }
     if (p->deviceType == DeviceType::ESP32_GPIO) {
+#ifdef CARRIER24
+        if (p->group == PinGroup::SWITCHES) {
+            cutoff.write(p->number, state);
+            return;
+        }
+#endif
         digitalWrite(p->number, state ? HIGH : LOW);
     } else {
         // Generic expander output (not used by current logic, but keep symmetric)

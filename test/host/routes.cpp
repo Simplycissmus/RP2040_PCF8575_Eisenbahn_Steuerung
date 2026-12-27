@@ -1,3 +1,4 @@
+#include "RouteGate.h"
 #include "StateManager.h"
 #include "Weichensteuerung.h"
 #include "Haltepunktsteuerung.h"
@@ -5,6 +6,25 @@
 #include <cassert>
 
 int main() {
+    RouteGate gate;
+    assert(!gate.accept(0, false, true));      // held during reset
+    assert(!gate.accept(100, true, false));    // release arms
+    assert(!gate.accept(110, false, false));   // ambiguous combination
+    assert(!gate.accept(120, false, true));    // still held
+    assert(!gate.accept(130, true, false));
+    assert(gate.accept(140, false, true));
+    assert(!gate.accept(500, true, false));
+    assert(!gate.accept(510, false, true));    // no pulse extension
+    assert(!gate.accept(1390, false, true));   // no delayed execution
+    assert(!gate.accept(1391, true, false));
+    assert(gate.accept(1392, false, true));
+    assert(!gate.accept(UINT32_MAX-100, true, false));
+    assert(gate.accept(UINT32_MAX-90, false, true));
+    assert(!gate.accept(30, true, false));
+    assert(!gate.accept(40, false, true));
+    assert(!gate.accept(1200, true, false));
+    assert(gate.accept(1201, false, true));
+
     Weichensteuerung turnouts;
     Haltepunktsteuerung stops;
     StateManager controller(turnouts, stops);

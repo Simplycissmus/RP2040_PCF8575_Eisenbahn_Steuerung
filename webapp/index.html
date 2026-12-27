@@ -209,7 +209,7 @@
       <!-- TAB 4: Matrizen -->
       <section id="study" class="tab-panel">
         <div class="study-head">
-          <span data-de="V2.4 · ENTWURF · UNGEBAUT">V2.4 · DESIGN STUDY · UNBUILT</span>
+          <span data-de="V2.4 RC1 · UNGEBAUT">V2.4 RC1 · UNBUILT</span>
           <h2 data-de="Ein Stück weniger Platine">A little less board</h2>
           <p data-de="Mein Vater fährt mit V2.3. Für eine nächste Version wollte ich wissen, was sich verbessern lässt, ohne einen einzigen der sechs Kabelstecker zu verschieben.">My father’s trains run on V2.3. For a second pass, I wondered how much I could improve without moving a single one of the six cable headers.</p>
         </div>
@@ -217,18 +217,20 @@
           <div role="group" aria-label="Board rendering" data-de-aria-label="Platinenansicht">
             <button type="button" data-render="bare" aria-pressed="true" data-de="Leiterplatte">Bare board</button>
             <button type="button" data-render="parts" aria-pressed="false" data-de="Mit Bauteilen">With parts</button>
+            <button type="button" data-render="rear" aria-pressed="false" data-de="Rückseite">Back</button>
           </div>
+          <img id="rear" width="2380" height="710" hidden src="./carrier-v24-back.png" alt="Rear of V2.4 with pull-downs beside the turnout header" data-de-alt="V2.4 von hinten mit den Widerständen an der Weichenleiste">
           <img id="bare" width="2380" height="710" src="./carrier-v24-bare.png" alt="Bare V2.4 board with an open notch in its lower edge, just left of centre" data-de-alt="Unbestückte V2.4 mit offenem Ausschnitt an der Unterkante, knapp links der Mitte">
           <img id="parts" width="2380" height="710" hidden src="./carrier-v24.png" alt="Illustrative KiCad rendering with the ESP32-S3 antenna over the opening" data-de-alt="KiCad-Modell mit der ESP32-S3-Antenne über der Aussparung">
           <figcaption data-de="KiCad-Modell · 190 × 40 mm · Einzelne 3D-Modelle fehlen, etwa USB-C.">KiCad rendering · 190 × 40 mm · Some 3D models, including USB-C, are omitted.</figcaption>
         </figure>
         <div class="study-notes">
-          <article><h3 data-de="22 × 7,25 mm Luft">22 × 7.25 mm of air</h3>
+          <article><h3 data-de="22 × 7,55 mm Luft">22 × 7.55 mm of air</h3>
             <p data-de="An der Unterkante, knapp links der Mitte, fehlt ein Stück. Blende die Bauteile ein. Die Antenne liegt genau über dieser Öffnung. Im alten Layout liefen dort zwei Leiterbahnen.">Look just left of centre on the bottom edge. Switch on the parts and the antenna sits over the gap. Two traces used to cross this area.</p></article>
           <article><h3 data-de="76 Kontakte bleiben">76 contacts stay put</h3>
-            <p data-de="Ein Test vergleicht jeden Kontakt von J1 bis J6 mit der eingesetzten Platine. Die Zusatzleiste ist ein Sonderfall. Ihr erster Pin bleibt frei, weil GPIO19 zu USB gehört.">A test compares every contact on J1 through J6 with the installed board. The auxiliary header is a separate case. Its first pin stays disconnected because GPIO19 belongs to USB.</p></article>
-          <article><h3 data-de="Noch auf dem Papier">Still on paper</h3>
-            <p data-de="Schaltplan und Layout stimmen jetzt überein. Ob Funk, Stromversorgung und die externen Treiber am echten Stellpult zusammenspielen, ist offen. V2.4 ist kein Bauplan zum Nachbauen.">The schematic and layout now agree. Radio performance, power margins and the external drivers still need testing at a real desk. V2.4 has no build approval.</p></article>
+            <p data-de="J1 bis J6 behalten ihre Lötpunkte. Bei J2 würde ich die Zuleitung heute fest anlöten. Ein versetzter Stecker könnte sonst 5 V auf die 3,3-V-Leitung geben.">J1 through J6 keep their pads. Today I’d solder a fixed lead at J2. Moving a plug by one pin could put 5 V on the 3.3 V rail.</p></article>
+          <article><h3 data-de="Erst auf Tastendruck">Wait for the click</h3>
+            <p data-de="Der N16R2 hat 16 MB Flash und 2 MB PSRAM. Wichtiger ist mir hier, dass nach einem Neustart erst ein Tastendruck eine Fahrstrasse auslöst. V2.4 ist noch ungebaut.">The N16R2 has 16 MB of flash and 2 MB of PSRAM. My favourite change is that the new firmware waits for a button press before setting a route after a restart. V2.4 is unbuilt.</p></article>
         </div>
         <div class="study-links">
           <a href="https://github.com/Simplycissmus/model-railway-controller/tree/main/hardware/v2.4" data-de="KiCad und Prüfbericht ↗">KiCad files and review ↗</a>

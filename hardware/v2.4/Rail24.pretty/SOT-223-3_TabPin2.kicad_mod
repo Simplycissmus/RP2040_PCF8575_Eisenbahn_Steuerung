@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 -4.5 0)
 		(layer "F.SilkS")
-		(uuid "d9ae18f5-17c5-41a9-a12e-1677ae76f266")
+		(uuid "b0b86d1d-9456-4cbc-be87-b1318d7065a5")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "SOT-223-3_TabPin2"
 		(at -0.06 -5.19 0)
 		(layer "F.Fab")
-		(uuid "d3a16b9f-b4d7-48eb-9cce-258fc8fbdd37")
+		(uuid "af988cb7-7316-4e0f-b4b2-c44629793437")
 		(effects
 			(font
 				(size 1 1)
@@ -32,7 +32,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "44bb768b-9983-4c10-aad9-bc7f22a0ee5e")
+		(uuid "17b56150-892b-443a-830a-4373fdf90211")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,22 +45,10 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "0e9cee20-4967-4d22-866a-af6189894b5c")
+		(uuid "4e35c0ea-201a-4ce2-b073-efda180fe360")
 		(effects
 			(font
 				(size 1.27 1.27)
-				(thickness 0.15)
-			)
-		)
-	)
-	(property "MPN" "AP7361C-33ER-13"
-		(at -0.06 -5.19 0)
-		(layer "F.Fab")
-		(hide yes)
-		(uuid "9a8376db-590f-5c25-af06-1937d87c3d85")
-		(effects
-			(font
-				(size 1 1)
 				(thickness 0.15)
 			)
 		)

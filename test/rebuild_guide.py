@@ -37,9 +37,9 @@ lines = ['# V2.4 cable map', '',
          '- **light** — active low. Use a verified external indicator circuit with current limiting.',
          '- **drive** — active high logic into an external fail-safe driver only.',
          '- **reserve** — unused by the application. Leave open.',
-         '- **return** — shared logic ground. J3 and J4 require a separate return.', '']
+         '- **return** — shared logic ground. Wire the J4 return to J5 pad 2. Reference J3 receivers to J2 pad 4.', '']
 seen = []
-for ref, title in [('J1','Reserve and mode lights'), ('J2','J2a · Power'), ('J3','J3b · Relay logic'),
+for ref, title in [('J1','Reserve and mode lights'), ('J2','J2a · Power, socket omitted. Solder a fixed lead'), ('J3','J3b · Relay logic'),
                    ('J4','Stop keys'), ('J5','Stop lights and keys'), ('J6','Turnout logic'),
                    ('J7','J_BRK · Auxiliary')]:
     at, layer, pads = study['new'][ref]
@@ -91,8 +91,7 @@ for row in (folder / 'BUILD.md').read_text().splitlines():
         found.add(ref)
         assert ' '.join(parts[ref]['Value'].split()) == value, ref
         assert (side == 'back') == (study['new'][ref][1] == 'B.Cu'), ref
-        if 'MPN' in parts[ref]:
-            assert candidate == parts[ref]['MPN'], ref
-assert found == set(parts) - {'JP1','MH1','MH2',*(f'TP{i}' for i in range(1,9))}
-assert len(found) == 38
-print('Checked 38 component positions, side, values and existing manufacturer codes.')
+        assert candidate and candidate == parts[ref]['MPN'], ref
+assert found == set(parts) - {'JP1','MH1','MH2','MH3',*(f'TP{i}' for i in range(1,11))}
+assert len(found) == 63
+print('Checked 63 component positions including vacant J2, side, values and existing manufacturer codes.')
