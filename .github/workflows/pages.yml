@@ -17,8 +17,8 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          python3 test/layout.py
-          python3 test/v24.py
+          python3 test/rebuild_guide.py
+          sh test/bench.sh
           sh test/routes.sh
           node test/matrices.mjs
           mkdir site

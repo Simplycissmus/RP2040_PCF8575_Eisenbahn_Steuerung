@@ -2,6 +2,8 @@
 
 **Unbuilt design study** · [Toggle the parts](https://simplycissmus.github.io/model-railway-controller/#study) · [Schematic PDF](CarrierBoardV24.pdf) · [KiCad project](CarrierBoardV24.kicad_pro) · [Checks and file hashes](validation.json)
 
+[Rebuild guide and component choices](BUILD.md) · [Cable map for all 79 contacts](WIRING.md) · [Separate bench check](BUILD.md#bench-plan-after-design-review)
+
 The first time I drew this board, I was trying to get rid of loose wires under my father’s control desk. Those cables now have a home. My rule for the redraw was simple. Leave them there.
 
 [![The bottom edge opens under the ESP32-S3 antenna](../../webapp/carrier-v24-bare.png)](https://simplycissmus.github.io/model-railway-controller/#study)

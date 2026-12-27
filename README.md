@@ -17,6 +17,8 @@ I used a Raspberry Pi Pico to test whether one button could set an entire route.
 
 I’d start by taking a piece out. The **unbuilt V2.4** leaves an opening under the antenna and keeps all 76 cable contacts in place. [Switch between the bare board and the parts](https://simplycissmus.github.io/model-railway-controller/#study) or [open the KiCad study and its limits](hardware/v2.4/).
 
+**Exploring a rebuild?** Start with the [parts and bench guide](hardware/v2.4/BUILD.md) and [connector map](hardware/v2.4/WIRING.md). The [bench program](bench/v24/) checks three I²C addresses without calling the turnout logic. The external drivers and field wiring need their own design.
+
 ## Who turned the light red?
 
 <img src="webapp/desk.jpg" alt="My father’s control desk with the track diagram on the left and the buttons on the right" width="640">
