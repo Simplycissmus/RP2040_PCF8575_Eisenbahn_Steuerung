@@ -35,10 +35,10 @@
     --indicator-blue-dim: #005566;
 
     /* Text Colors */
-    --text-label: #8a9a8c;
+    --text-label: #aabeb0;
     --text-value: #c4d4c6;
     --text-bright: #e8f5e9;
-    --text-engraved: #566058;
+    --text-engraved: #a5b6aa;
 
     /* CRT Effect Colors */
     --crt-line: rgba(0, 0, 0, 0.03);
@@ -1439,3 +1439,8 @@ button:focus-visible, a:focus-visible, .scroll-table:focus-visible { outline:3px
 @media(prefers-reduced-motion:reduce) {
  *,*::before,*::after {animation:none!important; transition:none!important;}
 }
+
+.languages { display:flex;justify-content:center;gap:6px;margin-top:12px; }
+.languages button { font:14px monospace;color:var(--text-bright);padding:8px 14px;min-height:38px;cursor:pointer;background:var(--bg-bezel);border:1px solid var(--metal-light);border-radius:4px; }
+.languages button[aria-pressed=true] { color:var(--amber);border-color:currentColor; }
+.languages button:focus-visible { outline:2px solid var(--phosphor-green);outline-offset:2px; }

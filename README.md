@@ -1,57 +1,60 @@
-# Ein Stellwerk für die Modellbahn meines Vaters
+# A signal box for my father’s model railway
 
-Mein Vater hat seine Modellbahn mit Schaltern und Relais aufgebaut. Ich wollte, dass er mit einer einzigen Taste eine ganze Fahrstrasse stellen kann. Dafür habe ich die Steuerung für den RP2040 und einen Simulator geschrieben. Im Browser sieht man, was unter der Anlage hinter den Kabeln verschwindet.
+**English** · [Deutsch](README.de.md)
 
-**[Stellwerk ausprobieren](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/)** · [Firmware](src/) · [Schaltlogik im Test](test/matrices.mjs)
+My father built his model railway with switches and relays. I wanted him to be able to set an entire route with a single button. He kept his switches. I wrote the RP2040 firmware and a simulator that lets you see what usually happens under the layout.
 
-*An RP2040 controller for my father's model railway. Try the seven turnouts and eleven stop points in your browser. The simulator works offline and never connects to the layout.*
+**[Try the control desk in your browser](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/)** · [Firmware](src/) · [Route tests](test/matrices.mjs)
 
-![Stellwerk mit Fahrstrasse D4 und manuell freigegebenem Haltepunkt 3](docs/stellwerk.png)
+[![The signal box with route D4 selected and stop point 3 manually set to clear](docs/signal-box.png)](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/)
 
-## Eine Fahrt in drei Tastendrücken
+## Three button presses
 
-1. **Einschalten** bringt das Stellwerk in die Grundstellung C. Nur W6 steht auf Abzweig.
-2. **D2** stellt die erste Fahrstrasse für diesen Vergleich. Schau auf W2, W6 und W7.
-3. **D4** schaltet genau diese drei Weichen um. Die anderen vier bleiben stehen.
+1. **Switch on.** The desk starts in mode C. Only turnout W6 takes the diverging track.
+2. **Select D2.** Look at W2, W6 and W7.
+3. **Select D4.** Those three turnouts change position. The other four stay put.
 
-Für einen zweiten Versuch gib Haltepunkt 3 mit der A-Taste frei. Wechsle zwischen D1 und D4. Der Haltepunkt bleibt grün, bis du ihn mit B auf Halt stellst oder mit C oder D die entsprechende Grundbelegung lädst. Die Taste D heisst im Code `T_OP`.
+Now press **A** at stop point 3 to set it to clear. Switch between D1 and D4. The light stays green until you press **B** for stop or load a preset with C or D. The operating mode button D is labelled `T_OP` on the desk.
 
-Der Simulator zeigt die angeforderten Stellungen. Eine klemmende Weiche oder einen Zug auf dem Gleis könnte er nicht erkennen. Die separate Konsole ist nur zur Orientierung eingezeichnet.
+That last detail caught me out. The first simulator reset the lights on every route change. The firmware preserves manual settings. The [regression test](test/matrices.mjs) now checks that behaviour.
 
-## Von der Taste zum Relais
+The simulator runs entirely in your browser. It shows commanded positions and has no connection to the railway. It cannot detect a jammed turnout or an occupied track. The separate console is simulated so you can see how its controls relate to the desk.
 
-Der [StateManager](src/StateManager.cpp) wählt die Betriebsart. Die [Weichensteuerung](src/Weichensteuerung.cpp) setzt die Fahrstrasse mit Relaisimpulsen. Die [Haltepunktsteuerung](src/Haltepunktsteuerung.cpp) verwaltet die elf Tasterpaare und ihre Anzeigen.
+## From a button to a relay
 
-| Zuordnung im Quellcode | Aufgabe |
+The [state manager](src/StateManager.cpp) selects the mode. The [turnout controller](src/Weichensteuerung.cpp) pulses the relays for each route. The [stop controller](src/Haltepunktsteuerung.cpp) handles eleven pairs of buttons and their indicators.
+
+| Firmware assignment | Function |
 |---|---|
-| GP0–3, GP6–7 | C, D und D1–D4 |
-| GP4–5 | I²C mit der Standardbelegung des Pico-Builds |
-| GP8–9 | Zwei Hauptrelais |
-| GP10–23 | Sieben Weichen mit je zwei Impulsausgängen |
-| GP24, GP26 | Anzeigen für C und D |
-| PCF8575 · 0x20 und 0x21 | Je elf Taster für Durchfahrt (A) und Halt (B) |
-| PCF8575 · 0x22 | Elf Haltepunktanzeigen und vier Fahrstrassenanzeigen |
+| GP0–3, GP6–7 | C, D and D1–D4 buttons |
+| GP4–5 | I²C on the default Pico build |
+| GP8–9 | Track power and direction relays |
+| GP10–23 | Seven turnouts, two pulse outputs each |
+| GP24, GP26 | C and D indicators |
+| PCF8575 · 0x20 and 0x21 | Eleven clear buttons (A) and eleven stop buttons (B) |
+| PCF8575 · 0x22 | Eleven stop point indicators and four route indicators |
 
-> **Vor dem Nachbau**
-> Die [Pinliste](src/PinConfig.cpp) beschreibt die Software. Beim ursprünglichen [Raspberry Pi Pico](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) sind GP23 (Schaltregler) und GP24 (VBUS-Erkennung) intern belegt. Für dieses Board müssen die beiden Signale vor dem Einsatz umgelegt und die Verdrahtung geprüft werden. Ein erfolgreicher Build prüft das nicht.
+> **Before wiring a board**
+>
+> The [pin configuration](src/PinConfig.cpp) describes the software. The original [Raspberry Pi Pico](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) uses GP23 for its switching regulator and GP24 for VBUS detection. Remap those two signals and check the wiring for your board before use. A successful build cannot verify the physical connections.
 
-Die [ältere Anlagendokumentation](.doc/Technische%20Dokumentation.md) zeigt die Entstehung des Projekts. Für den aktuellen Stand der Software gelten die Dateien in `src/`.
+The [original design notes in German](.doc/Technische%20Dokumentation.md) document the history of the layout. See [the current source](src/) for the implemented behaviour.
 
-## Lokal ausprobieren
+## Run it locally
 
-Aus dem Projektverzeichnis mit Python 3 starten und [localhost:8000](http://localhost:8000/) öffnen. Die Demo braucht keine Installation von JavaScript-Paketen.
+From the repository root, start a local server with Python 3 and open [localhost:8000](http://localhost:8000/). The static simulator needs no JavaScript packages. You can switch between English and German without losing the current route or stop settings.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory webapp
 ```
 
-Der Vergleichstest mit Node.js prüft alle sechs Betriebsarten gegen die Firmware und den Wechsel mit einem manuell gesetzten Haltepunkt. PlatformIO baut die Firmware ohne Upload.
+Use Node.js to compare all six modes with the firmware. The PlatformIO command builds the firmware without uploading it to a board.
 
 ```sh
 node test/matrices.mjs
 pio run -e pico
 ```
 
-## Lizenz
+## Licence
 
-Software und Simulator von Patric Aeberhard · [MIT](LICENSE)
+Software and simulator by Patric Aeberhard · [MIT](LICENSE)

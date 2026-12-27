@@ -1,4 +1,4 @@
-name: Stellwerk
+name: Railway signal box
 on:
   push:
     branches: [main]

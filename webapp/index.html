@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RP2040 Stellwerk</title>
-  <meta name="description" content="Ein Stellwerk für die Modelleisenbahn meines Vaters. Sieben Weichen und elf Haltepunkte im Browser ausprobieren.">
+  <title data-de="RP2040 Stellwerk">RP2040 Signal Box</title>
+  <meta name="description" content="Try the signal box I built for my father's model railway. Seven turnouts and eleven stop points in your browser.">
   <link rel="stylesheet" href="./style.css">
 </head>
 
@@ -13,16 +13,20 @@
   <div id="app">
     <!-- Header -->
     <header class="main-header">
-      <h1>RP2040 Stellwerk</h1>
-      <p class="subtitle">MODELLBAHN · 7 WEICHEN · 11 HALTEPUNKTE</p>
+      <h1 data-de="RP2040 Stellwerk">RP2040 Signal Box</h1>
+      <p class="subtitle" data-de="MODELLBAHN · 7 WEICHEN · 11 HALTEPUNKTE">MODEL RAILWAY · 7 TURNOUTS · 11 STOPS</p>
+      <div class="languages">
+        <button type="button" lang="en" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" lang="de" data-lang="de" aria-pressed="false">Deutsch</button>
+      </div>
     </header>
 
     <!-- Tab Navigation -->
-    <nav class="tab-nav" aria-label="Ansichten">
-      <button class="tab-btn active" data-tab="overview">Übersicht</button>
+    <nav class="tab-nav" aria-label="Views" data-de-aria-label="Ansichten">
+      <button class="tab-btn active" data-tab="overview" data-de="Übersicht">Overview</button>
       <button class="tab-btn" data-tab="simulator">Simulator</button>
       <button class="tab-btn" data-tab="hardware">Hardware</button>
-      <button class="tab-btn" data-tab="matrices">Matrizen</button>
+      <button class="tab-btn" data-tab="matrices" data-de="Matrizen">State tables</button>
     </nav>
 
     <!-- Tab Content -->
@@ -30,17 +34,17 @@
 
       <!-- TAB 1: Übersicht -->
       <section id="overview" class="tab-panel active">
-        <h2>Die Anlage meines Vaters</h2>
-        <p class="guide">Mein Vater hat seine Modellbahn mit Schaltern und Relais aufgebaut. Für die neuen Fahrstrassen habe ich die Steuerung programmiert. Probier aus, was ein einziger Tastendruck an sieben Weichen verändert. <a href="#simulator">Zum Simulator →</a></p>
+        <h2 data-de="Die Anlage meines Vaters">My father’s railway</h2>
+        <p class="guide"><span data-de="Mein Vater hat seine Modellbahn mit Schaltern und Relais aufgebaut. Für die neuen Fahrstrassen habe ich die Steuerung programmiert. Probier aus, was ein einziger Tastendruck an sieben Weichen verändert.">My father built his model railway with switches and relays. I wrote the software to set the routes. Watch what one button does to seven turnouts.</span> <a href="#simulator" data-de="Zum Simulator →">Try the simulator →</a></p>
 
         <div class="overview-grid">
           <!-- Stromversorgung -->
           <div class="info-card power-card">
-            <h3>STROMVERSORGUNG</h3>
+            <h3 data-de="STROMVERSORGUNG">POWER SUPPLY</h3>
             <div class="power-diagram">
               <div class="power-level">
                 <span class="voltage">USB 5V</span>
-                <span class="label">VBUS (Eingang)</span>
+                <span class="label" data-de="VBUS (Eingang)">VBUS (input)</span>
               </div>
               <div class="power-arrow">↓</div>
               <div class="power-level highlight">
@@ -49,45 +53,45 @@
               </div>
               <div class="power-level external">
                 <span class="voltage">15V</span>
-                <span class="label">Externe Konsole</span>
+                <span class="label" data-de="Externe Konsole">External console</span>
               </div>
             </div>
           </div>
 
           <!-- Hauptkomponenten -->
           <div class="info-card">
-            <h3>HAUPTKOMPONENTEN</h3>
+            <h3 data-de="HAUPTKOMPONENTEN">COMPONENTS</h3>
             <ul class="component-list">
-              <li><strong>1× RP2040</strong> pro Steuerung</li>
-              <li><strong>3x PCF8575</strong> - I2C Port-Expander</li>
-              <li><strong>7 Weichen</strong> - W1 bis W7</li>
-              <li><strong>11 Haltepunkte</strong> - mit Grün/Rot LEDs</li>
-              <li><strong>2 Hauptrelais</strong> - RL1, RL2</li>
+              <li><strong>1× RP2040</strong> <span data-de="pro Steuerung">per controller</span></li>
+              <li><strong>3x PCF8575</strong> <span data-de="- I2C Port-Expander">– I²C port expanders</span></li>
+              <li><strong data-de="7 Weichen">7 turnouts</strong> <span data-de="- W1 bis W7">– W1 to W7</span></li>
+              <li><strong data-de="11 Haltepunkte">11 stop points</strong> <span data-de="- mit Grün/Rot LEDs">– green and red LEDs</span></li>
+              <li><strong data-de="2 Hauptrelais">2 main relays</strong> - RL1, RL2</li>
             </ul>
           </div>
 
           <!-- I/O Zusammenfassung -->
           <div class="info-card">
-            <h3>I/O ÜBERSICHT</h3>
+            <h3 data-de="I/O ÜBERSICHT">I/O SUMMARY</h3>
             <table class="summary-table">
               <tr>
-                <th>Kategorie</th>
-                <th>Anzahl</th>
+                <th data-de="Kategorie">Category</th>
+                <th data-de="Anzahl">Count</th>
               </tr>
               <tr>
-                <td>Eingänge (Taster)</td>
+                <td data-de="Eingänge (Taster)">Inputs (buttons)</td>
                 <td>28</td>
               </tr>
               <tr>
-                <td>Ausgänge (LEDs/Relais)</td>
+                <td data-de="Ausgänge (LEDs/Relais)">Outputs (LEDs and relays)</td>
                 <td>33</td>
               </tr>
               <tr>
-                <td>RP2040 GPIOs genutzt</td>
+                <td data-de="RP2040 GPIOs genutzt">RP2040 GPIOs in use</td>
                 <td>24</td>
               </tr>
               <tr>
-                <td>PCF8575 Pins genutzt</td>
+                <td data-de="PCF8575 Pins genutzt">PCF8575 pins in use</td>
                 <td>37</td>
               </tr>
             </table>
@@ -95,7 +99,7 @@
 
           <!-- Systemarchitektur -->
           <div class="info-card full-width">
-            <h3>SYSTEMARCHITEKTUR</h3>
+            <h3 data-de="SYSTEMARCHITEKTUR">SYSTEM LAYOUT</h3>
             <div id="architecture-diagram" class="architecture-svg"></div>
           </div>
         </div>
@@ -103,73 +107,73 @@
 
       <!-- TAB 2: Simulator -->
       <section id="simulator" class="tab-panel">
-        <h2>Stellwerk ausprobieren</h2>
-        <p class="guide">Einschalten, dann D2 und D4 vergleichen. Beobachte W2, W6 und W7. Alles läuft im Browser, ohne Verbindung zur Anlage.</p>
+        <h2 data-de="Stellwerk ausprobieren">Try the control desk</h2>
+        <p class="guide" data-de="Einschalten, dann D2 und D4 vergleichen. Beobachte W2, W6 und W7. Alles läuft im Browser, ohne Verbindung zur Anlage.">Switch on, then compare D2 and D4. Watch W2, W6 and W7. Everything runs in your browser, with no connection to the railway.</p>
 
         <!-- Power Control -->
         <div class="power-control-bar">
           <div class="power-status" id="power-status">
             <span class="power-indicator off" id="power-indicator"></span>
-            <span id="power-label">System AUS</span>
+            <span id="power-label" data-de="System AUS">System OFF</span>
           </div>
-          <button class="power-btn" id="power-btn">⏻ Einschalten</button>
+          <button class="power-btn" id="power-btn" data-de="⏻ Einschalten">⏻ Switch on</button>
           <div class="startup-log" id="startup-log"></div>
         </div>
 
         <div class="simulator-grid">
           <!-- Steuerung -->
           <div class="control-panel">
-            <h3>Betriebsmodus-Taster</h3>
+            <h3 data-de="Betriebsmodus-Taster">Route controls</h3>
             <div class="mode-buttons">
               <button class="mode-btn" data-state="C">
                 <span class="btn-label">T_C</span>
-                <span class="btn-desc">Grundzustand</span>
+                <span class="btn-desc" data-de="Grundzustand">Home</span>
                 <span class="led-indicator" id="led-c"></span>
               </button>
               <button class="mode-btn" data-state="D">
                 <span class="btn-label">T_OP</span>
-                <span class="btn-desc">Betriebszustand</span>
+                <span class="btn-desc" data-de="Betriebszustand">Operating</span>
                 <span class="led-indicator" id="led-d"></span>
               </button>
               <button class="mode-btn" data-state="D1">
                 <span class="btn-label">T_D1</span>
-                <span class="btn-desc">Fahrstrasse ↻</span>
+                <span class="btn-desc" data-de="Fahrstrasse ↻">Route ↻</span>
                 <span class="led-indicator" id="led-d1"></span>
               </button>
               <button class="mode-btn" data-state="D2">
                 <span class="btn-label">T_D2</span>
-                <span class="btn-desc">Fahrstrasse ↺</span>
+                <span class="btn-desc" data-de="Fahrstrasse ↺">Route ↺</span>
                 <span class="led-indicator" id="led-d2"></span>
               </button>
               <button class="mode-btn" data-state="D3">
                 <span class="btn-label">T_D3</span>
-                <span class="btn-desc">Fahrstrasse ↻</span>
+                <span class="btn-desc" data-de="Fahrstrasse ↻">Route ↻</span>
                 <span class="led-indicator" id="led-d3"></span>
               </button>
               <button class="mode-btn" data-state="D4">
                 <span class="btn-label">T_D4</span>
-                <span class="btn-desc">Fahrstrasse ↺</span>
+                <span class="btn-desc" data-de="Fahrstrasse ↺">Route ↺</span>
                 <span class="led-indicator" id="led-d4"></span>
               </button>
             </div>
 
             <!-- Hauptrelais -->
-            <h3>Hauptrelais</h3>
+            <h3 data-de="Hauptrelais">Main relays</h3>
             <div class="relay-status">
               <div class="relay" id="relay-rl1">
                 <span class="relay-label">RL1</span>
-                <span class="relay-desc">Fahrspannung</span>
+                <span class="relay-desc" data-de="Fahrspannung">Track power</span>
               </div>
               <div class="relay" id="relay-rl2">
                 <span class="relay-label">RL2</span>
-                <span class="relay-desc">Richtung</span>
+                <span class="relay-desc" data-de="Richtung">Direction</span>
               </div>
             </div>
           </div>
 
           <!-- Weichen-Visualisierung -->
           <div class="switch-panel">
-            <h3>Weichen W1–W7</h3>
+            <h3 data-de="Weichen W1–W7">Turnouts W1–W7</h3>
             <div class="switches-grid" id="switches-container">
               <!-- Generated by JS -->
             </div>
@@ -177,29 +181,27 @@
 
           <!-- Haltepunkte -->
           <div class="stoppoint-panel">
-            <h3>Haltepunkte 1–11 (Interaktiv)</h3>
-            <p class="panel-hint">Klicken Sie auf die Taster T_xA (grün) oder T_xB (rot) um die LEDs zu steuern.</p>
+            <h3 data-de="Haltepunkte 1–11 (Interaktiv)">Stop points 1–11</h3>
+            <p class="panel-hint" data-de="Drücke A für Durchfahrt (grün) oder B für Halt (rot). Wechsle die Fahrstrasse und beobachte die LEDs.">Press A for clear (green) or B for stop (red). Change the route and watch which lights stay on.</p>
             <div class="stoppoints-grid" id="stoppoints-container">
               <!-- Generated by JS -->
             </div>
             <div class="legend">
-              <span class="legend-item"><span class="led green active"></span> L_xA - Durchfahrt (RP2040, PCF8575
-                0x22)</span>
-              <span class="legend-item"><span class="led red active"></span> L_xB - Halt (Konsole, 15V)</span>
+              <span class="legend-item"><span class="led green active"></span> <span data-de="L_xA - Durchfahrt (RP2040, PCF8575 0x22)">L_xA – Clear (RP2040, PCF8575 0x22)</span></span>
+              <span class="legend-item"><span class="led red active"></span> <span data-de="L_xB - Halt (Konsole, 15V)">L_xB – Stop (console, 15 V)</span></span>
             </div>
           </div>
         </div>
 
         <!-- Console Simulation -->
         <div class="console-section">
-          <h3>EXTERNE KONSOLE (15V) - SIMULATION</h3>
-          <p class="section-hint">Diese Elemente werden in der echten Anlage von der separaten Konsole gesteuert und
-            sind für den RP2040 unsichtbar.</p>
+          <h3 data-de="EXTERNE KONSOLE (15V) - SIMULATION">EXTERNAL CONSOLE (15 V) · SIMULATION</h3>
+          <p class="section-hint" data-de="Diese Elemente werden in der echten Anlage von der separaten Konsole gesteuert und sind für den RP2040 unsichtbar.">On the railway, a separate console controls these elements. The RP2040 receives no feedback from it.</p>
 
           <div class="console-grid">
             <!-- Weichen-Steuerung -->
             <div class="console-panel">
-              <h4>Weichentaster & LEDs</h4>
+              <h4 data-de="Weichentaster &amp; LEDs">Turnout buttons and LEDs</h4>
               <div class="console-switches" id="console-switches">
                 <!-- Generated by JS -->
               </div>
@@ -207,7 +209,7 @@
 
             <!-- Rote Haltepunkt-LEDs -->
             <div class="console-panel">
-              <h4>Rote Haltepunkt-LEDs (L_xB)</h4>
+              <h4 data-de="Rote Haltepunkt-LEDs (L_xB)">Red stop LEDs (L_xB)</h4>
               <div class="console-stoppoints" id="console-stoppoints">
                 <!-- Generated by JS -->
               </div>
@@ -218,11 +220,11 @@
         <!-- Status-Anzeige -->
         <div class="status-bar">
           <div class="status-item">
-            <span class="label">Aktueller Zustand:</span>
-            <span class="value" id="current-state-display" role="status">Aus</span>
+            <span class="label" data-de="Aktueller Zustand:">Current mode</span>
+            <span class="value" id="current-state-display" role="status" data-de="Aus">Off</span>
           </div>
           <div class="status-item">
-            <span class="label">Letzte Aktion:</span>
+            <span class="label" data-de="Letzte Aktion:">Last action</span>
             <span class="value" id="last-action-display">–</span>
           </div>
         </div>
@@ -230,20 +232,20 @@
 
       <!-- TAB 3: Hardware -->
       <section id="hardware" class="tab-panel">
-        <h2>Belegung im Quellcode</h2>
-        <p class="guide">Diese Tabelle beschreibt die Firmware. Auf dem ursprünglichen Raspberry Pi Pico sind GP23 und GP24 intern belegt. Vor einem Nachbau muss die Zuordnung an die verwendete Platine angepasst werden.</p>
+        <h2 data-de="Belegung im Quellcode">Firmware pin mapping</h2>
+        <p class="guide" data-de="Diese Tabelle beschreibt die Firmware. Auf dem ursprünglichen Raspberry Pi Pico sind GP23 und GP24 intern belegt. Vor einem Nachbau muss die Zuordnung an die verwendete Platine angepasst werden.">This table shows the firmware assignments. The original Raspberry Pi Pico uses GP23 and GP24 internally. Remap those signals for your board before wiring it.</p>
 
         <div class="hardware-grid">
           <!-- RP2040 Pin-Belegung -->
           <div class="pin-table-card">
-            <h3>RP2040 Pin-Belegung</h3>
-            <div class="scroll-table" tabindex="0" role="region" aria-label="Pinbelegung"><table class="pin-table" id="rp2040-pins">
+            <h3 data-de="RP2040 Pin-Belegung">RP2040 pin assignments</h3>
+            <div class="scroll-table" tabindex="0" role="region" aria-label="Pin assignments" data-de-aria-label="Pinbelegung"><table class="pin-table" id="rp2040-pins">
               <thead>
                 <tr>
                   <th>GPIO</th>
-                  <th>Funktion</th>
-                  <th>Typ</th>
-                  <th>Beschreibung</th>
+                  <th data-de="Funktion">Function</th>
+                  <th data-de="Typ">Type</th>
+                  <th data-de="Beschreibung">Description</th>
                 </tr>
               </thead>
               <tbody>
@@ -251,79 +253,79 @@
                   <td>GP0</td>
                   <td>T_C</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Grundzustand</td>
+                  <td data-de="Taster Grundzustand">Home button</td>
                 </tr>
                 <tr>
                   <td>GP1</td>
                   <td>T_OP</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Betriebszustand</td>
+                  <td data-de="Taster Betriebszustand">Operating mode button</td>
                 </tr>
                 <tr>
                   <td>GP2</td>
                   <td>T_D1</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Fahrstrasse D1</td>
+                  <td data-de="Taster Fahrstrasse D1">Route D1 button</td>
                 </tr>
                 <tr>
                   <td>GP3</td>
                   <td>T_D2</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Fahrstrasse D2</td>
+                  <td data-de="Taster Fahrstrasse D2">Route D2 button</td>
                 </tr>
                 <tr>
                   <td>GP4</td>
                   <td>I2C_SDA</td>
                   <td class="type-i2c">I2C</td>
-                  <td>Datenleitung</td>
+                  <td data-de="Datenleitung">Data line</td>
                 </tr>
                 <tr>
                   <td>GP5</td>
                   <td>I2C_SCL</td>
                   <td class="type-i2c">I2C</td>
-                  <td>Taktleitung</td>
+                  <td data-de="Taktleitung">Clock line</td>
                 </tr>
                 <tr>
                   <td>GP6</td>
                   <td>T_D3</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Fahrstrasse D3</td>
+                  <td data-de="Taster Fahrstrasse D3">Route D3 button</td>
                 </tr>
                 <tr>
                   <td>GP7</td>
                   <td>T_D4</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Fahrstrasse D4</td>
+                  <td data-de="Taster Fahrstrasse D4">Route D4 button</td>
                 </tr>
                 <tr>
                   <td>GP8</td>
                   <td>RL1</td>
                   <td class="type-output">Output</td>
-                  <td>Hauptrelais Fahrspannung</td>
+                  <td data-de="Hauptrelais Fahrspannung">Track power relay</td>
                 </tr>
                 <tr>
                   <td>GP9</td>
                   <td>RL2</td>
                   <td class="type-output">Output</td>
-                  <td>Hauptrelais Richtung</td>
+                  <td data-de="Hauptrelais Richtung">Direction relay</td>
                 </tr>
                 <tr>
                   <td>GP10–23</td>
                   <td>R_W1-W7</td>
                   <td class="type-output">Output</td>
-                  <td>14x Weichenrelais</td>
+                  <td data-de="14x Weichenrelais">14 turnout relays</td>
                 </tr>
                 <tr>
                   <td>GP24</td>
                   <td>L_C</td>
                   <td class="type-output">Output</td>
-                  <td>LED Grundzustand</td>
+                  <td data-de="LED Grundzustand">Home LED</td>
                 </tr>
                 <tr>
                   <td>GP26</td>
                   <td>L_D</td>
                   <td class="type-output">Output</td>
-                  <td>LED Betriebszustand</td>
+                  <td data-de="LED Betriebszustand">Operating mode LED</td>
                 </tr>
               </tbody>
             </table></div>
@@ -333,42 +335,42 @@
           <div class="extender-cards">
             <div class="extender-card">
               <h4>PCF8575 @ 0x20</h4>
-              <p class="extender-role">Haltepunkt-Taster Grün (T_1A–T_11A)</p>
+              <p class="extender-role" data-de="Haltepunkt-Taster Grün (T_1A–T_11A)">Clear buttons (T_1A–T_11A)</p>
               <div class="pin-count">11 Inputs</div>
             </div>
             <div class="extender-card">
               <h4>PCF8575 @ 0x21</h4>
-              <p class="extender-role">Haltepunkt-Taster Rot (T_1B–T_11B)</p>
+              <p class="extender-role" data-de="Haltepunkt-Taster Rot (T_1B–T_11B)">Stop buttons (T_1B–T_11B)</p>
               <div class="pin-count">11 Inputs</div>
             </div>
             <div class="extender-card">
               <h4>PCF8575 @ 0x22</h4>
-              <p class="extender-role">Haltepunkt-LEDs + Fahrstrassen-LEDs</p>
+              <p class="extender-role" data-de="Haltepunkt-LEDs + Fahrstrassen-LEDs">Stop and route LEDs</p>
               <div class="pin-count">15 Outputs</div>
             </div>
           </div>
 
           <!-- Schaltprinzipien -->
           <div class="wiring-principles">
-            <h3>Schaltprinzipien</h3>
+            <h3 data-de="Schaltprinzipien">Switching logic</h3>
             <div class="principle-grid">
               <div class="principle">
                 <h4>LED (Active-LOW)</h4>
-                <pre>VCC ─[220Ω]─ LED(+) LED(-) ─ GPIO
-Pin LOW  → LED AN
-Pin HIGH → LED AUS</pre>
+                <pre data-de="VCC ─[220Ω]─ LED(+) LED(-) ─ GPIO&#10;Pin LOW  → LED AN&#10;Pin HIGH → LED AUS">VCC ─[220Ω]─ LED(+) LED(-) ─ GPIO
+Pin LOW  → LED ON
+Pin HIGH → LED OFF</pre>
               </div>
               <div class="principle">
-                <h4>Taster (Pull-up)</h4>
-                <pre>VCC ─[Pull-up]─┬─ GPIO
+                <h4 data-de="Taster (Pull-up)">Button (pull-up)</h4>
+                <pre data-de="VCC ─[Pull-up]─┬─ GPIO&#10;               │&#10;          [Taster]─ GND&#10;Gedrückt → LOW">VCC ─[Pull-up]─┬─ GPIO
                │
-          [Taster]─ GND
-Gedrückt → LOW</pre>
+          [Button]─ GND
+Pressed → LOW</pre>
               </div>
               <div class="principle">
-                <h4>Weichenrelais (1 s Impuls)</h4>
-                <pre>GPIO ─[HIGH für 1000ms]─ Relaistreiber
-Impuls beendet → LOW</pre>
+                <h4 data-de="Weichenrelais (1 s Impuls)">Turnout relay (1 s pulse)</h4>
+                <pre data-de="GPIO ─[HIGH für 1000ms]─ Relaistreiber&#10;Impuls beendet → LOW">GPIO ─[HIGH for 1000ms]─ Relay driver
+Pulse ends → LOW</pre>
               </div>
             </div>
           </div>
@@ -377,15 +379,15 @@ Impuls beendet → LOW</pre>
 
       <!-- TAB 4: Matrizen -->
       <section id="matrices" class="tab-panel">
-        <h2>Zustandsmatrizen</h2>
+        <h2 data-de="Zustandsmatrizen">State tables</h2>
 
         <!-- Matrix 3.1: Fahrstrassen-Logik -->
         <div class="matrix-card">
-          <h3>Matrix 3.1: Fahrstrassen-Logik</h3>
-          <div class="scroll-table" tabindex="0" role="region" aria-label="Zustandsmatrix"><table class="matrix-table">
+          <h3 data-de="Matrix 3.1: Fahrstrassen-Logik">3.1 · Route logic</h3>
+          <div class="scroll-table" tabindex="0" role="region" aria-label="State table" data-de-aria-label="Zustandsmatrix"><table class="matrix-table">
             <thead>
               <tr>
-                <th>Ausgänge \ Eingänge</th>
+                <th data-de="Ausgänge \ Eingänge">Outputs / inputs</th>
                 <th>T_C</th>
                 <th>T_OP</th>
                 <th>T_D1</th>
@@ -469,16 +471,16 @@ Impuls beendet → LOW</pre>
               </tr>
             </tbody>
           </table></div>
-          <p class="matrix-legend">● = Aktiv (LED an / Relais gezogen) | ○ = Inaktiv</p>
+          <p class="matrix-legend" data-de="● = Aktiv (LED an / Relais gezogen) | ○ = Inaktiv">● = Active (LED on or relay energised) · ○ = Inactive</p>
         </div>
 
         <!-- Matrix 3.3: Weichenzustand -->
         <div class="matrix-card">
-          <h3>Matrix 3.3: Weichenzustand</h3>
-          <div class="scroll-table" tabindex="0" role="region" aria-label="Zustandsmatrix"><table class="matrix-table">
+          <h3 data-de="Matrix 3.3: Weichenzustand">3.3 · Turnout positions</h3>
+          <div class="scroll-table" tabindex="0" role="region" aria-label="State table" data-de-aria-label="Zustandsmatrix"><table class="matrix-table">
             <thead>
               <tr>
-                <th>Zustand</th>
+                <th data-de="Zustand">Mode</th>
                 <th>W1</th>
                 <th>W2</th>
                 <th>W3</th>
@@ -492,16 +494,16 @@ Impuls beendet → LOW</pre>
               <!-- Generated by JS -->
             </tbody>
           </table></div>
-          <p class="matrix-legend">↑ = Abzweig (Impuls) | → = Geradeaus (Impuls)</p>
+          <p class="matrix-legend" data-de="↑ = Abzweig (Impuls) | → = Geradeaus (Impuls)">↑ = Diverging (pulse) · → = Straight (pulse)</p>
         </div>
 
         <!-- Matrix 3.4: Haltepunkte -->
         <div class="matrix-card">
-          <h3>Matrix 3.4: Haltepunkt-LEDs (Vorgaben bei C und D)</h3>
-          <div class="scroll-table" tabindex="0" role="region" aria-label="Zustandsmatrix"><table class="matrix-table small">
+          <h3 data-de="Matrix 3.4: Haltepunkt-LEDs (Vorgaben bei C und D)">3.4 · Stop LEDs in modes C and D</h3>
+          <div class="scroll-table" tabindex="0" role="region" aria-label="State table" data-de-aria-label="Zustandsmatrix"><table class="matrix-table small">
             <thead>
               <tr>
-                <th>Zustand</th>
+                <th data-de="Zustand">Mode</th>
                 <th>L1A</th>
                 <th>L2A</th>
                 <th>L3A</th>
@@ -519,7 +521,7 @@ Impuls beendet → LOW</pre>
               <!-- Generated by JS -->
             </tbody>
           </table></div>
-          <p class="matrix-legend">● = LED an (Grün/Durchfahrt) | ○ = LED aus. D1–D4 behalten die gewählten Haltepunkte bei.</p>
+          <p class="matrix-legend" data-de="● = LED an (Grün/Durchfahrt) | ○ = LED aus. D1–D4 behalten die gewählten Haltepunkte bei.">● = LED on (clear) · ○ = LED off. Routes D1–D4 keep your stop settings.</p>
         </div>
       </section>
 
@@ -527,7 +529,7 @@ Impuls beendet → LOW</pre>
 
     <!-- Footer -->
     <footer>
-      <p><a href="https://github.com/Simplycissmus/RP2040_PCF8575_Eisenbahn_Steuerung">Patric Aeberhard · Quellcode auf GitHub ↗</a></p>
+      <p><a href="https://github.com/Simplycissmus/RP2040_PCF8575_Eisenbahn_Steuerung" data-de="Patric Aeberhard · Quellcode auf GitHub ↗">Patric Aeberhard · Source on GitHub ↗</a></p>
     </footer>
   </div>
 

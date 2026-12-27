@@ -1,6 +1,6 @@
 /**
  * RP2040 Stellwerk - Industrial Control Panel
- * Version 3.1 - Retro-Industrial Redesign
+ * Version 3.2 - Bilingual control desk
  *
  * Features: State Machine, Power Control, Stoppoint Simulation, Console
  * Based on: Technische Dokumentation Version 6.3
@@ -37,13 +37,53 @@ const RELAY_MATRIX = {
 };
 
 // State names
+// Labels change in place so routes, manual stops and the lamp test keep running.
+function label(element, en, de) {
+  element.dataset.en = en;
+  element.dataset.de = de;
+  element.textContent = element.dataset[document.documentElement.lang];
+}
+
+function setLanguage(lang) {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-de]').forEach(el => {
+    el.dataset.en ??= el.textContent;
+    el.textContent = el.dataset[lang];
+  });
+  for (const attr of ['aria-label', 'title']) {
+    document.querySelectorAll(`[data-de-${attr}]`).forEach(el => {
+      const english = 'data-en-' + attr;
+      if (!el.hasAttribute(english)) el.setAttribute(english, el.getAttribute(attr));
+      el.setAttribute(attr, el.getAttribute('data-' + lang + '-' + attr));
+    });
+  }
+  document.querySelectorAll('[data-lang]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
+  });
+}
+
+function initLanguage() {
+  const url = new URL(location.href);
+  setLanguage(url.searchParams.get('lang') === 'de' ? 'de' : 'en');
+  document.querySelectorAll('[data-lang]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.lang;
+      setLanguage(lang);
+      const current = new URL(location.href);
+      if (lang === 'de') current.searchParams.set('lang', lang);
+      else current.searchParams.delete('lang');
+      history.replaceState(null, '', current);
+    });
+  });
+}
+
 const STATE_NAMES = {
-  C: 'C (Grundzustand)',
-  D: 'D (Betriebszustand)',
-  D1: 'D1 (Fahrstrasse ↻)',
-  D2: 'D2 (Fahrstrasse ↺)',
-  D3: 'D3 (Fahrstrasse ↻)',
-  D4: 'D4 (Fahrstrasse ↺)'
+  C: ['C (Home)', 'C (Grundzustand)'],
+  D: ['D (Operating)', 'D (Betriebszustand)'],
+  D1: ['D1 (Route ↻)', 'D1 (Fahrstrasse ↻)'],
+  D2: ['D2 (Route ↺)', 'D2 (Fahrstrasse ↺)'],
+  D3: ['D3 (Route ↻)', 'D3 (Fahrstrasse ↻)'],
+  D4: ['D4 (Route ↺)', 'D4 (Fahrstrasse ↺)']
 };
 
 // ============================================
@@ -96,6 +136,9 @@ function initTabs() {
     showTab();
   }));
   window.addEventListener('hashchange', showTab);
+  window.addEventListener('popstate', () => {
+    setLanguage(new URL(location.href).searchParams.get('lang') === 'de' ? 'de' : 'en');
+  });
   showTab();
 }
 
@@ -120,7 +163,7 @@ function togglePower() {
 
 async function powerOn() {
   powerBtn.disabled = true;
-  powerBtn.textContent = 'Lampentest …';
+  label(powerBtn, 'Lamp test …', 'Lampentest …');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     await runStartupSequence();
   }
@@ -128,7 +171,7 @@ async function powerOn() {
   powerBtn.disabled = false;
   updatePowerUI();
   transitionTo('C');
-  log('Bereit · Fahrstrasse wählen');
+  log('Ready · Choose a route', 'Bereit · Fahrstrasse wählen');
 }
 
 function powerOff() {
@@ -138,8 +181,8 @@ function powerOff() {
   document.querySelectorAll('#simulator .led, .led-indicator').forEach(el => el.removeAttribute('style'));
   document.querySelectorAll('#simulator [aria-pressed]').forEach(el => el.setAttribute('aria-pressed', 'false'));
   document.querySelectorAll('.switch-item').forEach(el => el.classList.remove('pulsing'));
-  currentStateDisplay.textContent = 'Aus';
-  lastActionDisplay.textContent = 'System ausgeschaltet';
+  label(currentStateDisplay, 'Off', 'Aus');
+  label(lastActionDisplay, 'Switched off', 'System ausgeschaltet');
   log('');
 }
 
@@ -148,10 +191,10 @@ function updatePowerUI() {
     powerIndicator.classList.toggle('on', systemPowered);
   }
   if (powerLabel) {
-    powerLabel.textContent = systemPowered ? 'System EIN' : 'System AUS';
+    label(powerLabel, systemPowered ? 'System ON' : 'System OFF', systemPowered ? 'System EIN' : 'System AUS');
   }
   if (powerBtn) {
-    powerBtn.textContent = systemPowered ? '⏻ Ausschalten' : '⏻ Einschalten';
+    label(powerBtn, systemPowered ? '⏻ Switch off' : '⏻ Switch on', systemPowered ? '⏻ Ausschalten' : '⏻ Einschalten');
     powerBtn.classList.toggle('off', systemPowered);
   }
 
@@ -168,7 +211,7 @@ function updatePowerUI() {
 async function runStartupSequence() {
   const leds = ['L_C', 'L_D', 'L_D1', 'L_D2', 'L_D3', 'L_D4'];
 
-  log('Starte LED Test-Sequenz...');
+  log('Starting lamp test …', 'Starte LED Test-Sequenz...');
 
   // Individual LED test
   for (const led of leds) {
@@ -179,30 +222,30 @@ async function runStartupSequence() {
 
   // Blink all twice
   for (let i = 0; i < 2; i++) {
-    log('Alle LEDs AN');
+    log('All LEDs on', 'Alle LEDs AN');
     for (const led of leds) setSimLed(led, true);
     await delay(200);
-    log('Alle LEDs AUS');
+    log('All LEDs off', 'Alle LEDs AUS');
     for (const led of leds) setSimLed(led, false);
     await delay(200);
   }
 
-  log('LED Test-Sequenz abgeschlossen.');
+  log('Lamp test complete.', 'LED Test-Sequenz abgeschlossen.');
 
   // Turn off stoppoint LEDs
   for (let i = 1; i <= 11; i++) {
     const greenLed = document.getElementById(`led-green-${i}`);
     if (greenLed) greenLed.classList.remove('active');
   }
-  log('Haltepunkt-LEDs initial ausgeschaltet.');
+  log('Stop LEDs off.', 'Haltepunkt-LEDs initial ausgeschaltet.');
 
   await delay(300);
-  log('System bereit.');
+  log('System ready.', 'System bereit.');
 }
 
-function log(msg) {
+function log(msg, de = msg) {
   if (startupLog) {
-    startupLog.textContent = msg;
+    label(startupLog, msg, de);
   }
 }
 
@@ -249,7 +292,7 @@ function renderSwitches() {
     switchItem.innerHTML = `
       <div class="switch-label">W${i}</div>
       <div class="switch-direction" id="switch-dir-${i}">→</div>
-      <div class="switch-state" id="switch-state-${i}">Geradeaus</div>
+      <div class="switch-state" id="switch-state-${i}" data-de="Geradeaus">Straight</div>
     `;
     switchesContainer.appendChild(switchItem);
   }
@@ -266,7 +309,7 @@ function updateSwitches(state) {
 
     if (dirEl && stateEl && itemEl) {
       dirEl.textContent = isAbzweig ? '↑' : '→';
-      stateEl.textContent = isAbzweig ? 'Abzweig' : 'Geradeaus';
+      label(stateEl, isAbzweig ? 'Diverging' : 'Straight', isAbzweig ? 'Abzweig' : 'Geradeaus');
 
       itemEl.classList.add('pulsing');
       setTimeout(() => itemEl.classList.remove('pulsing'), 1000);
@@ -288,12 +331,12 @@ function renderStoppoints() {
     spItem.innerHTML = `
       <div class="stoppoint-label">HP${i}</div>
       <div class="stoppoint-leds">
-        <div class="led green" id="led-green-${i}" title="L_${i}A (Durchfahrt)"></div>
-        <div class="led red" id="led-red-${i}" title="L_${i}B (Halt)"></div>
+        <div class="led green" id="led-green-${i}" title="L_${i}A (clear)" data-de-title="L_${i}A (Durchfahrt)"></div>
+        <div class="led red" id="led-red-${i}" title="L_${i}B (stop)" data-de-title="L_${i}B (Halt)"></div>
       </div>
       <div class="stoppoint-buttons">
-        <button class="sp-btn green" data-hp="${i}" data-action="green" aria-label="Haltepunkt ${i} Durchfahrt" title="T_${i}A">A</button>
-        <button class="sp-btn red" data-hp="${i}" data-action="red" aria-label="Haltepunkt ${i} Halt" title="T_${i}B">B</button>
+        <button class="sp-btn green" data-hp="${i}" data-action="green" aria-label="Stop point ${i}, clear" data-de-aria-label="Haltepunkt ${i} Durchfahrt" title="T_${i}A">A</button>
+        <button class="sp-btn red" data-hp="${i}" data-action="red" aria-label="Stop point ${i}, stop" data-de-aria-label="Haltepunkt ${i} Halt" title="T_${i}B">B</button>
       </div>
     `;
     stoppointsContainer.appendChild(spItem);
@@ -317,7 +360,7 @@ function handleStoppointButton(e) {
   updateStoppointDisplay(hp);
 
   if (lastActionDisplay) {
-    lastActionDisplay.textContent = `T_${hp}${action === 'green' ? 'A' : 'B'} gedrückt`;
+    label(lastActionDisplay, `T_${hp}${action === 'green' ? 'A' : 'B'} pressed`, `T_${hp}${action === 'green' ? 'A' : 'B'} gedrückt`);
   }
 }
 
@@ -365,8 +408,8 @@ function renderConsoleSwitches() {
         <div class="led" id="console-sw-straight-${i}" title="L_W${i}→"></div>
       </div>
       <div class="console-switch-btns">
-        <button class="console-btn" data-sw="${i}" data-dir="up" aria-label="Weiche ${i} Abzweig" title="T_W${i}↑">↑</button>
-        <button class="console-btn" data-sw="${i}" data-dir="straight" aria-label="Weiche ${i} Geradeaus" title="T_W${i}→">→</button>
+        <button class="console-btn" data-sw="${i}" data-dir="up" aria-label="Turnout ${i}, diverging" data-de-aria-label="Weiche ${i} Abzweig" title="T_W${i}↑">↑</button>
+        <button class="console-btn" data-sw="${i}" data-dir="straight" aria-label="Turnout ${i}, straight" data-de-aria-label="Weiche ${i} Geradeaus" title="T_W${i}→">→</button>
       </div>
     `;
     consoleSwitchesContainer.appendChild(sw);
@@ -388,7 +431,7 @@ function handleConsoleSwitchButton(e) {
   updateConsoleSwitchDisplay(sw);
 
   if (lastActionDisplay) {
-    lastActionDisplay.textContent = `Konsole: T_W${sw}${dir === 'up' ? '↑' : '→'} gedrückt`;
+    label(lastActionDisplay, `Console · T_W${sw}${dir === 'up' ? '↑' : '→'} pressed`, `Konsole: T_W${sw}${dir === 'up' ? '↑' : '→'} gedrückt`);
   }
 }
 
@@ -480,10 +523,10 @@ function transitionTo(newState) {
   });
 
   if (currentStateDisplay) {
-    currentStateDisplay.textContent = STATE_NAMES[newState];
+    label(currentStateDisplay, ...STATE_NAMES[newState]);
   }
   if (lastActionDisplay) {
-    lastActionDisplay.textContent = `Taste T_${newState === 'D' ? 'OP' : newState} gedrückt`;
+    label(lastActionDisplay, `T_${newState === 'D' ? 'OP' : newState} pressed`, `Taste T_${newState === 'D' ? 'OP' : newState} gedrückt`);
   }
 }
 
@@ -520,11 +563,11 @@ function renderArchitectureDiagram() {
 
       <!-- Power Supply Section -->
       <rect x="20" y="10" width="860" height="60" rx="4" fill="rgba(255,176,0,0.08)" stroke="${amber}" stroke-width="2"/>
-      <text x="40" y="35" fill="${amber}" font-size="11" font-weight="bold" font-family="Orbitron, monospace" letter-spacing="2">STROMVERSORGUNG</text>
+      <text x="40" y="35" fill="${amber}" font-size="11" font-weight="bold" font-family="Orbitron, monospace" letter-spacing="2" data-de="STROMVERSORGUNG">POWER SUPPLY</text>
       <text x="200" y="47" fill="${textBright}" font-size="16" font-family="VT323, monospace">USB 5V</text>
       <text x="320" y="47" fill="${textDim}" font-size="16">→</text>
       <text x="360" y="47" fill="${phosphorGreen}" font-size="16" font-weight="bold" font-family="VT323, monospace" filter="url(#glow)">3.3V</text>
-      <text x="580" y="47" fill="${amber}" font-size="16" font-family="VT323, monospace">15V EXTERN</text>
+      <text x="580" y="47" fill="${amber}" font-size="16" font-family="VT323, monospace" data-de="15V EXTERN">15V EXTERNAL</text>
 
       <!-- RP2040 Main Unit -->
       <rect x="350" y="90" width="200" height="120" rx="6" fill="#0f1210" stroke="${cyanBlue}" stroke-width="2"/>
@@ -568,7 +611,7 @@ function renderArchitectureDiagram() {
       <!-- Input Panel (Buttons) -->
       <g transform="translate(20, 100)">
         <rect width="120" height="100" rx="4" fill="rgba(255,176,0,0.08)" stroke="${amber}" stroke-width="2"/>
-        <text x="60" y="22" text-anchor="middle" fill="${amber}" font-size="10" font-weight="bold" font-family="Orbitron, monospace">TASTER</text>
+        <text x="60" y="22" text-anchor="middle" fill="${amber}" font-size="10" font-weight="bold" font-family="Orbitron, monospace" data-de="TASTER">BUTTONS</text>
         <text x="60" y="42" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">T_C, T_OP</text>
         <text x="60" y="58" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">T_D1–T_D4</text>
         <text x="60" y="80" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">6x INPUT</text>
@@ -578,16 +621,16 @@ function renderArchitectureDiagram() {
       <!-- Output Panel (Relays) -->
       <g transform="translate(760, 100)">
         <rect width="120" height="100" rx="4" fill="rgba(57,255,20,0.08)" stroke="${phosphorGreen}" stroke-width="2"/>
-        <text x="60" y="22" text-anchor="middle" fill="${phosphorGreen}" font-size="10" font-weight="bold" font-family="Orbitron, monospace">RELAIS</text>
+        <text x="60" y="22" text-anchor="middle" fill="${phosphorGreen}" font-size="10" font-weight="bold" font-family="Orbitron, monospace" data-de="RELAIS">RELAYS</text>
         <text x="60" y="42" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">RL1, RL2</text>
         <text x="60" y="58" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">R_W1–R_W7</text>
-        <text x="60" y="80" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">15x OUTPUT</text>
+        <text x="60" y="80" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">16x OUTPUT</text>
         <line x1="0" y1="50" x2="-210" y2="130" stroke="${phosphorGreen}" stroke-width="1" stroke-dasharray="4,3"/>
       </g>
 
       <!-- External Console -->
       <rect x="80" y="400" width="740" height="40" rx="4" fill="rgba(255,176,0,0.05)" stroke="${amber}" stroke-width="2" stroke-dasharray="6,3"/>
-      <text x="450" y="425" text-anchor="middle" fill="${amber}" font-size="12" font-family="Orbitron, monospace" letter-spacing="1">EXTERNE KONSOLE 15V: T_W1–W7, L_W1–W7, L_1B–L_11B</text>
+      <text x="450" y="425" text-anchor="middle" fill="${amber}" font-size="12" font-family="Orbitron, monospace" letter-spacing="1" data-de="EXTERNE KONSOLE 15V: T_W1–W7, L_W1–W7, L_1B–L_11B">EXTERNAL CONSOLE 15 V · T_W1–W7, L_W1–W7, L_1B–L_11B</text>
     </svg>
   `;
 }
@@ -642,6 +685,7 @@ function init() {
   renderArchitectureDiagram();
   renderSwitchMatrixTable();
   renderHpMatrixTable();
+  initLanguage();
 
   // Attach mode button handlers
   modeBtns.forEach(btn => {
@@ -653,7 +697,7 @@ function init() {
   // Initial state
   updatePowerUI();
 
-  console.log('RP2040 Stellwerk v3.1 // Industrial Control Panel initialized');
+  console.log('RP2040 Signal Box v3.2 // Industrial Control Panel initialized');
 }
 
 document.addEventListener('DOMContentLoaded', init);
