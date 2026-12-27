@@ -1444,3 +1444,20 @@ button:focus-visible, a:focus-visible, .scroll-table:focus-visible { outline:3px
 .languages button { font:14px monospace;color:var(--text-bright);padding:8px 14px;min-height:38px;cursor:pointer;background:var(--bg-bezel);border:1px solid var(--metal-light);border-radius:4px; }
 .languages button[aria-pressed=true] { color:var(--amber);border-color:currentColor; }
 .languages button:focus-visible { outline:2px solid var(--phosphor-green);outline-offset:2px; }
+
+.version-heading { margin-bottom:16px; text-align:center; color:var(--amber); }
+.carrier { max-width:940px; margin:0 auto 22px; padding:clamp(8px,2vw,22px); background:var(--bg-panel-inset); border:1px solid var(--metal-highlight); border-radius:8px; }
+.pcb-picture { position:relative; }
+.pcb-picture img { display:block; width:100%; height:auto; }
+.locator { position:absolute; transform:translate(-50%,-50%); width:clamp(30px,5vw,62px); aspect-ratio:1; border:3px solid #ffda78; border-radius:50%; background:#17211ee0; display:grid; place-content:center; font:bold clamp(12px,2vw,19px) monospace; color:#fff6db; box-shadow:0 0 0 4px #171a19a0; }
+.parts { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:14px 0; }
+.parts button { cursor:pointer; min-height:56px; padding:6px 2px; font:bold 16px monospace; color:var(--text-bright); border-radius:4px; background:var(--bg-bezel); border:1px solid var(--metal-highlight); }
+.parts button span { display:block; font:14px system-ui,sans-serif; margin-top:3px; }
+.parts button[aria-pressed=true] { color:#ffda78; border-color:var(--amber); background:#332b15; }
+.parts button:focus-visible { outline:2px solid var(--phosphor-green); outline-offset:2px; }
+.signal-note { color:var(--text-bright); line-height:1.5; max-width:70ch; margin:0 auto; min-height:3em; }
+@media(max-width:520px){
+ .parts {gap:3px;}
+ .parts button span {font-size:11px;}
+ .signal-note {font-size:14px; min-height:5em;}
+}

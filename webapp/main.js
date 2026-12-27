@@ -1,6 +1,6 @@
 /**
  * RP2040 Stellwerk - Industrial Control Panel
- * Version 3.2 - Bilingual control desk
+ * Version 3.3 - Bilingual control desk
  *
  * Features: State Machine, Power Control, Stoppoint Simulation, Console
  * Based on: Technische Dokumentation Version 6.3
@@ -50,7 +50,7 @@ function setLanguage(lang) {
     el.dataset.en ??= el.textContent;
     el.textContent = el.dataset[lang];
   });
-  for (const attr of ['aria-label', 'title']) {
+  for (const attr of ['aria-label', 'title', 'alt']) {
     document.querySelectorAll(`[data-de-${attr}]`).forEach(el => {
       const english = 'data-en-' + attr;
       if (!el.hasAttribute(english)) el.setAttribute(english, el.getAttribute(attr));
@@ -674,6 +674,29 @@ function renderHpMatrixTable() {
 // ============================================
 // INITIALIZATION
 // ============================================
+// Centres on the KiCad render, as percentages of the full image.
+function initBoardTour() {
+  const parts = {
+    J4: [9, 47, 'J4 · The A button for stop 3 connects to this header.', 'J4 · Hier kommt das Signal der A-Taste von Haltepunkt 3 an.'],
+    U1: [14.2, 35.8, 'U1 · This PCF8575 reads all eleven A buttons.', 'U1 · Dieser PCF8575 liest die elf A-Taster ein.'],
+    U3: [45.8, 56.5, 'U3 · The ESP32-S3 reads the button over I²C and selects the green light for stop 3.', 'U3 · Der ESP32-S3 liest den Taster über I²C und wählt die grüne Anzeige für Haltepunkt 3.'],
+    U4: [31.5, 35.5, 'U4 · A second PCF8575 switches the indicator output.', 'U4 · Ein weiterer PCF8575 schaltet den Ausgang für die Anzeige.'],
+    J5: [19.6, 47, 'J5 · The signal returns to the desk here. The green light for stop 3 comes on.', 'J5 · Hier geht das Signal zurück zum Stellpult. Die grüne Anzeige für Haltepunkt 3 leuchtet.']
+  };
+  const marker = document.querySelector('.locator');
+  const buttons = document.querySelectorAll('[data-part]');
+  const select = ref => {
+    const [x, y, en, de] = parts[ref];
+    marker.style.left = x + '%';
+    marker.style.top = y + '%';
+    marker.textContent = ref;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.part === ref)));
+    label(document.querySelector('.signal-note'), en, de);
+  };
+  buttons.forEach(button => button.addEventListener('click', () => select(button.dataset.part)));
+  select('J4');
+}
+
 function init() {
   initTabs();
   initPowerControl();
@@ -686,6 +709,7 @@ function init() {
   renderSwitchMatrixTable();
   renderHpMatrixTable();
   initLanguage();
+  initBoardTour();
 
   // Attach mode button handlers
   modeBtns.forEach(btn => {
@@ -697,7 +721,7 @@ function init() {
   // Initial state
   updatePowerUI();
 
-  console.log('RP2040 Signal Box v3.2 // Industrial Control Panel initialized');
+  console.log('Railway signal box v3.3 // Industrial Control Panel initialized');
 }
 
 document.addEventListener('DOMContentLoaded', init);

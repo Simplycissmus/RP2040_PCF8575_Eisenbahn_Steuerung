@@ -2,13 +2,32 @@
 
 [English](README.md) · **Deutsch**
 
-Mein Vater hat seine Modellbahn mit Schaltern und Relais aufgebaut. Ich wollte, dass er mit einer einzigen Taste eine ganze Fahrstrasse stellen kann. Dafür habe ich die Steuerung für den RP2040 und einen Simulator geschrieben. Im Browser sieht man, was unter der Anlage hinter den Kabeln verschwindet.
+Mein Vater hat die Anlage mit Relais und Schaltern aufgebaut. Die Schalter machen beim Umlegen ein sattes Klick. Die wollte er behalten. Unter dem Stellpult hat sich dafür einiges getan.
 
-**[Stellwerk ausprobieren](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/?lang=de)** · [Firmware](src/) · [Schaltlogik im Test](test/matrices.mjs)
+Angefangen haben wir mit einem **Raspberry Pi Pico**. Heute läuft die Anlage meines Vaters mit unserem **CarrierBoard V2.3**. Wir haben die 190 × 40 mm grosse Platine in KiCad entworfen und fertigen und bestücken lassen. In der Mitte sitzt ein **ESP32-S3**, links davon drei PCF8575 für die Ein- und Ausgänge.
+
+[![KiCad-Ansicht unseres CarrierBoard V2.3 mit Anschlüssen links und USB-C rechts](webapp/carrier-v23.png)](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/?lang=de#hardware)
+
+**[Platine erkunden](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/?lang=de#hardware)** · [Pico-Simulator ausprobieren](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/?lang=de#simulator) · [Pico-Firmware](src/)
+
+## Was passiert, wenn mein Vater auf A3 drückt?
+
+Vom Stellpult kommt der Tastendruck an J4 an. Der erste Port-Expander U1 liest den Taster. Über I²C erfährt der ESP32-S3 davon und steuert über U4 und den Stecker J5 die grüne Anzeige für Haltepunkt 3 an. Die Weichensignale für W1 bis W7 verlassen die Platine über J6.
+
+## Zwei Generationen, eine kleine Überraschung
+
+Schalte in D2 den Haltepunkt 3 mit der A-Taste auf Grün und wähle D4. Was sollte mit dem Licht passieren?
+
+| Stand | Haltepunkt 3 nach dem Wechsel |
+|---|---|
+| Pico und der hier veröffentlichte Simulator | Bleibt grün. Die Fahrstrasse übernimmt die manuelle Einstellung. |
+| Firmware für das CarrierBoard V2.3 | Wechselt auf Halt. Die Fahrstrasse lädt die Vorgaben von D neu. |
+
+Hier findest du den Quellcode der Pico-Generation und die Beschreibung der späteren Platine. Die ESP32-S3-Firmware und die Fertigungsunterlagen sind nicht Teil dieses Repositories.
 
 ![Stellwerk mit Fahrstrasse D4 und manuell freigegebenem Haltepunkt 3](docs/stellwerk.png)
 
-## Eine Fahrt in drei Tastendrücken
+## Den Pico-Simulator ausprobieren
 
 1. **Einschalten** bringt das Stellwerk in die Grundstellung C. Nur W6 steht auf Abzweig.
 2. **D2** stellt die erste Fahrstrasse für diesen Vergleich. Schau auf W2, W6 und W7.
@@ -18,7 +37,7 @@ Für einen zweiten Versuch gib Haltepunkt 3 mit der A-Taste frei. Wechsle zwisch
 
 Der Simulator zeigt die angeforderten Stellungen. Eine klemmende Weiche oder einen Zug auf dem Gleis könnte er nicht erkennen. Auch die separate Konsole lässt sich im Browser ausprobieren. Sie liefert dem RP2040 keine Rückmeldung.
 
-## Von der Taste zum Relais
+## Pico-Version · Von der Taste zum Relais
 
 Der [StateManager](src/StateManager.cpp) wählt die Betriebsart. Die [Weichensteuerung](src/Weichensteuerung.cpp) setzt die Fahrstrasse mit Relaisimpulsen. Die [Haltepunktsteuerung](src/Haltepunktsteuerung.cpp) verwaltet die elf Tasterpaare und ihre Anzeigen.
 
@@ -35,7 +54,7 @@ Der [StateManager](src/StateManager.cpp) wählt die Betriebsart. Die [Weichenste
 > **Vor dem Nachbau**
 > Die [Pinliste](src/PinConfig.cpp) beschreibt die Software. Beim ursprünglichen [Raspberry Pi Pico](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) sind GP23 (Schaltregler) und GP24 (VBUS-Erkennung) intern belegt. Für dieses Board müssen die beiden Signale vor dem Einsatz umgelegt und die Verdrahtung geprüft werden. Ein erfolgreicher Build prüft das nicht.
 
-Die [ältere Anlagendokumentation](.doc/Technische%20Dokumentation.md) zeigt die Entstehung des Projekts. Für den aktuellen Stand der Software gelten die Dateien in `src/`.
+Die [ältere Anlagendokumentation](.doc/Technische%20Dokumentation.md) zeigt die Entstehung des Projekts. Für die veröffentlichte Pico-Version gelten die Dateien in `src/`.
 
 ## Lokal ausprobieren
 

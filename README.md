@@ -2,13 +2,32 @@
 
 **English** · [Deutsch](README.de.md)
 
-My father built his model railway with switches and relays. I wanted him to be able to set an entire route with a single button. He kept his switches. I wrote the RP2040 firmware and a simulator that lets you see what usually happens under the layout.
+My father built his model railway with relays and switches. The switches make a very satisfying click. Those stayed. Underneath the desk, we ended up designing our own circuit board.
 
-**[Try the control desk in your browser](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/)** · [Firmware](src/) · [Route tests](test/matrices.mjs)
+Our first controller used a **Raspberry Pi Pico**. My father’s railway now runs on **CarrierBoard V2.3**, our own 190 × 40 mm board. We designed it in KiCad and had it manufactured and assembled. An **ESP32-S3** sits at its centre, with three PCF8575 I/O expanders to its left.
+
+[![KiCad view of our CarrierBoard V2.3 with the desk connectors on the left and USB-C on the right](webapp/carrier-v23.png)](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/#hardware)
+
+**[Explore the board](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/#hardware)** · [Try the Pico simulator](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/#simulator) · [Pico firmware](src/)
+
+## What happens when my father presses A3?
+
+The button signal arrives at connector J4. The first port expander, U1, reads it. The ESP32-S3 picks it up over I²C and tells U4 to light the green indicator for stop point 3 through J5. A separate connector, J6, carries the commands for turnouts W1 to W7.
+
+## Two generations, one surprising difference
+
+Select D2, set stop point 3 to green with its A button, then select D4. What should the light do?
+
+| Version | Stop point 3 after the change |
+|---|---|
+| Pico firmware and the simulator here | Stays green. The route preserves the manual setting. |
+| CarrierBoard V2.3 firmware | Returns to stop. Selecting a route reloads the D preset. |
+
+This repository contains the Pico source code and a tour of the later board. The ESP32-S3 firmware and manufacturing files are outside this release.
 
 [![The signal box with route D4 selected and stop point 3 manually set to clear](docs/signal-box.png)](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/)
 
-## Three button presses
+## Try the Pico simulator
 
 1. **Switch on.** The desk starts in mode C. Only turnout W6 takes the diverging track.
 2. **Select D2.** Look at W2, W6 and W7.
@@ -16,11 +35,11 @@ My father built his model railway with switches and relays. I wanted him to be a
 
 Now press **A** at stop point 3 to set it to clear. Switch between D1 and D4. The light stays green until you press **B** for stop or load a preset with C or D. The operating mode button D is labelled `T_OP` on the desk.
 
-That last detail caught me out. The first simulator reset the lights on every route change. The firmware preserves manual settings. The [regression test](test/matrices.mjs) now checks that behaviour.
+That last detail caught me out. The first simulator reset the lights on every route change. The Pico firmware preserves manual settings. The [regression test](test/matrices.mjs) now checks that behaviour.
 
 The simulator runs entirely in your browser. It shows commanded positions and has no connection to the railway. It cannot detect a jammed turnout or an occupied track. The separate console is simulated so you can see how its controls relate to the desk.
 
-## From a button to a relay
+## Pico version · From a button to a relay
 
 The [state manager](src/StateManager.cpp) selects the mode. The [turnout controller](src/Weichensteuerung.cpp) pulses the relays for each route. The [stop controller](src/Haltepunktsteuerung.cpp) handles eleven pairs of buttons and their indicators.
 
@@ -38,7 +57,7 @@ The [state manager](src/StateManager.cpp) selects the mode. The [turnout control
 >
 > The [pin configuration](src/PinConfig.cpp) describes the software. The original [Raspberry Pi Pico](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) uses GP23 for its switching regulator and GP24 for VBUS detection. Remap those two signals and check the wiring for your board before use. A successful build cannot verify the physical connections.
 
-The [original design notes in German](.doc/Technische%20Dokumentation.md) document the history of the layout. See [the current source](src/) for the implemented behaviour.
+The [original design notes in German](.doc/Technische%20Dokumentation.md) document the history of the layout. See [the current source](src/) for the Pico implementation.
 
 ## Run it locally
 

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title data-de="RP2040 Stellwerk">RP2040 Signal Box</title>
+  <title data-de="Modellbahn-Stellwerk">Model Railway Signal Box</title>
   <meta name="description" content="Try the signal box I built for my father's model railway. Seven turnouts and eleven stop points in your browser.">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -13,8 +13,8 @@
   <div id="app">
     <!-- Header -->
     <header class="main-header">
-      <h1 data-de="RP2040 Stellwerk">RP2040 Signal Box</h1>
-      <p class="subtitle" data-de="MODELLBAHN · 7 WEICHEN · 11 HALTEPUNKTE">MODEL RAILWAY · 7 TURNOUTS · 11 STOPS</p>
+      <h1 data-de="Modellbahn-Stellwerk">Model Railway Signal Box</h1>
+      <p class="subtitle" data-de="PICO-SIMULATOR · CARRIERBOARD V2.3">PICO SIMULATOR · CARRIERBOARD V2.3</p>
       <div class="languages">
         <button type="button" lang="en" data-lang="en" aria-pressed="true">English</button>
         <button type="button" lang="de" data-lang="de" aria-pressed="false">Deutsch</button>
@@ -25,7 +25,7 @@
     <nav class="tab-nav" aria-label="Views" data-de-aria-label="Ansichten">
       <button class="tab-btn active" data-tab="overview" data-de="Übersicht">Overview</button>
       <button class="tab-btn" data-tab="simulator">Simulator</button>
-      <button class="tab-btn" data-tab="hardware">Hardware</button>
+      <button class="tab-btn" data-tab="hardware" data-de="Platine">Our board</button>
       <button class="tab-btn" data-tab="matrices" data-de="Matrizen">State tables</button>
     </nav>
 
@@ -35,8 +35,9 @@
       <!-- TAB 1: Übersicht -->
       <section id="overview" class="tab-panel active">
         <h2 data-de="Die Anlage meines Vaters">My father’s railway</h2>
-        <p class="guide"><span data-de="Mein Vater hat seine Modellbahn mit Schaltern und Relais aufgebaut. Für die neuen Fahrstrassen habe ich die Steuerung programmiert. Probier aus, was ein einziger Tastendruck an sieben Weichen verändert.">My father built his model railway with switches and relays. I wrote the software to set the routes. Watch what one button does to seven turnouts.</span> <a href="#simulator" data-de="Zum Simulator →">Try the simulator →</a></p>
+        <p class="guide"><span data-de="Mein Vater hat seine Modellbahn mit Schaltern und Relais aufgebaut. Angefangen haben wir mit einem Raspberry Pi Pico. Heute steuert unser CarrierBoard V2.3 mit ESP32-S3 die Anlage.">My father built his model railway with switches and relays. We started with a Raspberry Pi Pico. Today our ESP32-S3 board, CarrierBoard V2.3, runs the layout.</span> <a href="#simulator" data-de="Zum Simulator →">Try the simulator →</a> · <a href="#hardware" data-de="Zur Platine →">Explore our board →</a></p>
 
+        <h3 class="version-heading" data-de="Die erste Steuerung · Raspberry Pi Pico">The original controller · Raspberry Pi Pico</h3>
         <div class="overview-grid">
           <!-- Stromversorgung -->
           <div class="info-card power-card">
@@ -107,7 +108,7 @@
 
       <!-- TAB 2: Simulator -->
       <section id="simulator" class="tab-panel">
-        <h2 data-de="Stellwerk ausprobieren">Try the control desk</h2>
+        <h2 data-de="Pico-Simulator">Pico simulator</h2>
         <p class="guide" data-de="Einschalten, dann D2 und D4 vergleichen. Beobachte W2, W6 und W7. Alles läuft im Browser, ohne Verbindung zur Anlage.">Switch on, then compare D2 and D4. Watch W2, W6 and W7. Everything runs in your browser, with no connection to the railway.</p>
 
         <!-- Power Control -->
@@ -232,7 +233,26 @@
 
       <!-- TAB 3: Hardware -->
       <section id="hardware" class="tab-panel">
-        <h2 data-de="Belegung im Quellcode">Firmware pin mapping</h2>
+        <h2>CarrierBoard V2.3</h2>
+        <p class="guide" data-de="Vom Taster zur grünen Anzeige. Verfolge das Signal für Haltepunkt 3 auf unserer 190 × 40 mm grossen ESP32-S3-Platine.">From a button to a green light. Follow stop point 3 across the 190 × 40 mm ESP32-S3 board we designed for the desk.</p>
+        <figure class="carrier">
+          <div class="pcb-picture">
+            <img width="1910" height="719" src="./carrier-v23.png" alt="KiCad rendering of CarrierBoard V2.3" data-de-alt="KiCad-Ansicht des CarrierBoard V2.3">
+            <span class="locator" aria-hidden="true"></span>
+          </div>
+          <figcaption>
+            <div class="parts" role="group" aria-label="Trace the signal" data-de-aria-label="Signal verfolgen">
+              <button type="button" aria-pressed="true" data-part="J4">J4 <span data-de="Taster">Button</span></button>
+              <button type="button" aria-pressed="false" data-part="U1">U1 <span data-de="Eingang">Input</span></button>
+              <button type="button" aria-pressed="false" data-part="U3">U3 <span data-de="Logik">Logic</span></button>
+              <button type="button" aria-pressed="false" data-part="U4">U4 <span data-de="Ausgang">Output</span></button>
+              <button type="button" aria-pressed="false" data-part="J5">J5 <span data-de="Anzeige">Light</span></button>
+            </div>
+            <p class="signal-note" role="status"></p>
+          </figcaption>
+        </figure>
+        <p class="guide" data-de="Diese Platine steuert heute die Modellbahn meines Vaters. Der Simulator zeigt die frühere Pico-Steuerung. Dort bleiben manuell gesetzte Haltepunkte beim Wechsel zwischen D1 und D4 erhalten. Die ESP32-S3-Firmware lädt dabei wieder die Vorgaben von D.">This board now runs my father’s railway. The simulator shows the earlier Pico controller, which keeps manual stop settings on routes D1–D4. The ESP32-S3 firmware reloads the D preset on those routes.</p>
+        <h2 data-de="Frühere Pico-Version · Pinbelegung">Original Pico · Pin assignments</h2>
         <p class="guide" data-de="Diese Tabelle beschreibt die Firmware. Auf dem ursprünglichen Raspberry Pi Pico sind GP23 und GP24 intern belegt. Vor einem Nachbau muss die Zuordnung an die verwendete Platine angepasst werden.">This table shows the firmware assignments. The original Raspberry Pi Pico uses GP23 and GP24 internally. Remap those signals for your board before wiring it.</p>
 
         <div class="hardware-grid">
@@ -379,7 +399,7 @@ Pulse ends → LOW</pre>
 
       <!-- TAB 4: Matrizen -->
       <section id="matrices" class="tab-panel">
-        <h2 data-de="Zustandsmatrizen">State tables</h2>
+        <h2 data-de="Pico · Zustandsmatrizen">Pico · State tables</h2>
 
         <!-- Matrix 3.1: Fahrstrassen-Logik -->
         <div class="matrix-card">
