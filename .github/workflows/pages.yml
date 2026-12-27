@@ -18,9 +18,11 @@ jobs:
           persist-credentials: false
       - run: |
           python3 test/layout.py
+          python3 test/v24.py
           sh test/routes.sh
           node test/matrices.mjs
           mkdir site
+          cp hardware/v2.4/CarrierBoardV24.pdf webapp/carrier-v24*.png site/
           cp webapp/{index.html,style.css,main.js,carrier-v23.png,pads.js,routes.js,desk.jpg} site/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

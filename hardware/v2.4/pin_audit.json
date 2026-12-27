@@ -1,0 +1,190 @@
+{
+  "board": "CarrierBoardV24",
+  "project": "model-railway-controller",
+  "spec_date": "2026-12-27",
+  "notes": "V2.4 unbuilt design. Expected connections, no manufacturing release.",
+  "components": {
+    "U1": {
+      "mpn": "PCF8575DBR",
+      "role": "Desk I/O expander",
+      "expected_nets": {
+        "2": "/GND",
+        "3": "/GND",
+        "12": "/GND",
+        "21": "/GND",
+        "22": "/SCL",
+        "23": "/SDA",
+        "24": "/+3V3"
+      }
+    },
+    "U2": {
+      "mpn": "PCF8575DBR",
+      "role": "Desk I/O expander",
+      "expected_nets": {
+        "2": "/GND",
+        "3": "/GND",
+        "12": "/GND",
+        "21": "/+3V3",
+        "22": "/SCL",
+        "23": "/SDA",
+        "24": "/+3V3"
+      }
+    },
+    "U3": {
+      "mpn": "ESP32-S3-WROOM-1-N8",
+      "role": "Controller, N8 without PSRAM",
+      "expected_nets": {
+        "1": "/GND",
+        "2": "/+3V3",
+        "3": "/EN",
+        "13": "/USB_DM",
+        "14": "/USB_DP",
+        "40": "/GND",
+        "41": "/GND",
+        "12": "/SDA",
+        "17": "/SCL",
+        "27": "/BOOT"
+      }
+    },
+    "U4": {
+      "mpn": "PCF8575DBR",
+      "role": "Desk I/O expander",
+      "expected_nets": {
+        "2": "/+3V3",
+        "3": "/GND",
+        "12": "/GND",
+        "21": "/GND",
+        "22": "/SCL",
+        "23": "/SDA",
+        "24": "/+3V3"
+      }
+    },
+    "VR1": {
+      "mpn": "AP7361C-33ER-13",
+      "role": "Fixed 3.3 V reverse-pin SOT223R",
+      "expected_nets": {
+        "1": "/GND",
+        "2": "/+3V3",
+        "3": "/VIN_OR"
+      }
+    },
+    "D1": {
+      "mpn": "SS14-E3/61T",
+      "role": "Schottky input OR",
+      "topology": "power_or_diode",
+      "input_net": "/USB_AFTER_F1",
+      "output_net": "/VIN_OR",
+      "expected_nets": {
+        "1": "/VIN_OR",
+        "2": "/USB_AFTER_F1"
+      }
+    },
+    "D2": {
+      "mpn": "SS14-E3/61T",
+      "role": "Schottky input OR",
+      "topology": "power_or_diode",
+      "input_net": "/J2A_AFTER_F2",
+      "output_net": "/VIN_OR",
+      "expected_nets": {
+        "1": "/VIN_OR",
+        "2": "/J2A_AFTER_F2"
+      }
+    },
+    "J_USB1": {
+      "mpn": "TYPE-C-31-M-12",
+      "role": "USB 2.0 sink",
+      "expected_nets": {
+        "SH": "/GND",
+        "A1": "/GND",
+        "A12": "/GND",
+        "B1": "/GND",
+        "B12": "/GND",
+        "A4": "/VBUS_RAW",
+        "B4": "/VBUS_RAW",
+        "A9": "/VBUS_RAW",
+        "B9": "/VBUS_RAW",
+        "A5": "/USB_CC1",
+        "B5": "/USB_CC2",
+        "A6": "/USB_DP",
+        "B6": "/USB_DP",
+        "A7": "/USB_DM",
+        "B7": "/USB_DM"
+      }
+    },
+    "LED5": {
+      "mpn": "LED_Generic_0805",
+      "role": "3V3 status lamp",
+      "topology": "led_indicator",
+      "high_net": "/+3V3",
+      "low_net": "/LED5_K",
+      "expected_nets": {
+        "1": "/LED5_K",
+        "2": "/+3V3"
+      }
+    },
+    "R5": {
+      "mpn": "R_1k_0805",
+      "role": "R5",
+      "expected_nets": {
+        "1": "/LED5_K",
+        "2": "/GND"
+      }
+    },
+    "R_CC1": {
+      "mpn": "R_5k1_0805",
+      "role": "Filter or bias, see schematic",
+      "expected_nets": {
+        "1": "/USB_CC1",
+        "2": "/GND"
+      }
+    },
+    "R_CC2": {
+      "mpn": "R_5k1_0805",
+      "role": "Filter or bias, see schematic",
+      "expected_nets": {
+        "1": "/USB_CC2",
+        "2": "/GND"
+      }
+    },
+    "F1": {
+      "mpn": "0805L075WR",
+      "role": "Input resettable PPTC",
+      "expected_nets": {
+        "1": "/VBUS_RAW",
+        "2": "/USB_AFTER_F1"
+      }
+    },
+    "F2": {
+      "mpn": "0805L075WR",
+      "role": "Input resettable PPTC",
+      "expected_nets": {
+        "1": "/J2A_RAW",
+        "2": "/J2A_AFTER_F2"
+      }
+    },
+    "SW1": {
+      "mpn": "B3U-1000P",
+      "role": "SW1",
+      "expected_nets": {
+        "1": "/EN",
+        "2": "/GND"
+      }
+    },
+    "C5": {
+      "mpn": "C_22uF_0805",
+      "role": "Filter or bias, see schematic",
+      "expected_nets": {
+        "1": "/VIN_OR",
+        "2": "/GND"
+      }
+    },
+    "C6": {
+      "mpn": "C_10uF_0805",
+      "role": "Filter or bias, see schematic",
+      "expected_nets": {
+        "1": "/+3V3",
+        "2": "/GND"
+      }
+    }
+  }
+}

@@ -13,6 +13,10 @@ I used a Raspberry Pi Pico to test whether one button could set an entire route.
 > [!WARNING]
 > This is a working installation with a **reference layout**. The archived schematic disagrees with the PCB. The parts list describes the layout only. Read [what I would change before building another one](hardware/REVIEW.md). There is no order package.
 
+## What I would change today
+
+I’d start by taking a piece out. The **unbuilt V2.4** leaves an opening under the antenna and keeps all 76 cable contacts in place. [Switch between the bare board and the parts](https://simplycissmus.github.io/model-railway-controller/#study) or [open the KiCad study and its limits](hardware/v2.4/).
+
 ## Who turned the light red?
 
 <img src="webapp/desk.jpg" alt="My father’s control desk with the track diagram on the left and the buttons on the right" width="640">

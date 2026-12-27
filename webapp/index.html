@@ -15,7 +15,7 @@
     <!-- Header -->
     <header class="main-header">
       <h1 data-de="Modellbahn-Stellwerk">Model Railway Signal Box</h1>
-      <p class="subtitle" data-de="ESP32-S3-SIMULATOR · CARRIERBOARD V2.3">ESP32-S3 SIMULATOR · CARRIERBOARD V2.3</p>
+      <p class="subtitle" data-de="ESP32-S3 · V2.3 IN BETRIEB">ESP32-S3 · V2.3 IN SERVICE</p>
       <div class="languages">
         <button type="button" lang="en" data-lang="en" aria-pressed="true">English</button>
         <button type="button" lang="de" data-lang="de" aria-pressed="false">Deutsch</button>
@@ -28,6 +28,7 @@
       <button class="tab-btn" data-tab="simulator">Simulator</button>
       <button class="tab-btn" data-tab="hardware" data-de="Platine">Our board</button>
       <button class="tab-btn" data-tab="matrices" data-de="Matrizen">State tables</button>
+      <button class="tab-btn" data-tab="study" data-de="V2.4 · Entwurf">V2.4 · Draft</button>
     </nav>
 
     <!-- Tab Content -->
@@ -206,6 +207,36 @@
         </div>
       </section>
       <!-- TAB 4: Matrizen -->
+      <section id="study" class="tab-panel">
+        <div class="study-head">
+          <span data-de="V2.4 · ENTWURF · UNGEBAUT">V2.4 · DESIGN STUDY · UNBUILT</span>
+          <h2 data-de="Ein Stück weniger Platine">A little less board</h2>
+          <p data-de="Mein Vater fährt mit V2.3. Für eine nächste Version wollte ich wissen, was sich verbessern lässt, ohne einen einzigen der sechs Kabelstecker zu verschieben.">My father’s trains run on V2.3. For a second pass, I wondered how much I could improve without moving a single one of the six cable headers.</p>
+        </div>
+        <figure class="study-figure">
+          <div role="group" aria-label="Board rendering" data-de-aria-label="Platinenansicht">
+            <button type="button" data-render="bare" aria-pressed="true" data-de="Leiterplatte">Bare board</button>
+            <button type="button" data-render="parts" aria-pressed="false" data-de="Mit Bauteilen">With parts</button>
+          </div>
+          <img id="bare" width="2380" height="710" src="./carrier-v24-bare.png" alt="Bare V2.4 board with an open notch in its lower edge, just left of centre" data-de-alt="Unbestückte V2.4 mit offenem Ausschnitt an der Unterkante, knapp links der Mitte">
+          <img id="parts" width="2380" height="710" hidden src="./carrier-v24.png" alt="Illustrative KiCad rendering with the ESP32-S3 antenna over the opening" data-de-alt="KiCad-Modell mit der ESP32-S3-Antenne über der Aussparung">
+          <figcaption data-de="KiCad-Modell · 190 × 40 mm · Einzelne 3D-Modelle fehlen, etwa USB-C.">KiCad rendering · 190 × 40 mm · Some 3D models, including USB-C, are omitted.</figcaption>
+        </figure>
+        <div class="study-notes">
+          <article><h3 data-de="22 × 7,25 mm Luft">22 × 7.25 mm of air</h3>
+            <p data-de="An der Unterkante, knapp links der Mitte, fehlt ein Stück. Blende die Bauteile ein. Die Antenne liegt genau über dieser Öffnung. Im alten Layout liefen dort zwei Leiterbahnen.">Look just left of centre on the bottom edge. Switch on the parts and the antenna sits over the gap. Two traces used to cross this area.</p></article>
+          <article><h3 data-de="76 Kontakte bleiben">76 contacts stay put</h3>
+            <p data-de="Ein Test vergleicht jeden Kontakt von J1 bis J6 mit der eingesetzten Platine. Die Zusatzleiste ist ein Sonderfall. Ihr erster Pin bleibt frei, weil GPIO19 zu USB gehört.">A test compares every contact on J1 through J6 with the installed board. The auxiliary header is a separate case. Its first pin stays disconnected because GPIO19 belongs to USB.</p></article>
+          <article><h3 data-de="Noch auf dem Papier">Still on paper</h3>
+            <p data-de="Schaltplan und Layout stimmen jetzt überein. Ob Funk, Stromversorgung und die externen Treiber am echten Stellpult zusammenspielen, ist offen. V2.4 ist kein Bauplan zum Nachbauen.">The schematic and layout now agree. Radio performance, power margins and the external drivers still need testing at a real desk. V2.4 has no build approval.</p></article>
+        </div>
+        <div class="study-links">
+          <a href="https://github.com/Simplycissmus/model-railway-controller/tree/main/hardware/v2.4" data-de="KiCad und Prüfbericht ↗">KiCad files and review ↗</a>
+          <a href="./CarrierBoardV24.pdf" data-de="Schaltplan (PDF)">Schematic (PDF)</a>
+          <a href="#hardware" data-de="Zur eingesetzten V2.3">Explore the installed V2.3</a>
+        </div>
+      </section>
+
       <section id="matrices" class="tab-panel">
         <h2 data-de="ESP32-S3 · Zustandsmatrizen">ESP32-S3 · State tables</h2>
 

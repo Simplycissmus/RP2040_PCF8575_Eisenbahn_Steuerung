@@ -1,0 +1,3 @@
+(fp_lib_table
+ (version 7)
+ (lib (name "Rail24")(type "KiCad")(uri "${KIPRJMOD}/Rail24.pretty")(options "")(descr "CarrierBoard V2.4 local library")))

@@ -13,6 +13,10 @@ Mit einem Raspberry Pi Pico habe ich ausprobiert, ob ein Knopfdruck für eine ga
 > [!WARNING]
 > Das Layout dient als Referenz. Der alte Schaltplan weicht davon ab. Die Teileliste beschreibt die Footprints im Layout. Die [Prüfung der Revision](hardware/REVIEW.md) erklärt die offenen Punkte. Es gibt kein freigegebenes Fertigungspaket.
 
+## Was ich heute anders machen würde
+
+Ich würde erst einmal ein Stück weglassen. In der **ungebauten V2.4** liegt die Antenne über einem Ausschnitt. Alle 76 Kabelkontakte bleiben an ihrem Platz. [Bauteile ein- und ausblenden](https://simplycissmus.github.io/model-railway-controller/?lang=de#study) · [KiCad-Entwurf und offene Punkte](hardware/v2.4/)
+
 ## Wer hat das Licht auf Rot gestellt?
 
 <img src="webapp/desk.jpg" alt="Das echte Stellpult mit Gleisplan, Tastern und Schaltern" width="640">

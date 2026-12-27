@@ -604,3 +604,13 @@ function initHeaders() {
   select.addEventListener('change', render);
   render();
 }
+
+const renderButtons = document.querySelectorAll('#study [data-render]');
+for (const button of renderButtons) {
+  button.addEventListener('click', () => {
+    for (const other of renderButtons) {
+      other.setAttribute('aria-pressed', String(other === button));
+      document.getElementById(other.dataset.render).hidden = other !== button;
+    }
+  });
+}

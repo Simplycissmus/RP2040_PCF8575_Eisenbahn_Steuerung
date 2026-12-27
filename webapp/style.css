@@ -1473,3 +1473,27 @@ button:focus-visible, a:focus-visible, .scroll-table:focus-visible { outline:3px
 .pinbox :is(th,td) {padding:.55em .28em;border-bottom:1px solid #435548;overflow-wrap:anywhere}
 .pinbox tr:nth-child(2n+1) {background:#18201b}
 @media(max-width:850px){.story {grid-template-columns:1fr;gap:1rem}.story img{max-width:35rem;margin:auto}}
+
+/* The drawing table */
+.study-head { text-align:center; max-width:44rem; margin:1em auto; }
+.study-head span,.study-notes h3 { color:var(--amber); font: bold 15px var(--font-mono); }
+.study-head h2 { margin:10px auto; }
+#study p { color:var(--text-bright); line-height:1.6; }
+.study-figure {
+  margin:20px 0; text-align:center; background-color:#121a16;
+  background-image:radial-gradient(#324438 1px,transparent 1px);
+  background-size:16px 16px; padding:14px 0; border:2px solid var(--metal-highlight); border-radius:6px;
+}
+.study-figure button { min-height:44px; padding:0 12px; font: bold 14px var(--font-mono); color:var(--text-bright); background:var(--bg-panel-raised); border:1px solid var(--metal-highlight); border-radius:4px; cursor:pointer; }
+.study-figure button[aria-pressed=true] { background:var(--amber); color:var(--bg-panel-inset); }
+.study-figure img { width:100%; height:auto; }
+.study-figure figcaption { color:var(--text-label); padding:0 10px; font:13px/1.5 var(--font-mono); }
+.study-notes { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+.study-notes article { border-left:2px solid var(--metal-highlight); padding-left:14px; }
+.study-notes h3 { margin-bottom:8px; }
+.study-links { display:flex; gap:0 24px; flex-wrap:wrap; margin:20px 0; }
+.study-links a { color:var(--indicator-blue); padding:13px 0; text-underline-offset:4px; }
+@media(max-width:980px) {
+ .tab-nav {flex-wrap:wrap;}
+ .tab-btn {flex:1 1 42%;}
+}
