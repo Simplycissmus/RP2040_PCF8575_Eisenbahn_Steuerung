@@ -1461,3 +1461,15 @@ button:focus-visible, a:focus-visible, .scroll-table:focus-visible { outline:3px
  .parts button span {font-size:11px;}
  .signal-note {font-size:14px; min-height:5em;}
 }
+
+.story {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2rem;align-items:center}
+.story img {width:100%;height:auto;border:5px solid #111b14;border-radius:.6rem}
+.story p,.pinbox p {font:1rem/1.6 system-ui,sans-serif;margin:1em 0;color:#e1e6de}
+.story h3,.pinbox label {color:var(--amber)}
+.story a,.pinbox a {display:inline-block;margin:0 1em .8em 0;color:#addcbb;text-underline-offset:.24em}
+.pinbox {max-width:50rem;margin:1rem auto}
+.pinbox select {background:#101712;color:white;padding:.55em 1em;margin-left:.8rem;font:inherit}
+.pinbox table {width:100%;text-align:left;margin:1rem 0;border-collapse:collapse;font:clamp(.72rem,2.4vw,1rem) monospace}
+.pinbox :is(th,td) {padding:.55em .28em;border-bottom:1px solid #435548;overflow-wrap:anywhere}
+.pinbox tr:nth-child(2n+1) {background:#18201b}
+@media(max-width:850px){.story {grid-template-columns:1fr;gap:1rem}.story img{max-width:35rem;margin:auto}}

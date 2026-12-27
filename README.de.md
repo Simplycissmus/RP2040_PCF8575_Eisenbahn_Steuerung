@@ -1,76 +1,34 @@
-# Ein Stellwerk für die Modellbahn meines Vaters
+# Das Stellwerk für die Modellbahn meines Vaters
 
-[English](README.md) · **Deutsch**
+[**Simulator starten**](https://simplycissmus.github.io/model-railway-controller/?lang=de#simulator) · [Steckleisten erkunden](https://simplycissmus.github.io/model-railway-controller/?lang=de#hardware) · [Technische Prüfung](hardware/REVIEW.md) · [English](README.md)
 
-Mein Vater hat die Anlage mit Relais und Schaltern aufgebaut. Die Schalter machen beim Umlegen ein sattes Klick. Die wollte er behalten. Unter dem Stellpult hat sich dafür einiges getan.
+Die Schalter am Stellpult meines Vaters klicken so schön. Die durften bleiben.
 
-Angefangen haben wir mit einem **Raspberry Pi Pico**. Heute läuft die Anlage meines Vaters mit unserem **CarrierBoard V2.3**. Wir haben die 190 × 40 mm grosse Platine in KiCad entworfen und fertigen und bestücken lassen. In der Mitte sitzt ein **ESP32-S3**, links davon drei PCF8575 für die Ein- und Ausgänge.
+Mit einem Raspberry Pi Pico habe ich ausprobiert, ob ein Knopfdruck für eine ganze Fahrstrasse reicht. Das klappte. Dann musste ich die vielen Kabel unter dem Pult irgendwie bändigen. Dafür habe ich eine schmale Trägerplatine in KiCad entworfen und bei JLCPCB fertigen lassen. Heute läuft die Anlage mit dem **CarrierBoard V2.3 und einem ESP32-S3**.
 
-[![KiCad-Ansicht unseres CarrierBoard V2.3 mit Anschlüssen links und USB-C rechts](webapp/carrier-v23.png)](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/?lang=de#hardware)
+[![KiCad-Ansicht der 190 × 40 mm grossen Platine](webapp/carrier-v23.png)](https://simplycissmus.github.io/model-railway-controller/?lang=de#hardware)
 
-**[Platine erkunden](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/?lang=de#hardware)** · [Pico-Simulator ausprobieren](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/?lang=de#simulator) · [Pico-Firmware](src/)
+**Sieben Weichen · Elf Haltepunkte · Sechs Betriebsarten · Drei PCF8575**
 
-## Was passiert, wenn mein Vater auf A3 drückt?
+> [!WARNING]
+> Das Layout dient als Referenz. Der alte Schaltplan weicht davon ab. Die Teileliste beschreibt die Footprints im Layout. Die [Prüfung der Revision](hardware/REVIEW.md) erklärt die offenen Punkte. Es gibt kein freigegebenes Fertigungspaket.
 
-Vom Stellpult kommt der Tastendruck an J4 an. Der erste Port-Expander U1 liest den Taster. Über I²C erfährt der ESP32-S3 davon und steuert über U4 und den Stecker J5 die grüne Anzeige für Haltepunkt 3 an. Die Weichensignale für W1 bis W7 verlassen die Platine über J6.
+## Wer hat das Licht auf Rot gestellt?
 
-## Zwei Generationen, eine kleine Überraschung
+<img src="webapp/desk.jpg" alt="Das echte Stellpult mit Gleisplan, Tastern und Schaltern" width="640">
 
-Schalte in D2 den Haltepunkt 3 mit der A-Taste auf Grün und wähle D4. Was sollte mit dem Licht passieren?
+1. Im [Simulator](https://simplycissmus.github.io/model-railway-controller/?lang=de#simulator) einschalten und **D2** wählen.
+2. Bei Haltepunkt **3** die Taste **A** drücken. Die grüne Lampe leuchtet.
+3. **D4** wählen. W2, W6 und W7 wechseln die Richtung. Haltepunkt 3 zeigt wieder Rot.
 
-| Stand | Haltepunkt 3 nach dem Wechsel |
-|---|---|
-| Pico und der hier veröffentlichte Simulator | Bleibt grün. Die Fahrstrasse übernimmt die manuelle Einstellung. |
-| Firmware für das CarrierBoard V2.3 | Wechselt auf Halt. Die Fahrstrasse lädt die Vorgaben von D neu. |
+Beim [Pico-Versuch](legacy/pico/README.de.md) blieb die Lampe grün. Der S3 lädt für D1 bis D4 jedes Mal das Haltemuster D. Die Tabellen im Simulator entstehen direkt aus der C++-Steuerung. Die Anzeige zeigt Befehle. Die Weichen melden ihre tatsächliche Position nicht zurück. Der Browser nimmt keine Verbindung zur Anlage auf.
 
-Hier findest du den Quellcode der Pico-Generation und die Beschreibung der späteren Platine. Die ESP32-S3-Firmware und die Fertigungsunterlagen sind nicht Teil dieses Repositories.
+## Der Weg von Taste A3
 
-![Stellwerk mit Fahrstrasse D4 und manuell freigegebenem Haltepunkt 3](docs/stellwerk.png)
+J4, Pad 15 → U1, P02 an 0x20 → ESP32-S3 → U4, P02 an 0x22 → J5, Pad 9 → grüne Lampe. U2 an 0x21 liest die B-Taster. Die [Platinenansicht](https://simplycissmus.github.io/model-railway-controller/?lang=de#hardware) zeigt die Padnummern. Die Orientierung des Gegensteckers am Kabel ist separat zu prüfen.
 
-## Den Pico-Simulator ausprobieren
+## Selber ausprobieren
 
-1. **Einschalten** bringt das Stellwerk in die Grundstellung C. Nur W6 steht auf Abzweig.
-2. **D2** stellt die erste Fahrstrasse für diesen Vergleich. Schau auf W2, W6 und W7.
-3. **D4** schaltet genau diese drei Weichen um. Die anderen vier bleiben stehen.
+Die [Befehle zum Bauen und Testen](README.md#run-it-locally) laufen im Projektverzeichnis. Die eigenständige Firmware für 8 MB Flash ohne PSRAM nutzt die Taster, die serielle Diagnose und die feste Pinbelegung. WLAN, Fernsteuerung, gespeicherte Konfiguration und OTA der privaten Anlage bleiben draussen. Diese Fassung wurde kompiliert und im Modell getestet. Auf die Anlage wurde sie nicht aufgespielt.
 
-Für einen zweiten Versuch gib Haltepunkt 3 mit der A-Taste frei. Wechsle zwischen D1 und D4. Der Haltepunkt bleibt grün, bis du ihn mit B auf Halt stellst oder mit C oder D die entsprechende Grundbelegung lädst. Die Taste D heisst im Code `T_OP`.
-
-Der Simulator zeigt die angeforderten Stellungen. Eine klemmende Weiche oder einen Zug auf dem Gleis könnte er nicht erkennen. Auch die separate Konsole lässt sich im Browser ausprobieren. Sie liefert dem RP2040 keine Rückmeldung.
-
-## Pico-Version · Von der Taste zum Relais
-
-Der [StateManager](src/StateManager.cpp) wählt die Betriebsart. Die [Weichensteuerung](src/Weichensteuerung.cpp) setzt die Fahrstrasse mit Relaisimpulsen. Die [Haltepunktsteuerung](src/Haltepunktsteuerung.cpp) verwaltet die elf Tasterpaare und ihre Anzeigen.
-
-| Zuordnung im Quellcode | Aufgabe |
-|---|---|
-| GP0–3, GP6–7 | C, D und D1–D4 |
-| GP4–5 | I²C mit der Standardbelegung des Pico-Builds |
-| GP8–9 | Zwei Hauptrelais |
-| GP10–23 | Sieben Weichen mit je zwei Impulsausgängen |
-| GP24, GP26 | Anzeigen für C und D |
-| PCF8575 · 0x20 und 0x21 | Je elf Taster für Durchfahrt (A) und Halt (B) |
-| PCF8575 · 0x22 | Elf Haltepunktanzeigen und vier Fahrstrassenanzeigen |
-
-> **Vor dem Nachbau**
-> Die [Pinliste](src/PinConfig.cpp) beschreibt die Software. Beim ursprünglichen [Raspberry Pi Pico](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) sind GP23 (Schaltregler) und GP24 (VBUS-Erkennung) intern belegt. Für dieses Board müssen die beiden Signale vor dem Einsatz umgelegt und die Verdrahtung geprüft werden. Ein erfolgreicher Build prüft das nicht.
-
-Die [ältere Anlagendokumentation](.doc/Technische%20Dokumentation.md) zeigt die Entstehung des Projekts. Für die veröffentlichte Pico-Version gelten die Dateien in `src/`.
-
-## Lokal ausprobieren
-
-Aus dem Projektverzeichnis mit Python 3 starten und [localhost:8000](http://localhost:8000/?lang=de) öffnen. Die Demo braucht keine Installation von JavaScript-Paketen.
-
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory webapp
-```
-
-Der Vergleichstest mit Node.js prüft alle sechs Betriebsarten gegen die Firmware und den Wechsel mit einem manuell gesetzten Haltepunkt. PlatformIO baut die Firmware ohne Upload.
-
-```sh
-node test/matrices.mjs
-pio run -e pico
-```
-
-## Lizenz
-
-Software und Simulator von Patric Aeberhard · [MIT](LICENSE)
+**Beim ersten Test Lasten getrennt lassen.** Die Startsequenz kann zweimal die Grundstellung C anfordern und alle sieben Weichen ansteuern. Die Impulsdauer überwacht die Software. Für Spulen, Relais oder Motoren braucht es externe Treiber. Die Platine führt Logiksignale. [MIT-Lizenz](LICENSE)

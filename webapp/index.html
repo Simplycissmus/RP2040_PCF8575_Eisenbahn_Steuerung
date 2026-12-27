@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-de="Modellbahn-Stellwerk">Model Railway Signal Box</title>
@@ -14,7 +15,7 @@
     <!-- Header -->
     <header class="main-header">
       <h1 data-de="Modellbahn-Stellwerk">Model Railway Signal Box</h1>
-      <p class="subtitle" data-de="PICO-SIMULATOR · CARRIERBOARD V2.3">PICO SIMULATOR · CARRIERBOARD V2.3</p>
+      <p class="subtitle" data-de="ESP32-S3-SIMULATOR · CARRIERBOARD V2.3">ESP32-S3 SIMULATOR · CARRIERBOARD V2.3</p>
       <div class="languages">
         <button type="button" lang="en" data-lang="en" aria-pressed="true">English</button>
         <button type="button" lang="de" data-lang="de" aria-pressed="false">Deutsch</button>
@@ -35,80 +36,22 @@
       <!-- TAB 1: Übersicht -->
       <section id="overview" class="tab-panel active">
         <h2 data-de="Die Anlage meines Vaters">My father’s railway</h2>
-        <p class="guide"><span data-de="Mein Vater hat seine Modellbahn mit Schaltern und Relais aufgebaut. Angefangen haben wir mit einem Raspberry Pi Pico. Heute steuert unser CarrierBoard V2.3 mit ESP32-S3 die Anlage.">My father built his model railway with switches and relays. We started with a Raspberry Pi Pico. Today our ESP32-S3 board, CarrierBoard V2.3, runs the layout.</span> <a href="#simulator" data-de="Zum Simulator →">Try the simulator →</a> · <a href="#hardware" data-de="Zur Platine →">Explore our board →</a></p>
 
-        <h3 class="version-heading" data-de="Die erste Steuerung · Raspberry Pi Pico">The original controller · Raspberry Pi Pico</h3>
-        <div class="overview-grid">
-          <!-- Stromversorgung -->
-          <div class="info-card power-card">
-            <h3 data-de="STROMVERSORGUNG">POWER SUPPLY</h3>
-            <div class="power-diagram">
-              <div class="power-level">
-                <span class="voltage">USB 5V</span>
-                <span class="label" data-de="VBUS (Eingang)">VBUS (input)</span>
-              </div>
-              <div class="power-arrow">↓</div>
-              <div class="power-level highlight">
-                <span class="voltage">3.3V</span>
-                <span class="label">VDD (RP2040 + I2C)</span>
-              </div>
-              <div class="power-level external">
-                <span class="voltage">15V</span>
-                <span class="label" data-de="Externe Konsole">External console</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Hauptkomponenten -->
-          <div class="info-card">
-            <h3 data-de="HAUPTKOMPONENTEN">COMPONENTS</h3>
-            <ul class="component-list">
-              <li><strong>1× RP2040</strong> <span data-de="pro Steuerung">per controller</span></li>
-              <li><strong>3x PCF8575</strong> <span data-de="- I2C Port-Expander">– I²C port expanders</span></li>
-              <li><strong data-de="7 Weichen">7 turnouts</strong> <span data-de="- W1 bis W7">– W1 to W7</span></li>
-              <li><strong data-de="11 Haltepunkte">11 stop points</strong> <span data-de="- mit Grün/Rot LEDs">– green and red LEDs</span></li>
-              <li><strong data-de="2 Hauptrelais">2 main relays</strong> - RL1, RL2</li>
-            </ul>
-          </div>
-
-          <!-- I/O Zusammenfassung -->
-          <div class="info-card">
-            <h3 data-de="I/O ÜBERSICHT">I/O SUMMARY</h3>
-            <table class="summary-table">
-              <tr>
-                <th data-de="Kategorie">Category</th>
-                <th data-de="Anzahl">Count</th>
-              </tr>
-              <tr>
-                <td data-de="Eingänge (Taster)">Inputs (buttons)</td>
-                <td>28</td>
-              </tr>
-              <tr>
-                <td data-de="Ausgänge (LEDs/Relais)">Outputs (LEDs and relays)</td>
-                <td>33</td>
-              </tr>
-              <tr>
-                <td data-de="RP2040 GPIOs genutzt">RP2040 GPIOs in use</td>
-                <td>24</td>
-              </tr>
-              <tr>
-                <td data-de="PCF8575 Pins genutzt">PCF8575 pins in use</td>
-                <td>37</td>
-              </tr>
-            </table>
-          </div>
-
-          <!-- Systemarchitektur -->
-          <div class="info-card full-width">
-            <h3 data-de="SYSTEMARCHITEKTUR">SYSTEM LAYOUT</h3>
-            <div id="architecture-diagram" class="architecture-svg"></div>
+        <div class="story">
+          <img src="./desk.jpg" width="4080" height="3072" alt="The physical control desk with track diagram, buttons and switches" data-de-alt="Das Stellpult mit Gleisplan, Tastern und Schaltern">
+          <div>
+            <h3 data-de="Die Schalter bleiben.">The switches stay.</h3>
+            <p data-de="Mein Vater bedient seine Modellbahn mit diesem Stellpult. Der Raspberry Pi Pico war mein erster Versuch, mit einem Knopfdruck eine ganze Fahrstrasse zu stellen. Das funktionierte. Dann mussten wir all die Kabel unterbringen.">My father runs his railway from this desk. I started with a Raspberry Pi Pico to see if one button could set a whole route. It could. Then we had to find a home for all those wires.</p>
+            <p data-de="Dafür habe ich eine 190 × 40 mm grosse Platine entworfen und bei JLCPCB fertigen lassen. Auf dem CarrierBoard V2.3 sitzen ein ESP32-S3 und drei I²C-Bausteine. Die Kabel vom Pult landen jetzt auf festen Steckleisten.">I designed a 190 × 40 mm board and had JLCPCB make it. CarrierBoard V2.3 puts the ESP32-S3 and three I²C expanders on one strip. The desk wiring now lands on fixed headers.</p>
+            <p data-de="Probier es aus. Stell Haltepunkt 3 mit A auf Grün und wähle D4. Die grüne Lampe geht aus. Warum? Der S3 lädt die Haltepunkte der Betriebsstellung D bei jeder Fahrstrasse neu.">Try this. Press A at stop 3 to turn its lamp green, then select D4. The green light goes out. Why? The S3 reloads the stop pattern for D whenever you select a route.</p>
+            <a href="#simulator" data-de="Stellpult ausprobieren →">Try the desk →</a>
+            <a href="#hardware" data-de="Anschlüsse erkunden →">Explore the headers →</a>
           </div>
         </div>
       </section>
-
       <!-- TAB 2: Simulator -->
       <section id="simulator" class="tab-panel">
-        <h2 data-de="Pico-Simulator">Pico simulator</h2>
+        <h2 data-de="ESP32-S3-Simulator">ESP32-S3 simulator</h2>
         <p class="guide" data-de="Einschalten, dann D2 und D4 vergleichen. Beobachte W2, W6 und W7. Alles läuft im Browser, ohne Verbindung zur Anlage.">Switch on, then compare D2 and D4. Watch W2, W6 and W7. Everything runs in your browser, with no connection to the railway.</p>
 
         <!-- Power Control -->
@@ -188,7 +131,7 @@
               <!-- Generated by JS -->
             </div>
             <div class="legend">
-              <span class="legend-item"><span class="led green active"></span> <span data-de="L_xA - Durchfahrt (RP2040, PCF8575 0x22)">L_xA – Clear (RP2040, PCF8575 0x22)</span></span>
+              <span class="legend-item"><span class="led green active"></span> <span data-de="L_xA - Durchfahrt (PCF8575 0x22)">L_xA – Clear (PCF8575 0x22)</span></span>
               <span class="legend-item"><span class="led red active"></span> <span data-de="L_xB - Halt (Konsole, 15V)">L_xB – Stop (console, 15 V)</span></span>
             </div>
           </div>
@@ -197,7 +140,7 @@
         <!-- Console Simulation -->
         <div class="console-section">
           <h3 data-de="EXTERNE KONSOLE (15V) - SIMULATION">EXTERNAL CONSOLE (15 V) · SIMULATION</h3>
-          <p class="section-hint" data-de="Diese Elemente werden in der echten Anlage von der separaten Konsole gesteuert und sind für den RP2040 unsichtbar.">On the railway, a separate console controls these elements. The RP2040 receives no feedback from it.</p>
+          <p class="section-hint" data-de="Diese Elemente werden in der echten Anlage von der separaten Konsole gesteuert und sind für den ESP32-S3 unsichtbar.">On the railway, a separate console controls these elements. The ESP32-S3 receives no feedback from it.</p>
 
           <div class="console-grid">
             <!-- Weichen-Steuerung -->
@@ -251,155 +194,20 @@
             <p class="signal-note" role="status"></p>
           </figcaption>
         </figure>
-        <p class="guide" data-de="Diese Platine steuert heute die Modellbahn meines Vaters. Der Simulator zeigt die frühere Pico-Steuerung. Dort bleiben manuell gesetzte Haltepunkte beim Wechsel zwischen D1 und D4 erhalten. Die ESP32-S3-Firmware lädt dabei wieder die Vorgaben von D.">This board now runs my father’s railway. The simulator shows the earlier Pico controller, which keeps manual stop settings on routes D1–D4. The ESP32-S3 firmware reloads the D preset on those routes.</p>
-        <h2 data-de="Frühere Pico-Version · Pinbelegung">Original Pico · Pin assignments</h2>
-        <p class="guide" data-de="Diese Tabelle beschreibt die Firmware. Auf dem ursprünglichen Raspberry Pi Pico sind GP23 und GP24 intern belegt. Vor einem Nachbau muss die Zuordnung an die verwendete Platine angepasst werden.">This table shows the firmware assignments. The original Raspberry Pi Pico uses GP23 and GP24 internally. Remap those signals for your board before wiring it.</p>
 
-        <div class="hardware-grid">
-          <!-- RP2040 Pin-Belegung -->
-          <div class="pin-table-card">
-            <h3 data-de="RP2040 Pin-Belegung">RP2040 pin assignments</h3>
-            <div class="scroll-table" tabindex="0" role="region" aria-label="Pin assignments" data-de-aria-label="Pinbelegung"><table class="pin-table" id="rp2040-pins">
-              <thead>
-                <tr>
-                  <th>GPIO</th>
-                  <th data-de="Funktion">Function</th>
-                  <th data-de="Typ">Type</th>
-                  <th data-de="Beschreibung">Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>GP0</td>
-                  <td>T_C</td>
-                  <td class="type-input">Input</td>
-                  <td data-de="Taster Grundzustand">Home button</td>
-                </tr>
-                <tr>
-                  <td>GP1</td>
-                  <td>T_OP</td>
-                  <td class="type-input">Input</td>
-                  <td data-de="Taster Betriebszustand">Operating mode button</td>
-                </tr>
-                <tr>
-                  <td>GP2</td>
-                  <td>T_D1</td>
-                  <td class="type-input">Input</td>
-                  <td data-de="Taster Fahrstrasse D1">Route D1 button</td>
-                </tr>
-                <tr>
-                  <td>GP3</td>
-                  <td>T_D2</td>
-                  <td class="type-input">Input</td>
-                  <td data-de="Taster Fahrstrasse D2">Route D2 button</td>
-                </tr>
-                <tr>
-                  <td>GP4</td>
-                  <td>I2C_SDA</td>
-                  <td class="type-i2c">I2C</td>
-                  <td data-de="Datenleitung">Data line</td>
-                </tr>
-                <tr>
-                  <td>GP5</td>
-                  <td>I2C_SCL</td>
-                  <td class="type-i2c">I2C</td>
-                  <td data-de="Taktleitung">Clock line</td>
-                </tr>
-                <tr>
-                  <td>GP6</td>
-                  <td>T_D3</td>
-                  <td class="type-input">Input</td>
-                  <td data-de="Taster Fahrstrasse D3">Route D3 button</td>
-                </tr>
-                <tr>
-                  <td>GP7</td>
-                  <td>T_D4</td>
-                  <td class="type-input">Input</td>
-                  <td data-de="Taster Fahrstrasse D4">Route D4 button</td>
-                </tr>
-                <tr>
-                  <td>GP8</td>
-                  <td>RL1</td>
-                  <td class="type-output">Output</td>
-                  <td data-de="Hauptrelais Fahrspannung">Track power relay</td>
-                </tr>
-                <tr>
-                  <td>GP9</td>
-                  <td>RL2</td>
-                  <td class="type-output">Output</td>
-                  <td data-de="Hauptrelais Richtung">Direction relay</td>
-                </tr>
-                <tr>
-                  <td>GP10–23</td>
-                  <td>R_W1-W7</td>
-                  <td class="type-output">Output</td>
-                  <td data-de="14x Weichenrelais">14 turnout relays</td>
-                </tr>
-                <tr>
-                  <td>GP24</td>
-                  <td>L_C</td>
-                  <td class="type-output">Output</td>
-                  <td data-de="LED Grundzustand">Home LED</td>
-                </tr>
-                <tr>
-                  <td>GP26</td>
-                  <td>L_D</td>
-                  <td class="type-output">Output</td>
-                  <td data-de="LED Betriebszustand">Operating mode LED</td>
-                </tr>
-              </tbody>
-            </table></div>
-          </div>
-
-          <!-- PCF8575 Übersicht -->
-          <div class="extender-cards">
-            <div class="extender-card">
-              <h4>PCF8575 @ 0x20</h4>
-              <p class="extender-role" data-de="Haltepunkt-Taster Grün (T_1A–T_11A)">Clear buttons (T_1A–T_11A)</p>
-              <div class="pin-count">11 Inputs</div>
-            </div>
-            <div class="extender-card">
-              <h4>PCF8575 @ 0x21</h4>
-              <p class="extender-role" data-de="Haltepunkt-Taster Rot (T_1B–T_11B)">Stop buttons (T_1B–T_11B)</p>
-              <div class="pin-count">11 Inputs</div>
-            </div>
-            <div class="extender-card">
-              <h4>PCF8575 @ 0x22</h4>
-              <p class="extender-role" data-de="Haltepunkt-LEDs + Fahrstrassen-LEDs">Stop and route LEDs</p>
-              <div class="pin-count">15 Outputs</div>
-            </div>
-          </div>
-
-          <!-- Schaltprinzipien -->
-          <div class="wiring-principles">
-            <h3 data-de="Schaltprinzipien">Switching logic</h3>
-            <div class="principle-grid">
-              <div class="principle">
-                <h4>LED (Active-LOW)</h4>
-                <pre data-de="VCC ─[220Ω]─ LED(+) LED(-) ─ GPIO&#10;Pin LOW  → LED AN&#10;Pin HIGH → LED AUS">VCC ─[220Ω]─ LED(+) LED(-) ─ GPIO
-Pin LOW  → LED ON
-Pin HIGH → LED OFF</pre>
-              </div>
-              <div class="principle">
-                <h4 data-de="Taster (Pull-up)">Button (pull-up)</h4>
-                <pre data-de="VCC ─[Pull-up]─┬─ GPIO&#10;               │&#10;          [Taster]─ GND&#10;Gedrückt → LOW">VCC ─[Pull-up]─┬─ GPIO
-               │
-          [Button]─ GND
-Pressed → LOW</pre>
-              </div>
-              <div class="principle">
-                <h4 data-de="Weichenrelais (1 s Impuls)">Turnout relay (1 s pulse)</h4>
-                <pre data-de="GPIO ─[HIGH für 1000ms]─ Relaistreiber&#10;Impuls beendet → LOW">GPIO ─[HIGH for 1000ms]─ Relay driver
-Pulse ends → LOW</pre>
-              </div>
-            </div>
-          </div>
+        <p class="guide" data-de="Diese Platine steuert heute die Modellbahn meines Vaters. Wähle eine Steckleiste. Die Nummern bezeichnen Lötpads im Layout. Die Ansicht zeigt keine Kabelorientierung.">This board now runs my father’s railway. Choose a header. Numbers refer to PCB pads. This view does not establish cable orientation.</p>
+        <div class="pinbox">
+          <label for="header" data-de="Steckleiste">Header</label>
+          <select id="header"></select>
+          <table><thead><tr><th>Pad</th><th data-de="Netz">Net</th><th data-de="Ziel">Endpoint</th></tr></thead>
+          <tbody id="pad-list"></tbody></table>
+          <p data-de="* W11 gehört nicht zu den sieben Fahrweichen. J_BRK.1 endet am Pad. GPIO19 gehört zu USB. F1 und F2 sind Brücken.">* W11 is outside the seven route turnouts. J_BRK.1 ends at the pad. GPIO19 is USB. F1 and F2 are links.</p>
+          <a href="https://github.com/Simplycissmus/model-railway-controller/blob/main/hardware/REVIEW.md" data-de="Grenzen der V2.3 vor einem Nachbau lesen ↗">Read the V2.3 limitations before building ↗</a>
         </div>
       </section>
-
       <!-- TAB 4: Matrizen -->
       <section id="matrices" class="tab-panel">
-        <h2 data-de="Pico · Zustandsmatrizen">Pico · State tables</h2>
+        <h2 data-de="ESP32-S3 · Zustandsmatrizen">ESP32-S3 · State tables</h2>
 
         <!-- Matrix 3.1: Fahrstrassen-Logik -->
         <div class="matrix-card">
@@ -541,7 +349,8 @@ Pulse ends → LOW</pre>
               <!-- Generated by JS -->
             </tbody>
           </table></div>
-          <p class="matrix-legend" data-de="● = LED an (Grün/Durchfahrt) | ○ = LED aus. D1–D4 behalten die gewählten Haltepunkte bei.">● = LED on (clear) · ○ = LED off. Routes D1–D4 keep your stop settings.</p>
+
+          <p class="matrix-legend" data-de="● = Durchfahrt · ○ = Halt. D1–D4 laden das Muster D erneut.">● = Clear · ○ = Stop. D1–D4 reapply the D pattern.</p>
         </div>
       </section>
 
@@ -549,11 +358,13 @@ Pulse ends → LOW</pre>
 
     <!-- Footer -->
     <footer>
-      <p><a href="https://github.com/Simplycissmus/RP2040_PCF8575_Eisenbahn_Steuerung" data-de="Patric Aeberhard · Quellcode auf GitHub ↗">Patric Aeberhard · Source on GitHub ↗</a></p>
+      <p><a href="https://github.com/Simplycissmus/model-railway-controller" data-de="Patric Aeberhard · Quellcode auf GitHub ↗">Patric Aeberhard · Source on GitHub ↗</a></p>
     </footer>
   </div>
 
-  <script type="module" src="./main.js"></script>
+  <script src="./routes.js"></script>
+  <script src="./pads.js"></script>
+  <script src="./main.js"></script>
 </body>
 
 </html>

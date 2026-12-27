@@ -1,79 +1,62 @@
 # A signal box for my father’s model railway
 
-**English** · [Deutsch](README.de.md)
+[**Try the simulator**](https://simplycissmus.github.io/model-railway-controller/#simulator) · [Explore the connectors](https://simplycissmus.github.io/model-railway-controller/#hardware) · [Hardware review](hardware/REVIEW.md) · [Deutsch](README.de.md)
 
-My father built his model railway with relays and switches. The switches make a very satisfying click. Those stayed. Underneath the desk, we ended up designing our own circuit board.
+My father likes the click of the switches on his control desk. So do I. We kept the switches.
 
-Our first controller used a **Raspberry Pi Pico**. My father’s railway now runs on **CarrierBoard V2.3**, our own 190 × 40 mm board. We designed it in KiCad and had it manufactured and assembled. An **ESP32-S3** sits at its centre, with three PCF8575 I/O expanders to its left.
+I used a Raspberry Pi Pico to test whether one button could set an entire route. Once that worked, the hard part was keeping track of the wires. I drew a long, narrow carrier in KiCad and had it made by JLCPCB. **CarrierBoard V2.3 with an ESP32-S3** now runs my father’s railway. The board gives the desk wiring a permanent home.
 
-[![KiCad view of our CarrierBoard V2.3 with the desk connectors on the left and USB-C on the right](webapp/carrier-v23.png)](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/#hardware)
+[![KiCad rendering of the 190 × 40 mm carrier with the desk connectors at the left and USB-C at the right](webapp/carrier-v23.png)](https://simplycissmus.github.io/model-railway-controller/#hardware)
 
-**[Explore the board](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/#hardware)** · [Try the Pico simulator](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/#simulator) · [Pico firmware](src/)
+**Seven turnouts · Eleven stops · Six modes · Three PCF8575 expanders**
 
-## What happens when my father presses A3?
+> [!WARNING]
+> This is a working installation with a **reference layout**. The archived schematic disagrees with the PCB. The parts list describes the layout only. Read [what I would change before building another one](hardware/REVIEW.md). There is no order package.
 
-The button signal arrives at connector J4. The first port expander, U1, reads it. The ESP32-S3 picks it up over I²C and tells U4 to light the green indicator for stop point 3 through J5. A separate connector, J6, carries the commands for turnouts W1 to W7.
+## Who turned the light red?
 
-## Two generations, one surprising difference
+<img src="webapp/desk.jpg" alt="My father’s control desk with the track diagram on the left and the buttons on the right" width="640">
 
-Select D2, set stop point 3 to green with its A button, then select D4. What should the light do?
+1. [Switch on the virtual desk](https://simplycissmus.github.io/model-railway-controller/#simulator) and select **D2**.
+2. Press **A** at stop **3**. The green indicator lights up.
+3. Select **D4**. Turnouts **W2, W6 and W7** change direction. Stop 3 goes red again.
 
-| Version | Stop point 3 after the change |
-|---|---|
-| Pico firmware and the simulator here | Stays green. The route preserves the manual setting. |
-| CarrierBoard V2.3 firmware | Returns to stop. Selecting a route reloads the D preset. |
+The [Pico prototype](legacy/pico/) kept the manual setting. The [S3 state machine](src/firmware/StateManager.cpp) reapplies the D stop pattern for every D route. I run the C++ code on a computer to generate the simulator’s [output tables](webapp/routes.js). The browser displays commanded positions. It does not read a train’s location, sense turnout movement or connect to the railway.
 
-This repository contains the Pico source code and a tour of the later board. The ESP32-S3 firmware and manufacturing files are outside this release.
+## Follow one button through the board
 
-[![The signal box with route D4 selected and stop point 3 manually set to clear](docs/signal-box.png)](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/)
+| Stage | What happens at stop 3 |
+| --- | --- |
+| Desk | Pressing A brings the input on J4 pad 15 low. |
+| Input | U1 reads T_3A on P02 at I²C address 0x20. U2 reads the B buttons at 0x21. |
+| Controller | U3 sees the falling edge and requests the green indicator. |
+| Output | U4 at 0x22 pulls L_3A low on P02. The wire returns to the desk via J5 pad 9. |
 
-## Try the Pico simulator
-
-1. **Switch on.** The desk starts in mode C. Only turnout W6 takes the diverging track.
-2. **Select D2.** Look at W2, W6 and W7.
-3. **Select D4.** Those three turnouts change position. The other four stay put.
-
-Now press **A** at stop point 3 to set it to clear. Switch between D1 and D4. The light stays green until you press **B** for stop or load a preset with C or D. The operating mode button D is labelled `T_OP` on the desk.
-
-That last detail caught me out. The first simulator reset the lights on every route change. The Pico firmware preserves manual settings. The [regression test](test/matrices.mjs) now checks that behaviour.
-
-The simulator runs entirely in your browser. It shows commanded positions and has no connection to the railway. It cannot detect a jammed turnout or an occupied track. The separate console is simulated so you can see how its controls relate to the desk.
-
-## Pico version · From a button to a relay
-
-The [state manager](src/StateManager.cpp) selects the mode. The [turnout controller](src/Weichensteuerung.cpp) pulses the relays for each route. The [stop controller](src/Haltepunktsteuerung.cpp) handles eleven pairs of buttons and their indicators.
-
-| Firmware assignment | Function |
-|---|---|
-| GP0–3, GP6–7 | C, D and D1–D4 buttons |
-| GP4–5 | I²C on the default Pico build |
-| GP8–9 | Track power and direction relays |
-| GP10–23 | Seven turnouts, two pulse outputs each |
-| GP24, GP26 | C and D indicators |
-| PCF8575 · 0x20 and 0x21 | Eleven clear buttons (A) and eleven stop buttons (B) |
-| PCF8575 · 0x22 | Eleven stop point indicators and four route indicators |
-
-> **Before wiring a board**
->
-> The [pin configuration](src/PinConfig.cpp) describes the software. The original [Raspberry Pi Pico](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) uses GP23 for its switching regulator and GP24 for VBUS detection. Remap those two signals and check the wiring for your board before use. A successful build cannot verify the physical connections.
-
-The [original design notes in German](.doc/Technische%20Dokumentation.md) document the history of the layout. See [the current source](src/) for the Pico implementation.
+[Trace the signal on the PCB](https://simplycissmus.github.io/model-railway-controller/#hardware) or inspect the [ROM map](src/firmware/pins_config_embedded.cpp). The [KiCad layout](hardware/CarrierBoardV2.kicad_pcb) contains the pad numbers. Connector orientation and external driver circuitry need separate checks.
 
 ## Run it locally
 
-From the repository root, start a local server with Python 3 and open [localhost:8000](http://localhost:8000/). The static simulator needs no JavaScript packages. You can switch between English and German without losing the current route or stop settings.
+From the repository root, serve the simulator with Python 3 and visit [localhost](http://127.0.0.1:8000/). Switch between English and German without losing the route.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory webapp
 ```
 
-Use Node.js to compare all six modes with the firmware. The PlatformIO command builds the firmware without uploading it to a board.
+To reproduce the checks, use Python 3, a C++17 compiler, Node.js and PlatformIO.
 
 ```sh
-node test/matrices.mjs
-pio run -e pico
+python3 test/layout.py         # ROM signals, pads, connector map and parts list
+sh test/routes.sh              # compile the S3 logic and compare all six modes
+node test/matrices.mjs         # exercise the browser tables against firmware
+pio run -e esp32s3             # compile only
 ```
 
-## Licence
+After reviewing a deliberate change, use `python3 test/layout.py --write` and `sh test/routes.sh --write` to regenerate the affected files. CI checks the generated files before publishing Pages.
 
-Software and simulator by Patric Aeberhard · [MIT](LICENSE)
+## Firmware scope
+
+The [standalone firmware](src/firmware/) uses the physical buttons, serial diagnostics and the bundled V2.3 pin map. It targets the 8 MB flash configuration without PSRAM. The private installation also has network maintenance features. This distribution omits Wi-Fi, web control, stored overrides and OTA. It builds independently and has not been flashed to the installed board.
+
+**Keep loads disconnected during bring-up.** Boot commands mode C and can pulse all seven turnouts, including when the lamp test finishes. The one-second timeout is serviced in software. The PCB exposes logic signals and requires suitable external drivers. Do not connect a coil, motor or track power to a GPIO. This hobby project has no railway safety function.
+
+[MIT licence](LICENSE) · [Design review and part index](hardware/REVIEW.md) · [Project notebook](https://aeberhard.ai/)
