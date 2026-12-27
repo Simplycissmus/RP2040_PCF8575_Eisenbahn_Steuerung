@@ -1,114 +1,57 @@
-# 🚂 RP2040 PCF8575 Eisenbahnsteuerung
+# Ein Stellwerk für die Modellbahn meines Vaters
 
-## Übersicht
+Mein Vater hat seine Modellbahn mit Schaltern und Relais aufgebaut. Ich wollte, dass er mit einer einzigen Taste eine ganze Fahrstrasse stellen kann. Dafür habe ich die Steuerung für den RP2040 und einen Simulator geschrieben. Im Browser sieht man, was unter der Anlage hinter den Kabeln verschwindet.
 
-Moderne Mikrocontroller-basierte Steuerung für Modelleisenbahnanlagen mit dem RP2040 (Raspberry Pi Pico) und PCF8575 I²C I/O-Expandern. Das System ermöglicht präzise Weichen- und Haltepunktsteuerung über physische Taster mit konfigurierbaren Zuständen und Fahrstraßen.
+**[Stellwerk ausprobieren](https://simplycissmus.github.io/RP2040_PCF8575_Eisenbahn_Steuerung/)** · [Firmware](src/) · [Schaltlogik im Test](test/matrices.mjs)
 
-## 🎯 Features
+*An RP2040 controller for my father's model railway. Try the seven turnouts and eleven stop points in your browser. The simulator works offline and never connects to the layout.*
 
-- **Weichensteuerung**: Präzise Ansteuerung von bis zu 11 Weichen mit Impulsdauer-Kontrolle
-- **Haltepunktsteuerung**: Verwaltung von 11 Haltepunkten in zwei unabhängigen Gruppen (A/B)
-- **Zustandsmaschine**: Definierte Systemzustände (C, D, D1-D4) für verschiedene Fahrstraßen
-- **I²C-Erweiterung**: Verwendung von PCF8575 16-Bit I/O-Expandern für zusätzliche Ein-/Ausgänge
-- **Echtzeit-Kontrolle**: Kollisionsvermeidung und sichere Fahrstraßenschaltung
-- **Debug-Ausgabe**: Detaillierte Statusmeldungen über Serial Monitor
+![Stellwerk mit Fahrstrasse D4 und manuell freigegebenem Haltepunkt 3](docs/stellwerk.png)
 
-## 🛠️ Hardware
+## Eine Fahrt in drei Tastendrücken
 
-### Komponenten
-- **2x RP2040** (Raspberry Pi Pico)
-- **PCF8575** I²C I/O-Expander (Adressen: 0x20, 0x21, 0x22)
-- **Physische Taster** für Zustandsauswahl und Haltepunkte
-- **LED-Anzeigen** für Statusrückmeldung
-- **Relais** für Weichenantriebe
+1. **Einschalten** bringt das Stellwerk in die Grundstellung C. Nur W6 steht auf Abzweig.
+2. **D2** stellt die erste Fahrstrasse für diesen Vergleich. Schau auf W2, W6 und W7.
+3. **D4** schaltet genau diese drei Weichen um. Die anderen vier bleiben stehen.
 
-### Pin-Konfiguration
-- **GPIO 0-9**: Haupttaster (T_C, T_D, T_D1-T_D4)
-- **GPIO 10-20**: Haltepunkte Gruppe A
-- **GPIO 21-24**: Haltepunkte Gruppe B
-- **GPIO 25**: Interne Status-LED
-- **I²C**: SDA/SCL für PCF8575-Kommunikation
+Für einen zweiten Versuch gib Haltepunkt 3 mit der A-Taste frei. Wechsle zwischen D1 und D4. Der Haltepunkt bleibt grün, bis du ihn mit B auf Halt stellst oder mit C oder D die entsprechende Grundbelegung lädst. Die Taste D heisst im Code `T_OP`.
 
-## 📁 Projektstruktur
+Der Simulator zeigt die angeforderten Stellungen. Eine klemmende Weiche oder einen Zug auf dem Gleis könnte er nicht erkennen. Die separate Konsole ist nur zur Orientierung eingezeichnet.
 
-```
-├── include/
-│   ├── ButtonHandler.h        # Taster-Eingabeverarbeitung
-│   ├── Haltepunktsteuerung.h  # Haltepunkt-Logik
-│   ├── PinConfig.h             # Hardware-Konfiguration
-│   ├── StartupManager.h        # Boot-Sequenz
-│   ├── StateManager.h          # Zustandsverwaltung
-│   ├── SystemState.h           # Systemzustände
-│   ├── Utilities.h             # Hilfsfunktionen
-│   └── Weichensteuerung.h      # Weichen-Logik
-├── src/
-│   └── [Implementierungen]
-├── .doc/
-│   └── Technische Dokumentation.md
-└── platformio.ini              # Build-Konfiguration
+## Von der Taste zum Relais
+
+Der [StateManager](src/StateManager.cpp) wählt die Betriebsart. Die [Weichensteuerung](src/Weichensteuerung.cpp) setzt die Fahrstrasse mit Relaisimpulsen. Die [Haltepunktsteuerung](src/Haltepunktsteuerung.cpp) verwaltet die elf Tasterpaare und ihre Anzeigen.
+
+| Zuordnung im Quellcode | Aufgabe |
+|---|---|
+| GP0–3, GP6–7 | C, D und D1–D4 |
+| GP4–5 | I²C mit der Standardbelegung des Pico-Builds |
+| GP8–9 | Zwei Hauptrelais |
+| GP10–23 | Sieben Weichen mit je zwei Impulsausgängen |
+| GP24, GP26 | Anzeigen für C und D |
+| PCF8575 · 0x20 und 0x21 | Je elf Taster für Durchfahrt (A) und Halt (B) |
+| PCF8575 · 0x22 | Elf Haltepunktanzeigen und vier Fahrstrassenanzeigen |
+
+> **Vor dem Nachbau**
+> Die [Pinliste](src/PinConfig.cpp) beschreibt die Software. Beim ursprünglichen [Raspberry Pi Pico](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) sind GP23 (Schaltregler) und GP24 (VBUS-Erkennung) intern belegt. Für dieses Board müssen die beiden Signale vor dem Einsatz umgelegt und die Verdrahtung geprüft werden. Ein erfolgreicher Build prüft das nicht.
+
+Die [ältere Anlagendokumentation](.doc/Technische%20Dokumentation.md) zeigt die Entstehung des Projekts. Für den aktuellen Stand der Software gelten die Dateien in `src/`.
+
+## Lokal ausprobieren
+
+Aus dem Projektverzeichnis mit Python 3 starten und [localhost:8000](http://localhost:8000/) öffnen. Die Demo braucht keine Installation von JavaScript-Paketen.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory webapp
 ```
 
-## 🚀 Installation & Build
+Der Vergleichstest mit Node.js prüft alle sechs Betriebsarten gegen die Firmware und den Wechsel mit einem manuell gesetzten Haltepunkt. PlatformIO baut die Firmware ohne Upload.
 
-### Voraussetzungen
-- [PlatformIO](https://platformio.org/) IDE oder CLI
-- USB-Kabel für RP2040-Programmierung
-
-### Build-Prozess
-```bash
-# Repository klonen
-git clone https://github.com/Simplycissmus/RP2040_PCF8575_Eisenbahn_Steuerung.git
-cd RP2040_PCF8575_Eisenbahn_Steuerung
-
-# Mit PlatformIO kompilieren
-pio run
-
-# Auf RP2040 hochladen
-pio run -t upload
-
-# Serial Monitor öffnen
-pio device monitor
+```sh
+node test/matrices.mjs
+pio run -e pico
 ```
 
-## 💻 Verwendung
+## Lizenz
 
-### Systemzustände
-
-| Zustand | Beschreibung | Aktivierung |
-|---------|--------------|-------------|
-| **C** | Grundzustand | T_C Taster |
-| **D** | Betriebszustand | T_D Taster |
-| **D1-D4** | Fahrstraßen 1-4 | T_D1-T_D4 Taster |
-
-### Haltepunkte
-- **Gruppe A**: 11 Haltepunkte (T_1A bis T_11A)
-- **Gruppe B**: 11 Haltepunkte (T_1B bis T_11B)
-- Toggle-Funktion: Taster schaltet Haltepunkt ein/aus
-
-### Debug-Ausgabe
-Der Serial Monitor zeigt im Sekundentakt:
-- Letzte gedrückte Taste
-- Aktive Weichenpositionen
-- Haltepunkt-Status
-- I²C-Kommunikationsstatus
-
-## 📚 Dokumentation
-
-Ausführliche technische Dokumentation siehe [.doc/Technische Dokumentation.md](.doc/Technische%20Dokumentation.md)
-
-## 🤝 Beitragen
-
-Contributions sind willkommen! Bitte erstellen Sie einen Fork und öffnen Sie einen Pull Request mit Ihren Änderungen.
-
-## 📝 Lizenz
-
-Dieses Projekt ist Open Source. Details zur Lizenz folgen.
-
-## 👥 Autoren
-
-**R. & P. Aeberhard**  
-Ein Generationen-übergreifendes Projekt: Vaters elektromechanische Expertise trifft auf moderne Mikrocontroller-Lösungen.
-
----
-
-*"Wo klassische Relais auf moderne Mikrocontroller treffen"* 🚂✨
+Software und Simulator von Patric Aeberhard · [MIT](LICENSE)

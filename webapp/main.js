@@ -1,6 +1,6 @@
 /**
  * RP2040 Stellwerk - Industrial Control Panel
- * Version 3.0 - Retro-Industrial Redesign
+ * Version 3.1 - Retro-Industrial Redesign
  *
  * Features: State Machine, Power Control, Stoppoint Simulation, Console
  * Based on: Technische Dokumentation Version 6.3
@@ -40,10 +40,10 @@ const RELAY_MATRIX = {
 const STATE_NAMES = {
   C: 'C (Grundzustand)',
   D: 'D (Betriebszustand)',
-  D1: 'D1 (Fahrstraße ↻)',
-  D2: 'D2 (Fahrstraße ↺)',
-  D3: 'D3 (Fahrstraße ↻)',
-  D4: 'D4 (Fahrstraße ↺)'
+  D1: 'D1 (Fahrstrasse ↻)',
+  D2: 'D2 (Fahrstrasse ↺)',
+  D3: 'D3 (Fahrstrasse ↻)',
+  D4: 'D4 (Fahrstrasse ↺)'
 };
 
 // ============================================
@@ -79,16 +79,24 @@ const consoleStoppointsContainer = document.getElementById('console-stoppoints')
 // TAB NAVIGATION
 // ============================================
 function initTabs() {
-  tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tabId = btn.dataset.tab;
-      tabBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      tabPanels.forEach(panel => {
-        panel.classList.toggle('active', panel.id === tabId);
-      });
+  function showTab() {
+    const hash = location.hash.slice(1);
+    const id = [...tabBtns].some(b => b.dataset.tab === hash) ? hash : 'simulator';
+    tabBtns.forEach(btn => {
+      const selected = btn.dataset.tab === id;
+      btn.classList.toggle('active', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+      btn.setAttribute('aria-controls', btn.dataset.tab);
     });
-  });
+    tabPanels.forEach(panel => panel.classList.toggle('active', panel.id === id));
+    window.scrollTo(0, 0);
+  }
+  tabBtns.forEach(btn => btn.addEventListener('click', () => {
+    history.pushState(null, '', '#' + btn.dataset.tab);
+    showTab();
+  }));
+  window.addEventListener('hashchange', showTab);
+  showTab();
 }
 
 // ============================================
@@ -109,29 +117,30 @@ function togglePower() {
   }
 }
 
+
 async function powerOn() {
+  powerBtn.disabled = true;
+  powerBtn.textContent = 'Lampentest …';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    await runStartupSequence();
+  }
   systemPowered = true;
+  powerBtn.disabled = false;
   updatePowerUI();
-
-  // Run startup sequence
-  await runStartupSequence();
-
-  // Initialize to state C
   transitionTo('C');
+  log('Bereit · Fahrstrasse wählen');
 }
 
 function powerOff() {
   systemPowered = false;
   updatePowerUI();
-
-  // Reset all LEDs
-  document.querySelectorAll('.led').forEach(led => led.classList.remove('active'));
-  document.querySelectorAll('.switch-item').forEach(sw => sw.classList.remove('pulsing'));
-  document.querySelectorAll('.relay').forEach(r => r.classList.remove('active'));
-  document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
-
-  if (startupLog) startupLog.textContent = '';
-  if (lastActionDisplay) lastActionDisplay.textContent = 'System ausgeschaltet';
+  document.querySelectorAll('#simulator .active:not(.legend-item .led)').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('#simulator .led, .led-indicator').forEach(el => el.removeAttribute('style'));
+  document.querySelectorAll('#simulator [aria-pressed]').forEach(el => el.setAttribute('aria-pressed', 'false'));
+  document.querySelectorAll('.switch-item').forEach(el => el.classList.remove('pulsing'));
+  currentStateDisplay.textContent = 'Aus';
+  lastActionDisplay.textContent = 'System ausgeschaltet';
+  log('');
 }
 
 function updatePowerUI() {
@@ -146,6 +155,9 @@ function updatePowerUI() {
     powerBtn.classList.toggle('off', systemPowered);
   }
 
+  document.querySelectorAll('.mode-btn, .sp-btn, .console-btn').forEach(btn => {
+    btn.disabled = !systemPowered;
+  });
   // Enable/disable simulator controls
   const simulatorGrid = document.querySelector('.simulator-grid');
   const consoleSection = document.querySelector('.console-section');
@@ -280,8 +292,8 @@ function renderStoppoints() {
         <div class="led red" id="led-red-${i}" title="L_${i}B (Halt)"></div>
       </div>
       <div class="stoppoint-buttons">
-        <button class="sp-btn green" data-hp="${i}" data-action="green" title="T_${i}A">A</button>
-        <button class="sp-btn red" data-hp="${i}" data-action="red" title="T_${i}B">B</button>
+        <button class="sp-btn green" data-hp="${i}" data-action="green" aria-label="Haltepunkt ${i} Durchfahrt" title="T_${i}A">A</button>
+        <button class="sp-btn red" data-hp="${i}" data-action="red" aria-label="Haltepunkt ${i} Halt" title="T_${i}B">B</button>
       </div>
     `;
     stoppointsContainer.appendChild(spItem);
@@ -317,13 +329,17 @@ function updateStoppointDisplay(hpNum) {
   if (greenEl) greenEl.classList.toggle('active', isGreen);
   if (redEl) redEl.classList.toggle('active', !isGreen);
 
+  document.querySelectorAll('#stoppoint-' + hpNum + ' button').forEach(btn => {
+    btn.setAttribute('aria-pressed', String((btn.dataset.action === 'green') === isGreen));
+  });
   // Also update console stoppoints
   updateConsoleStoppoint(hpNum, isGreen);
 }
 
 function updateStoppoints(state) {
-  const effectiveState = ['D1', 'D2', 'D3', 'D4'].includes(state) ? 'D' : state;
-  const config = STOPPOINT_MATRIX[effectiveState];
+  // StateManager only applies the defaults on C and D.
+  const config = STOPPOINT_MATRIX[state];
+  if (!config) return;
 
   // Reset to state defaults
   config.forEach((isGreen, idx) => {
@@ -346,11 +362,11 @@ function renderConsoleSwitches() {
       <div class="console-switch-label">W${i}</div>
       <div class="console-switch-leds">
         <div class="led green" id="console-sw-up-${i}" title="L_W${i}↑"></div>
-        <div class="led" id="console-sw-straight-${i}" title="L_W${i}→" style="background: var(--indicator-blue);"></div>
+        <div class="led" id="console-sw-straight-${i}" title="L_W${i}→"></div>
       </div>
       <div class="console-switch-btns">
-        <button class="console-btn" data-sw="${i}" data-dir="up" title="T_W${i}↑">↑</button>
-        <button class="console-btn" data-sw="${i}" data-dir="straight" title="T_W${i}→">→</button>
+        <button class="console-btn" data-sw="${i}" data-dir="up" aria-label="Weiche ${i} Abzweig" title="T_W${i}↑">↑</button>
+        <button class="console-btn" data-sw="${i}" data-dir="straight" aria-label="Weiche ${i} Geradeaus" title="T_W${i}→">→</button>
       </div>
     `;
     consoleSwitchesContainer.appendChild(sw);
@@ -381,6 +397,9 @@ function updateConsoleSwitchDisplay(swNum) {
   const upEl = document.getElementById(`console-sw-up-${swNum}`);
   const straightEl = document.getElementById(`console-sw-straight-${swNum}`);
 
+  document.querySelectorAll('button[data-sw="' + swNum + '"]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String((btn.dataset.dir === 'up') === isUp));
+  });
   if (upEl) {
     upEl.classList.toggle('active', isUp);
     upEl.style.background = isUp ? 'var(--phosphor-green)' : 'var(--bg-panel-inset)';
@@ -457,6 +476,7 @@ function transitionTo(newState) {
 
   modeBtns.forEach(btn => {
     btn.classList.toggle('active', btn.dataset.state === newState);
+    btn.setAttribute('aria-pressed', String(btn.dataset.state === newState));
   });
 
   if (currentStateDisplay) {
@@ -549,7 +569,7 @@ function renderArchitectureDiagram() {
       <g transform="translate(20, 100)">
         <rect width="120" height="100" rx="4" fill="rgba(255,176,0,0.08)" stroke="${amber}" stroke-width="2"/>
         <text x="60" y="22" text-anchor="middle" fill="${amber}" font-size="10" font-weight="bold" font-family="Orbitron, monospace">TASTER</text>
-        <text x="60" y="42" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">T_C, T_D</text>
+        <text x="60" y="42" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">T_C, T_OP</text>
         <text x="60" y="58" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">T_D1–T_D4</text>
         <text x="60" y="80" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">6x INPUT</text>
         <line x1="120" y1="50" x2="350" y2="130" stroke="${amber}" stroke-width="1" stroke-dasharray="4,3"/>
@@ -561,7 +581,7 @@ function renderArchitectureDiagram() {
         <text x="60" y="22" text-anchor="middle" fill="${phosphorGreen}" font-size="10" font-weight="bold" font-family="Orbitron, monospace">RELAIS</text>
         <text x="60" y="42" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">RL1, RL2</text>
         <text x="60" y="58" text-anchor="middle" fill="${textBright}" font-size="12" font-family="VT323, monospace">R_W1–R_W7</text>
-        <text x="60" y="80" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">16x OUTPUT</text>
+        <text x="60" y="80" text-anchor="middle" fill="${textDim}" font-size="10" font-family="Space Mono, monospace">15x OUTPUT</text>
         <line x1="0" y1="50" x2="-210" y2="130" stroke="${phosphorGreen}" stroke-width="1" stroke-dasharray="4,3"/>
       </g>
 
@@ -633,7 +653,7 @@ function init() {
   // Initial state
   updatePowerUI();
 
-  console.log('RP2040 Stellwerk v3.0 // Industrial Control Panel initialized');
+  console.log('RP2040 Stellwerk v3.1 // Industrial Control Panel initialized');
 }
 
 document.addEventListener('DOMContentLoaded', init);

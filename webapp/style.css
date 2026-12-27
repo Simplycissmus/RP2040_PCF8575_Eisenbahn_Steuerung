@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&family=Orbitron:wght@400;500;700;900&display=swap');
 
 /* ============================================
    RETRO-INDUSTRIAL CONTROL ROOM AESTHETIC
@@ -1388,4 +1387,55 @@ footer p {
 ::selection {
     background: var(--phosphor-green);
     color: var(--bg-control-room);
+}
+
+/* Keep the control room usable on a phone, including without web fonts. */
+.guide { max-width:80ch; margin:0 auto 24px; text-align:center; line-height:1.6; color:#cfdbce; }
+.guide a, footer a { color:#ffc562; text-underline-offset:3px; }
+button:focus-visible, a:focus-visible, .scroll-table:focus-visible { outline:3px solid #81ebff; outline-offset:2px; }
+.tab-btn, .sp-btn, .console-btn { min-height:44px; }
+.sp-btn, .console-btn { min-width:44px; }
+.stoppoints-grid, .console-switches { grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); }
+.stoppoint-buttons, .console-switch-btns { gap:5px; }
+.stoppoint-item, .console-switch { padding-inline:6px; }
+.scroll-table, .principle pre, .hardware-table, .pin-table { overflow-x:auto; max-width:100%; }
+.startup-log { white-space:normal; overflow-wrap:anywhere; min-width:0; }
+.mode-buttons, .simulator-grid > *, .console-grid > *, .overview-grid > *, .hardware-grid > * { min-width:0; }
+.mode-btn { min-width:0; padding:12px 10px; gap:6px; }
+.mode-btn .led-indicator { flex:none; }
+.btn-desc { overflow-wrap:anywhere; }
+@media (max-width:900px) {
+ .power-control-bar {flex-wrap:wrap;gap:12px;}
+ .startup-log {flex:1 1 100%;min-height:42px;}
+ .mode-btn {display:grid;grid-template-columns:1fr auto; text-align:left;}
+ .mode-btn .btn-desc {grid-area:2/1/3/3;}
+ .mode-btn .led-indicator {grid-area:1/2;}
+ .hardware-grid, .console-grid, .simulator-grid, .overview-grid, .extender-cards, .principle-grid { grid-template-columns:minmax(0,1fr); }
+ .tab-panel, .matrix-card, .info-card, .console-section, .hardware-card { min-width:0; max-width:100%; }
+ .matrix-card,.hardware-card,.info-card {overflow-x:auto}
+}
+@media (max-width:600px) {
+ .main-header {padding:18px 8px;}
+ .main-header h1 {font-size:clamp(18px,5.7vw,26px);}
+ .main-header .subtitle {font-size:13px;letter-spacing:1px;}
+ .tab-btn {font-size:12px;letter-spacing:.5px;padding:12px 5px;min-width:0;}
+ .tab-nav {gap:4px;}
+ .tab-panel h2 {font-size:18px;letter-spacing:1px;}
+ .tab-panel h3,.tab-panel h4 {overflow-wrap:anywhere;letter-spacing:.5px;}
+ .guide {font-size:14px;text-align:left;margin-bottom:16px;}
+ .control-panel,.switch-panel,.stoppoint-panel,.console-panel,.console-section,.power-control-bar,.matrix-card,.info-card {padding:12px;}
+ .mode-buttons {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+ .mode-btn .btn-desc {font-size:11px;letter-spacing:0;}
+ .power-control-bar {justify-content:center;}
+ .power-btn {font-size:12px;padding:12px;letter-spacing:.5px;}
+ .power-status #power-label, .startup-log { font-size:15px; }
+ .status-item, .legend-item, .status-bar {flex-wrap:wrap;min-width:0;overflow-wrap:anywhere;}
+ .console-switches, .stoppoints-grid {grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;}
+ .console-panel {padding-inline:0;}
+ .switches-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .principle pre {white-space:pre-wrap;}
+ footer {font-size:12px;letter-spacing:0;overflow-wrap:anywhere;}
+}
+@media(prefers-reduced-motion:reduce) {
+ *,*::before,*::after {animation:none!important; transition:none!important;}
 }

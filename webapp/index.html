@@ -5,8 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RP2040 Stellwerk</title>
-  <meta name="description" content="Industrielles Kontrollpanel für die RP2040 Eisenbahnsteuerung">
-  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Ein Stellwerk für die Modelleisenbahn meines Vaters. Sieben Weichen und elf Haltepunkte im Browser ausprobieren.">
+  <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
@@ -14,11 +14,11 @@
     <!-- Header -->
     <header class="main-header">
       <h1>RP2040 Stellwerk</h1>
-      <p class="subtitle">EISENBAHN-STEUERUNGSPANEL // PCF8575 I2C BUS</p>
+      <p class="subtitle">MODELLBAHN · 7 WEICHEN · 11 HALTEPUNKTE</p>
     </header>
 
     <!-- Tab Navigation -->
-    <nav class="tab-nav">
+    <nav class="tab-nav" aria-label="Ansichten">
       <button class="tab-btn active" data-tab="overview">Übersicht</button>
       <button class="tab-btn" data-tab="simulator">Simulator</button>
       <button class="tab-btn" data-tab="hardware">Hardware</button>
@@ -30,7 +30,8 @@
 
       <!-- TAB 1: Übersicht -->
       <section id="overview" class="tab-panel active">
-        <h2>Systemübersicht</h2>
+        <h2>Die Anlage meines Vaters</h2>
+        <p class="guide">Mein Vater hat seine Modellbahn mit Schaltern und Relais aufgebaut. Für die neuen Fahrstrassen habe ich die Steuerung programmiert. Probier aus, was ein einziger Tastendruck an sieben Weichen verändert. <a href="#simulator">Zum Simulator →</a></p>
 
         <div class="overview-grid">
           <!-- Stromversorgung -->
@@ -57,7 +58,7 @@
           <div class="info-card">
             <h3>HAUPTKOMPONENTEN</h3>
             <ul class="component-list">
-              <li><strong>1x RP2040</strong> - Raspberry Pi Pico</li>
+              <li><strong>1× RP2040</strong> pro Steuerung</li>
               <li><strong>3x PCF8575</strong> - I2C Port-Expander</li>
               <li><strong>7 Weichen</strong> - W1 bis W7</li>
               <li><strong>11 Haltepunkte</strong> - mit Grün/Rot LEDs</li>
@@ -67,7 +68,7 @@
 
           <!-- I/O Zusammenfassung -->
           <div class="info-card">
-            <h3>I/O UBERSICHT</h3>
+            <h3>I/O ÜBERSICHT</h3>
             <table class="summary-table">
               <tr>
                 <th>Kategorie</th>
@@ -102,7 +103,8 @@
 
       <!-- TAB 2: Simulator -->
       <section id="simulator" class="tab-panel">
-        <h2>Zustandsmaschine & Simulator</h2>
+        <h2>Stellwerk ausprobieren</h2>
+        <p class="guide">Einschalten, dann D2 und D4 vergleichen. Beobachte W2, W6 und W7. Alles läuft im Browser, ohne Verbindung zur Anlage.</p>
 
         <!-- Power Control -->
         <div class="power-control-bar">
@@ -119,34 +121,34 @@
           <div class="control-panel">
             <h3>Betriebsmodus-Taster</h3>
             <div class="mode-buttons">
-              <button class="mode-btn active" data-state="C">
+              <button class="mode-btn" data-state="C">
                 <span class="btn-label">T_C</span>
                 <span class="btn-desc">Grundzustand</span>
                 <span class="led-indicator" id="led-c"></span>
               </button>
               <button class="mode-btn" data-state="D">
-                <span class="btn-label">T_D</span>
+                <span class="btn-label">T_OP</span>
                 <span class="btn-desc">Betriebszustand</span>
                 <span class="led-indicator" id="led-d"></span>
               </button>
               <button class="mode-btn" data-state="D1">
                 <span class="btn-label">T_D1</span>
-                <span class="btn-desc">Fahrstraße ↻</span>
+                <span class="btn-desc">Fahrstrasse ↻</span>
                 <span class="led-indicator" id="led-d1"></span>
               </button>
               <button class="mode-btn" data-state="D2">
                 <span class="btn-label">T_D2</span>
-                <span class="btn-desc">Fahrstraße ↺</span>
+                <span class="btn-desc">Fahrstrasse ↺</span>
                 <span class="led-indicator" id="led-d2"></span>
               </button>
               <button class="mode-btn" data-state="D3">
                 <span class="btn-label">T_D3</span>
-                <span class="btn-desc">Fahrstraße ↻</span>
+                <span class="btn-desc">Fahrstrasse ↻</span>
                 <span class="led-indicator" id="led-d3"></span>
               </button>
               <button class="mode-btn" data-state="D4">
                 <span class="btn-label">T_D4</span>
-                <span class="btn-desc">Fahrstraße ↺</span>
+                <span class="btn-desc">Fahrstrasse ↺</span>
                 <span class="led-indicator" id="led-d4"></span>
               </button>
             </div>
@@ -217,24 +219,25 @@
         <div class="status-bar">
           <div class="status-item">
             <span class="label">Aktueller Zustand:</span>
-            <span class="value" id="current-state-display">C (Grundzustand)</span>
+            <span class="value" id="current-state-display" role="status">Aus</span>
           </div>
           <div class="status-item">
             <span class="label">Letzte Aktion:</span>
-            <span class="value" id="last-action-display">Systemstart</span>
+            <span class="value" id="last-action-display">–</span>
           </div>
         </div>
       </section>
 
       <!-- TAB 3: Hardware -->
       <section id="hardware" class="tab-panel">
-        <h2>Hardware-Konfiguration</h2>
+        <h2>Belegung im Quellcode</h2>
+        <p class="guide">Diese Tabelle beschreibt die Firmware. Auf dem ursprünglichen Raspberry Pi Pico sind GP23 und GP24 intern belegt. Vor einem Nachbau muss die Zuordnung an die verwendete Platine angepasst werden.</p>
 
         <div class="hardware-grid">
           <!-- RP2040 Pin-Belegung -->
           <div class="pin-table-card">
             <h3>RP2040 Pin-Belegung</h3>
-            <table class="pin-table" id="rp2040-pins">
+            <div class="scroll-table" tabindex="0" role="region" aria-label="Pinbelegung"><table class="pin-table" id="rp2040-pins">
               <thead>
                 <tr>
                   <th>GPIO</th>
@@ -260,13 +263,13 @@
                   <td>GP2</td>
                   <td>T_D1</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Fahrstraße D1</td>
+                  <td>Taster Fahrstrasse D1</td>
                 </tr>
                 <tr>
                   <td>GP3</td>
                   <td>T_D2</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Fahrstraße D2</td>
+                  <td>Taster Fahrstrasse D2</td>
                 </tr>
                 <tr>
                   <td>GP4</td>
@@ -284,13 +287,13 @@
                   <td>GP6</td>
                   <td>T_D3</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Fahrstraße D3</td>
+                  <td>Taster Fahrstrasse D3</td>
                 </tr>
                 <tr>
                   <td>GP7</td>
                   <td>T_D4</td>
                   <td class="type-input">Input</td>
-                  <td>Taster Fahrstraße D4</td>
+                  <td>Taster Fahrstrasse D4</td>
                 </tr>
                 <tr>
                   <td>GP8</td>
@@ -305,7 +308,7 @@
                   <td>Hauptrelais Richtung</td>
                 </tr>
                 <tr>
-                  <td>GP10-23</td>
+                  <td>GP10–23</td>
                   <td>R_W1-W7</td>
                   <td class="type-output">Output</td>
                   <td>14x Weichenrelais</td>
@@ -323,7 +326,7 @@
                   <td>LED Betriebszustand</td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
           </div>
 
           <!-- PCF8575 Übersicht -->
@@ -340,7 +343,7 @@
             </div>
             <div class="extender-card">
               <h4>PCF8575 @ 0x22</h4>
-              <p class="extender-role">Haltepunkt-LEDs + Fahrstraßen-LEDs</p>
+              <p class="extender-role">Haltepunkt-LEDs + Fahrstrassen-LEDs</p>
               <div class="pin-count">15 Outputs</div>
             </div>
           </div>
@@ -363,8 +366,8 @@ Pin HIGH → LED AUS</pre>
 Gedrückt → LOW</pre>
               </div>
               <div class="principle">
-                <h4>Relais (1s Impuls)</h4>
-                <pre>GPIO ─[HIGH für 1000ms]─ Relais
+                <h4>Weichenrelais (1 s Impuls)</h4>
+                <pre>GPIO ─[HIGH für 1000ms]─ Relaistreiber
 Impuls beendet → LOW</pre>
               </div>
             </div>
@@ -378,13 +381,13 @@ Impuls beendet → LOW</pre>
 
         <!-- Matrix 3.1: Fahrstrassen-Logik -->
         <div class="matrix-card">
-          <h3>Matrix 3.1: Fahrstraßen-Logik</h3>
-          <table class="matrix-table">
+          <h3>Matrix 3.1: Fahrstrassen-Logik</h3>
+          <div class="scroll-table" tabindex="0" role="region" aria-label="Zustandsmatrix"><table class="matrix-table">
             <thead>
               <tr>
                 <th>Ausgänge \ Eingänge</th>
                 <th>T_C</th>
-                <th>T_D</th>
+                <th>T_OP</th>
                 <th>T_D1</th>
                 <th>T_D2</th>
                 <th>T_D3</th>
@@ -465,14 +468,14 @@ Impuls beendet → LOW</pre>
                 <td class="active">●</td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
           <p class="matrix-legend">● = Aktiv (LED an / Relais gezogen) | ○ = Inaktiv</p>
         </div>
 
         <!-- Matrix 3.3: Weichenzustand -->
         <div class="matrix-card">
           <h3>Matrix 3.3: Weichenzustand</h3>
-          <table class="matrix-table">
+          <div class="scroll-table" tabindex="0" role="region" aria-label="Zustandsmatrix"><table class="matrix-table">
             <thead>
               <tr>
                 <th>Zustand</th>
@@ -488,14 +491,14 @@ Impuls beendet → LOW</pre>
             <tbody id="switch-matrix-body">
               <!-- Generated by JS -->
             </tbody>
-          </table>
+          </table></div>
           <p class="matrix-legend">↑ = Abzweig (Impuls) | → = Geradeaus (Impuls)</p>
         </div>
 
         <!-- Matrix 3.4: Haltepunkte -->
         <div class="matrix-card">
-          <h3>Matrix 3.4: Haltepunkt-LEDs (Zustand C vs D)</h3>
-          <table class="matrix-table small">
+          <h3>Matrix 3.4: Haltepunkt-LEDs (Vorgaben bei C und D)</h3>
+          <div class="scroll-table" tabindex="0" role="region" aria-label="Zustandsmatrix"><table class="matrix-table small">
             <thead>
               <tr>
                 <th>Zustand</th>
@@ -515,8 +518,8 @@ Impuls beendet → LOW</pre>
             <tbody id="hp-matrix-body">
               <!-- Generated by JS -->
             </tbody>
-          </table>
-          <p class="matrix-legend">● = LED an (Grün/Durchfahrt) | ○ = LED aus</p>
+          </table></div>
+          <p class="matrix-legend">● = LED an (Grün/Durchfahrt) | ○ = LED aus. D1–D4 behalten die gewählten Haltepunkte bei.</p>
         </div>
       </section>
 
@@ -524,11 +527,11 @@ Impuls beendet → LOW</pre>
 
     <!-- Footer -->
     <footer>
-      <p>R. &amp; P. AEBERHARD // VERSION 6.3 // GENERATIONENPROJEKT</p>
+      <p><a href="https://github.com/Simplycissmus/RP2040_PCF8575_Eisenbahn_Steuerung">Patric Aeberhard · Quellcode auf GitHub ↗</a></p>
     </footer>
   </div>
 
-  <script type="module" src="main.js"></script>
+  <script type="module" src="./main.js"></script>
 </body>
 
 </html>
