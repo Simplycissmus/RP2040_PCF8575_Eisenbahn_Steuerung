@@ -1,6 +1,6 @@
 # Das Stellwerk für die Modellbahn meines Vaters
 
-[**Simulator starten**](https://simplycissmus.github.io/model-railway-controller/?lang=de#simulator) · [Steckleisten erkunden](https://simplycissmus.github.io/model-railway-controller/?lang=de#hardware) · [Technische Prüfung](hardware/REVIEW.md) · [English](README.md)
+[**Simulator starten**](https://simplycissmus.github.io/model-railway-controller/?lang=de#simulator) · [V2.3 in Betrieb](https://simplycissmus.github.io/model-railway-controller/?lang=de#hardware) · [V2.4 RC1 · ungebaut](https://simplycissmus.github.io/model-railway-controller/?lang=de#study) · [English](README.md)
 
 Die Schalter am Stellpult meines Vaters klicken so schön. Die durften bleiben.
 
@@ -15,7 +15,7 @@ Mit einem Raspberry Pi Pico habe ich ausprobiert, ob ein Knopfdruck für eine ga
 
 ## Was ich heute anders machen würde
 
-Ich würde erst einmal ein Stück weglassen. In der **ungebauten V2.4** liegt die Antenne über einem Ausschnitt. Alle 76 Kabelkontakte bleiben an ihrem Platz. [Bauteile ein- und ausblenden](https://simplycissmus.github.io/model-railway-controller/?lang=de#study) · [KiCad-Entwurf und offene Punkte](hardware/v2.4/)
+Ich würde erst einmal ein Stück weglassen. In der **ungebauten V2.4 RC1** liegt die Antenne über einem Ausschnitt. Alle 76 Kabelkontakte bleiben an ihrem Platz. Die neue Firmware wartet nach einem Neustart auf den ersten Tastendruck. [Vorder- und Rückseite ansehen](https://simplycissmus.github.io/model-railway-controller/?lang=de#study) · [KiCad-Entwurf und offene Punkte](hardware/v2.4/)
 
 **Du möchtest das Stellwerk nachbauen?** Die [Bauteilauswahl und der Prüfplan](hardware/v2.4/BUILD.md) sowie der [Kabelplan](hardware/v2.4/WIRING.md) zeigen, was vor dem ersten Aufbau noch zu klären ist. Das [separate Prüfprogramm](bench/v24/) fragt drei I²C-Adressen ab, ohne die Weichenlogik zu starten. Die externen Treiber und die Verkabelung der Anlage sind separat auszulegen.
 

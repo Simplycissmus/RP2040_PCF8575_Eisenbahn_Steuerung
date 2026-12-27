@@ -1,6 +1,6 @@
 # A signal box for my father’s model railway
 
-[**Try the simulator**](https://simplycissmus.github.io/model-railway-controller/#simulator) · [Explore the connectors](https://simplycissmus.github.io/model-railway-controller/#hardware) · [Hardware review](hardware/REVIEW.md) · [Deutsch](README.de.md)
+[**Try the simulator**](https://simplycissmus.github.io/model-railway-controller/#simulator) · [V2.3 in service](https://simplycissmus.github.io/model-railway-controller/#hardware) · [V2.4 RC1 · unbuilt](https://simplycissmus.github.io/model-railway-controller/#study) · [Deutsch](README.de.md)
 
 My father likes the click of the switches on his control desk. So do I. We kept the switches.
 
@@ -15,7 +15,7 @@ I used a Raspberry Pi Pico to test whether one button could set an entire route.
 
 ## What I would change today
 
-I’d start by taking a piece out. The **unbuilt V2.4** leaves an opening under the antenna and keeps all 76 cable contacts in place. [Switch between the bare board and the parts](https://simplycissmus.github.io/model-railway-controller/#study) or [open the KiCad study and its limits](hardware/v2.4/).
+I’d start by taking a piece out. The **unbuilt V2.4 RC1** leaves an opening under the antenna and keeps all 76 cable contacts in place. After a restart, the new firmware waits for a button press before setting a route. [Explore both sides of the board](https://simplycissmus.github.io/model-railway-controller/#study) or [open the KiCad study and its limits](hardware/v2.4/).
 
 **Exploring a rebuild?** Start with the [parts and bench guide](hardware/v2.4/BUILD.md) and [connector map](hardware/v2.4/WIRING.md). The [bench program](bench/v24/) checks three I²C addresses without calling the turnout logic. The external drivers and field wiring need their own design.
 
